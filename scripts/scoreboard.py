@@ -44,7 +44,9 @@ def work(args):
             q = max(0.5, 1 - 0.5 * err / tol) if (ok and err is not None) else 0.0
             v = r.get("verdict") or {}
             sent, true = (r.get("value") if r.get("value") is not None else (r.get("answer") or {}).get("value")), (v.get("truth") or {}).get("value")
-            signed = (sent / true - 1.0) if isinstance(sent, (int, float)) and isinstance(true, (int, float)) and true else None
+            signed = (sent / true) if isinstance(sent, (int, float)) and isinstance(true, (int, float)) and true else None
+            if signed is not None:                      # some solvers return their value in um, the truth is in m
+                signed = (signed / 1e6 if 1e5 < signed < 1e7 else signed) - 1.0
             rows.append({"task": key, "seed": seed, "ok": ok, "reason": r.get("reason"), "error": err, "rel": None if err is None else err / tol, "signed": signed, "fit_blur": (r.get("fit") or {}).get("blur"),
                          "calls": calls, "actions": b["actions_used"], "frames": b.get("images", 0), "sim_s": b["sim_s"],
                          "own_s": own,
