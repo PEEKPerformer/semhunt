@@ -2414,3 +2414,29 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
   specimens are striped and take the other route, so I left it.
 
 None of this touches the hunts: no function changed here is used by a 3.2 solver.
+
+### 9.66 The nine hunts on new specimens: two repairs (17 Dec, 05:06 to 05:50)
+
+The hunts had seen no new specimens since 9.64. Two rehearsals with the code of `31faafe`, 128 new specimens a task
+(no server contact): under the server's conditions (112001 to 112128) 1150 of 1152, and with astigmatism 0.3 to
+0.95 and all the dust (113001 to 113128) 1151 of 1152.
+
+- **track-crack, 112077 and 112128: "target too small in the image".** The position was right both times (4 and
+  7 nm off). On both specimens the only strong dip of the survey is the break, and a hairline crack on the line
+  beside it fails the neighbours check (0.60 and 0.66 against a limit of 0.6). The solver then finishes the survey
+  it had cut short, finds no other candidate and answers the best one seen, which is right. But the rest of the
+  survey leaves the microscope at the survey's settings (mag 1600), and only a visit to a new candidate changed
+  them back: the answer frame was taken at mag 1600, where the break spans 4 to 6 px and the page wants 15. The
+  answer frame now sets the fine settings itself in that case. This would have cost a scored run its whole score,
+  and it is on the path the server takes as well; none of the scored runs met it (27 of 27 were accepted).
+- **gap-particle, 113023: "not at the target", 0.47 um off.** The survey had the particle within 0.1 um and the
+  detector's peak in the answer frame was on it. The half-maximum area is taken in a 0.9 um window around that
+  peak, after each row is divided by its own noise, and the window held a kink of a finger's bright rim: a few rim
+  pixels in a dark row, more than twice the particle's signal. The peak was then outside the half-maximum area, the
+  code fell back on the largest area, and that was the kink (0.22 um "particle" for a 0.53 um one). When the peak
+  is outside the area, the half maximum is now taken from the signal within 0.15 um of the peak and the area that
+  holds the peak is used: 5 nm off, diameter 0.49 um. New test `tests/test_gap_particle.py` (fails on the code
+  before).
+
+Afterwards both tasks are 128 of 128 on both sets, with the median, 90th percentile and largest error of the other
+runs unchanged, so the two rehearsals stand at 1152 of 1152.

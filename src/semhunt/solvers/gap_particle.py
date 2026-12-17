@@ -144,9 +144,25 @@ def locate_in_final(f: Frame, x0: float, z0: float, search_um: float = 1.6) -> d
     lab, nl = ndi.label(m)
     if nl == 0:
         return None
-    lab_c = lab[min(vp - a0, lab.shape[0] - 1), min(up - b0, lab.shape[1] - 1)]
+    pv, pu = min(vp - a0, lab.shape[0] - 1), min(up - b0, lab.shape[1] - 1)
+    lab_c = lab[pv, pu]
     if lab_c == 0:
-        lab_c = int(np.argmax(ndi.sum(m, lab, np.arange(1, nl + 1)))) + 1
+        # The detector's peak is not in the half-maximum area: something else in the window is more than twice as
+        # bright after the row normalisation. That can be a kink of a finger's bright rim (a few rim pixels in a
+        # dark row: local specimen 113023, where the largest area was the kink, 0.45 um from a 0.53 um particle the
+        # detector had found). The half maximum is taken again from the signal within 0.15 um of the detector's
+        # peak, and the area that holds the peak is the particle; the largest area only if there is none.
+        gy_, gx_ = np.mgrid[0:rs.shape[0], 0:rs.shape[1]]
+        at_peak = (gy_ - pv) ** 2 + (gx_ - pu) ** 2 <= (0.15 / f.pix) ** 2
+        pk_local = float(rs[at_peak].max())
+        m2 = rs > 0.5 * pk_local
+        lab2, nl2 = ndi.label(m2)
+        ids = np.unique(lab2[at_peak & m2]) if pk_local > 0 else np.array([])
+        if len(ids):
+            sizes = ndi.sum(at_peak & m2, lab2, ids)
+            m, lab, lab_c = m2, lab2, int(ids[int(np.argmax(sizes))])
+        else:
+            lab_c = int(np.argmax(ndi.sum(m, lab, np.arange(1, nl + 1)))) + 1
     sel = lab == lab_c
     w = np.where(sel, np.clip(rs, 0, None), 0.0)
     gy, gx = np.mgrid[a0:a1, b0:b1]

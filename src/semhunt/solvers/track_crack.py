@@ -134,12 +134,14 @@ def solve(sc: Scope, ch: dict) -> dict:
         return None
 
     best = visit(good[:MAX_VISITS], p_um)
+    n_fine, surveyed_again = len(visited), False
     rest = [zc for zc in Z_MAIN if zc not in done]
     if best is None and rest and len(visited) < MAX_VISITS:
         # the survey was cut short for a strong dip that did not pass: the rest of it, at the survey's settings
         tr.decision("track-crack", "the early candidate did not pass: the rest of the survey", frames_left=len(rest))
         back = dict(wd=wd_survey, spot=SURVEY["spot"], dwell=SURVEY["dwell"], mag=SURVEY_MAG, hv=sc.quiet_hv(SURVEY_MAG))
         cands = _merge(cands + _survey(sc, rest, tr, first=back, pitches=pitches))
+        surveyed_again = True
         p_um = A.pitch_range(_pitch(pitches))
         good = [c for c in cands if c["score"] >= MIN_SCORE and not _scratch_like(c)
                 and all(np.hypot(c["x"] - q["x"], c["z"] - q["z"]) > 1.0 for q in visited)]
@@ -156,6 +158,13 @@ def solve(sc: Scope, ch: dict) -> dict:
     size = float(np.clip(length, 0.15, 0.3))
     mag = float(max(FINAL_MAG, 127000.0 / 1024.0 * PX_PER_GAP / size))
     more = dict(mag=mag, hv=sc.quiet_hv(mag, FINE["spot"], FINE["dwell"])) if mag > FINAL_MAG * 1.01 else {}
+    if surveyed_again and len(visited) == n_fine:
+        # The rest of the survey left the microscope at the survey's settings, and no new candidate was visited
+        # to change them back. The answer frame was then taken at mag 1600, where the break spans 4 to 6 px: the
+        # position was right (4 and 7 nm off) and the page refused it as "too small in the image" (local
+        # specimens 112077 and 112128: the only strong dip is the break, and a hairline crack on the line beside
+        # it fails the neighbours check).
+        more = {**fine, **more}
     g2, f2 = _look(sc, best["x"], best["z"], "centred on the break", p_um=p_um, **more)
     pts = [(best["x"], best["z"])]
     if "x" in g2 and np.hypot(g2["x"] - best["x"], g2["z"] - best["z"]) < 0.3:

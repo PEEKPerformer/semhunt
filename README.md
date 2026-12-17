@@ -144,6 +144,11 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   specimens in 696 runs all come out within 0.5 %, and both rehearsals stand at 2048 of 2048 (expected 15892 and
   15894 of 16000). Only the public page takes this route; the server's walls are read by their stripes. A
   further 128 specimens a task with the final code: 2048 of 2048, expected 15893.
+- The nine hunts on 128 new specimens a task, twice (server-like conditions, and astigmatism 0.3 to 0.95 with all
+  the dust): 1150 and 1151 of 1152. Two crack hunts had the right position and were refused as "too small in the
+  image": after a survey that had to be resumed, the answer frame was taken at the survey's magnification. One
+  particle hunt was 0.47 um off because a kink of a finger's bright rim beside the particle was taken for it. Both
+  are repaired, and both rehearsals stand at 1152 of 1152.
 
 ### What is specific to the simulator
 
@@ -254,7 +259,7 @@ ways. `HANDOFF.md` section 9.39 has the details.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[test]"          # add ",pagesim" for the local test bed
-.venv/bin/python -m pytest -q                                   # 138 pass, 3 skip in a fresh clone (no network, no browser)
+.venv/bin/python -m pytest -q                                   # 139 pass, 3 skip in a fresh clone (no network, no browser)
 
 export SEMTWIN_API_KEY="$(cat /path/to/your/operator.key)"
 .venv/bin/python -m semhunt.run particle-find --practice -n 3   # practice runs on the server: zero points
