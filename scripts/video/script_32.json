@@ -18,7 +18,7 @@
   },
   {
    "id": "rule",
-   "narration": "About a point is lost for every second on the server's clock, and a language model takes seconds to decide each step. So Claude did its work before the clock started. As a coding agent, it wrote a measurement protocol for each task rehearsed it on thousands of simulated specimens, and repaired what failed.",
+   "narration": "About a point is lost for every second on the server's clock, and a language model takes seconds to decide each step. So Claude did its work before the clock started. As a coding agent, it wrote a measurement protocol for each task, rehearsed it on thousands of simulated specimens, and repaired what failed.",
    "cues": {
     "point": "About a point",
     "model": "a language model takes",
