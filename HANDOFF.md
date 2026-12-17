@@ -2498,3 +2498,22 @@ hand:
   changed on screen ("organizers"), and the draft voice still says "afterwards" where the script now has
   "afterward".
 - Checked: 141 tests; nine hunts and sixteen measurements on eight local specimens each, all accepted (200 of 200).
+
+### 9.69 Both challenges on the renamed code, and the slant of a pad frame (Dec 17, 07:10 to 07:50)
+
+128 new specimens a task with the code of 9.68, no server contact. Hunts, astigmatism 0.3 to 0.95 and all the dust
+(131001 to 131128): 1152 of 1152, expected 8926 of 9000. Measurements as scored under the server's conditions
+(134001 to 134128): 2047 of 2048, expected 15885 of 16000.
+
+The miss was a pad side, 62 um sent for 61 (seed 134022), and the code before the renaming gives the same answer.
+The pad frame is scanned turned by 2 degrees, and `pad_size` tries both directions of the slant and keeps the one
+whose edges were read best. "Best" counted the edges that were read at all before it looked at how well their
+stretches line up. Here the right direction read three edges, each within 0.1 um along its length, and missed the
+fourth; the wrong direction read four, each 2 um out of line, and won. No side then passed the checks and the x
+side was sent as "not confirmed". The edges whose stretches line up (within `PAD_SCATTER_UM`) now count first.
+Afterwards: 61 um for that pad; asic-pad 128 of 128 on 134001 to 134128, 128 of 128 on 135001 to 135128
+(astigmatism 0.3 to 0.95), and 96 of 96 as fitted on pads of 30 to 105 um (136001 to 136096). With that the
+rehearsal stands at 2048 of 2048.
+
+The future work named in the README, the summaries and the videos' closing lines was reworded the same morning at
+the user's direction: the protocols as a toolkit that an LLM calls, and what a faithful simulator buys.

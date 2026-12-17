@@ -89,8 +89,8 @@ worst answer used a quarter of its tolerance.
 The two height answers rest on a rendering artifact and say nothing about heights on a real SEM. The rounding
 and the layout of the test structures are specific to this simulator too, and a seventeenth quantity needs a
 new procedure. These should carry over: alignment from read-outs, the turned scan, astigmatism from three frames,
-and no model in the timed loop. Next I would build a library of adaptable protocols that a model calls when a
-task falls outside what was rehearsed.
+and no model in the timed loop. Next I would make these protocols a toolkit that an LLM picks from and adapts
+when a task is new to it.
 
 ## Disclosure
 

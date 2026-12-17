@@ -266,13 +266,12 @@ The protocols here are fixed scripts, and the rehearsals above show where that s
 the ranges they were rehearsed on, or a quantity that has no protocol. Today the first case is caught by a check
 and refused, or it is repaired by hand after a rehearsal finds it, and the second is refused by the reader.
 
-What I would build next is a library of adaptable protocols. The steps the nine hunts and sixteen measurements
+What I would build next is a toolkit that an LLM calls. The steps the nine hunts and sixteen measurements
 already share (align from the read-outs, survey, correct astigmatism, choose a frame size, fit an edge, an outline
-or a period) would become building blocks with their assumptions stated as parameters. A model would then be
-called only when a run leaves what was rehearsed: a check disagrees, a search range comes back empty, or the task
-names something new. It would pick and adapt the blocks, rehearse the result on the local simulator, and hand a
-script back to the timed loop. The scripts keep their speed that way, and the model's judgment is spent where
-the scripts have none.
+or a period) would become tools with their assumptions stated as parameters, and each whole protocol would be a
+tool as well. The LLM is the caller: it reads the task, picks the protocol that fits, and when nothing fits or a
+check disagrees it adapts one or puts a new one together from the steps. It does that before the timed run and
+rehearses the result on the local simulator, so the run itself is still a script and keeps its speed.
 
 The wider lesson I take from this entry is about the simulator. Everything above was rehearsed on a local copy
 of it, thousands of runs a night at almost no cost and with the truth known for every specimen, and the scripts

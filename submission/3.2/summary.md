@@ -87,7 +87,7 @@ side (1 um) and the cone angle (0.1 degree). The pad-crack and track answers use
 generator: slots have whole-micrometer lengths on the pad's center line, and track flaws are centered on the
 grating. The edge roughness is a noise field whose formula is in the page's source; the script finds its
 per-specimen offset from a frame's straight edges and removes the warp before fitting an outline. Next I
-would build a library of adaptable protocols that a model calls when a task falls outside what was rehearsed.
+would make these protocols a toolkit that an LLM picks from and adapts when a task is new to it.
 
 ## Disclosure
 

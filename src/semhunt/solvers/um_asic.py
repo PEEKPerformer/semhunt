@@ -495,7 +495,10 @@ def pad_size(sc: Scope, ch: dict) -> dict:
         for sgn in (1.0, -1.0):
             E = pad_edges(img, f.pix, sgn * t, -sgn * t, f.cu, f.cv, p["side"])
             rng = [float(np.ptp(E[a][b]["each"])) for a in ("x", "z") for b in ("lo", "hi") if b in E.get(a, {}) and len(E[a][b]["each"]) > 1]
-            score = (len(rng), -float(np.mean(rng)) if rng else 0.0)
+            # Edges whose stretches line up count first. Counting the edges that were read at all let the wrong
+            # slant win when it read four edges, each 2 um out of line, and the right one read three within
+            # 0.1 um (local specimen 134022: 62 um sent for a 61 um pad, as "not confirmed").
+            score = (sum(r < PAD_SCATTER_UM for r in rng), len(rng), -float(np.mean(rng)) if rng else 0.0)
             if best is None or score > best[0]:
                 best = (score, sgn, E)
         _, sgn, E = best
