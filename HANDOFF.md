@@ -2276,7 +2276,7 @@ new specimens a task. No server contact.
 For comparison, the scored runs: 15915.77 of 16000 and 8965.15 of 9000 as a team (best of three operators a task),
 against these single-operator expectations of 15895 and 8932.
 
-### 9.65 Specimens from outside the generator's ranges (17 Dec, 01:05 to 04:20)
+### 9.65 Specimens from outside the generator's ranges (17 Dec, 01:05 to 05:10)
 
 Every rehearsal so far drew its specimens from the ranges of the public page's generator. A protocol can pass
 all of them and still have those ranges built in. `--cfg '{"opts": {...}}` widens any generator range by name, so I drew specimens from wider ones (rounding
@@ -2360,7 +2360,7 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
   differs from the old by 2e-8. The spiral's errors on 77001 to 77128 are the same to three figures (median 0.058,
   largest 0.240 of the tolerance). The comb pitch scored 988.6 before and after on 74001 to 74096.
 
-**Four more rehearsals after that commit** (`a1384b7`), all as scored.
+**Six more rehearsals after that commit** (`a1384b7`), as scored unless said otherwise.
 
 - Under the server's conditions (hidden astigmatism 0.54, light dust), 101001 to 101128: 2047 of 2048. The miss
   was a device thickness 3.3 % high (1.653 um for 1.6, seed 101098), and it is older than this round too. The
@@ -2387,6 +2387,11 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
     the stripes (9.42), so neither the miss nor the repair bears on a scored run.
 - With the code as it now stands (`2441973`), 128 more specimens a task under the server's conditions (109001 to
   109128): 2048 of 2048, expected 15893 of 16000.
+- Same code, astigmatism drawn from 0.3 to 0.95 and all the dust, 128 new specimens a task each way: as scored
+  (110001 to 110128) 2048 of 2048, expected 15891; as fitted (111001 to 111128) 2048 of 2048, expected 15732,
+  largest error 0.39 of the tolerance (a comb gap). The as-scored one died at its first step the first time: a
+  worker could not start a browser, and the same launch worked a moment later. The local simulator now tries a
+  failed launch three times (`4f7ab83`).
 - The wide ranges of the table, with the rounding on (102001 to 102464, 64 new specimens a task): 1021 of 1024.
   The three misses are in the limits below: one comb gap and two pillars.
 
