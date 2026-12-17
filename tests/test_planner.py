@@ -132,3 +132,61 @@ def test_a_measurement_outside_the_sixteen_is_not_given_a_protocol():
                   "Measure the diameter of the ring resonator on the photonic chip. Report the value in metres.",
                   "Measure the width of an M5 track in the stepped passivation window."):
         assert planner.plan_um_from_words({"brief": brief}).protocol is None, brief
+
+
+def test_the_measurement_reader_asks_a_model_only_when_the_rules_abstain_and_checks_its_answer():
+    import json
+    from semhunt import planner
+    asked = []
+
+    def ask(reply):
+        def f(prompt):
+            asked.append(prompt)
+            return json.dumps(reply)
+        return f
+
+    # the server's own wording: the rules read it, nobody is asked
+    p = planner.plan_um({"brief": "Measure the width of one electrode finger on the MEMS comb. Report the value in metres."}, ask=ask({}))
+    assert p.protocol == "mems-width" and p.source == "words" and not asked
+    # another language: the rules abstain, the model names the protocol and the unit
+    de = {"brief": "Bestimmen Sie den Außendurchmesser der runden Metalinse in Mikrometern, auf 1 % genau.", "specimen": "metalens"}
+    p = planner.plan_um(de, ask=ask({"protocol": "lens-diameter", "unit": "um", "tolerance_percent": 1, "reason": "outer diameter of the lens"}))
+    assert (p.protocol, p.source, p.unit, p.scale) == ("lens-diameter", "model", "um", 1e6) and len(asked) == 1
+    assert p.tolerance == 0.01 and p.tolerance_unit == "relative"
+    # the model's answer is refused when it names a protocol for another chip, a ratio for a length, or nothing real
+    for reply, why in (({"protocol": "asic-pad", "unit": "um"}, "works on asic"),
+                       ({"protocol": "lens-period", "unit": "ratio"}, "gives a length"),
+                       ({"protocol": "lens-height", "unit": "um"}, "is not a protocol")):
+        q = planner.plan_um(de, ask=ask(reply))
+        assert q.protocol is None and any(why in n for n in q.notes), (reply, q.notes)
+    # no answer at all, or a model that says null: no protocol, and the run is not opened
+    assert planner.plan_um(de, ask=lambda prompt: "I am not sure").protocol is None
+    assert planner.plan_um(de, ask=ask({"protocol": None})).protocol is None
+    assert planner.plan_um(de, model=False).protocol is None
+
+
+def test_the_model_is_told_about_all_sixteen_measurements():
+    from semhunt import planner
+    from semhunt.tasks import METROLOGY
+    assert set(planner.TOOLBOX_UM) == set(METROLOGY) == set(planner.UM_SPECIMEN)
+    prompt = planner.um_model_prompt({"brief": "Use one metrology algorithm across all 16 tasks. Measure X. The microscope starts far away."})
+    assert all(f"- {k}:" in prompt for k in METROLOGY) and "starts far" not in prompt and "Measure X." in prompt
+
+
+@pytest.mark.parametrize("name", ["um_brief_variants.json", "um_brief_variants_2.json"])
+def test_the_measurement_rules_abstain_before_they_err(name):
+    """Rewordings, translations and measurements outside the sixteen, written by a model that never saw the rules:
+    the rules may abstain (the model is asked then), but must never name a wrong protocol."""
+    from semhunt import planner
+    path = HERE / "data" / name
+    if not path.exists():
+        pytest.skip(f"{name} not in this checkout")
+    items = json.loads(path.read_text())
+    right = 0
+    for it in items:
+        p = planner.plan_um_from_words({"brief": it["text"], "specimen": it.get("specimen"), "answer": it.get("answer")})
+        assert p.protocol in (None, it["task"]), (it["task"], p.protocol, it["text"])
+        right += p.protocol is not None
+        if p.protocol and it["unit"] in ("um", "nm", "mm"):
+            assert p.scale == planner.UNIT_SCALE[it["unit"]], it["text"]
+    assert right >= len(items) // 5

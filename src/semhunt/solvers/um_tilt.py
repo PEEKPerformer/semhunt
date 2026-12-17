@@ -866,15 +866,36 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
         h = sv["value"]
         v = sc.submit_value(h * 1e-6, why="device layer thickness from the stripes of the server's depth steps")
         return {"ok": True, "verdict": v, "value": h * 1e-6, "diag": sv, "sure": sv.get("sure"), "stig_ok": bool(st.get("ok"))}
-    got = {}
-    for kind, y in (("top", t0), ("foot", 0.0)):
-        f, _, _ = _edge_view(sc, x, z1, y, MAG_EDGE, "bse", stig, f"window wall at 45 deg, {kind}", frames=2.0, **MEMS_LEVELS)
-        r = fine_edge(f, srot, kind)
-        if not r.get("ok"):
-            return {"ok": False, "reason": f"{kind} of the wall not found in its frame"}
-        got[kind] = (f, r)
-        tr.decision("tilt-height", f"{kind} frame", from_centre_px=round(r["from_centre_px"], 2), strength=round(r["strength"], 1),
-                    blocks_px=[round((c - r["c"]) / OVER, 2) for c in r["blocks"]], pix=round(f.pix, 7), hv=float(sc.t.controls["hv"]))
+    def edges(stig):
+        got = {}
+        for kind, y in (("top", t0), ("foot", 0.0)):
+            f, _, _ = _edge_view(sc, x, z1, y, MAG_EDGE, "bse", stig, f"window wall at 45 deg, {kind}", frames=2.0, **MEMS_LEVELS)
+            r = fine_edge(f, srot, kind)
+            if not r.get("ok"):
+                return None, kind
+            got[kind] = (f, r)
+            tr.decision("tilt-height", f"{kind} frame", from_centre_px=round(r["from_centre_px"], 2), strength=round(r["strength"], 1),
+                        blocks_px=[round((c - r["c"]) / OVER, 2) for c in r["blocks"]], pix=round(f.pix, 7), hv=float(sc.t.controls["hv"]))
+        return got, None
+
+    got, missing = edges(stig)
+    if got is None and st.get("ok"):
+        # An edge frame at 120 000 x shows nothing when the stigmators are 0.1 off (local specimen 38018: the three
+        # probe frames all lay 0.6 or more from the cancelling setting and the estimate was 0.11 off). A second fit,
+        # with its probes around the first estimate, starts 0.1 away and ends within a few hundredths.
+        tr.decision("tilt-height", f"{missing} not found: stigmators fitted again around the first estimate", first=stig)
+        sc.goto(geo["bb"][0], geo["cz"], mag=MAG_MEMS_STIG, y=so.Y_MID, wd=WD, spot=SPOT, dwell=DWELL, hv=sc.quiet_hv(MAG_MEMS_STIG, SPOT, DWELL),
+                detector="etd", tilt=0.0, srot=0.0, why="stigmators again, from the first estimate", **stig)
+        st2 = so.stigmate(sc, apply=False)
+        tr.decision("tilt-height", "stigmators, second fit", **{k: v for k, v in st2.items() if k in ("ok", "set", "modes", "cost", "why_not")})
+        if st2.get("ok"):
+            stig = dict(st2["set"])
+            got, missing = edges(stig)
+    if got is None:
+        # Still no edge: the coarse view's thickness (3000 x, both edges in one frame) is better than no answer.
+        tr.decision("tilt-height", f"{missing} of the wall not found in its frame: coarse thickness sent", coarse_um=round(t0, 4))
+        v = sc.submit_value(t0 * 1e-6, why="device layer thickness from the coarse tilted view (edge frames unreadable)")
+        return {"ok": True, "verdict": v, "value": t0 * 1e-6, "diag": {"coarse_um": t0, "coarse_only": True}, "stig_ok": bool(st.get("ok"))}
     (ft, rt), (fb, rb) = got["top"], got["foot"]
     h_all = band_um((ft, rt["n0"], rt["c"]), (fb, rb["n0"], rb["c"]), srot)
     hb = np.array([band_um((ft, rt["n0"], a), (fb, rb["n0"], b), srot) for a, b in zip(rt["blocks"], rb["blocks"])])

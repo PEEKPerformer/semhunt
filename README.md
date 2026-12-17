@@ -127,7 +127,7 @@ operator and no practice task. **All sixteen are solved; team score 15915.77 of 
 
 The protocols are in `src/semhunt/solvers/`: `metrology.py` (lens diameter, comb, grating, spiral), `um_lens.py`,
 `um_asic.py` and `um_tilt.py`. `planner.plan_um_from_words` picks one from the task's description before the run
-opens; `python -m semhunt.run <task> --um --i-understand-one-attempt` makes the run (`--um --dry` only checks that
+opens (other wordings and languages: see "Reading a measurement task that is worded differently" below); `python -m semhunt.run <task> --um --i-understand-one-attempt` makes the run (`--um --dry` only checks that
 the task, the reader and the line are ready). With no practice task, each protocol was rehearsed on the public
 simulator page and then in unscored sandbox sessions on the server (`scripts/sandbox_metrology.py`: the server
 renders a specimen from a seed, the local page built from the same seed gives the truth, nothing is submitted).
@@ -154,6 +154,36 @@ Three things about these scores that a reader should know:
   ![The same wall on the public page and on the server, and the trench whose two faces carry shifted stripes](submission/3.3/fig_stripes.png)
 - **The layout comes from the page's source.** Where the test structures sit on each specimen was read there.
 
+### Reading a measurement task that is worded differently
+
+`planner.plan_um` names the protocol for a description of one of the sixteen measurements: rules over the words
+first (`plan_um_from_words`), then one call to a language model when the rules abstain (`plan_um_with_model`). The
+model's answer is used only if the protocol exists, works on the specimen named, and gives the kind of value asked
+for (a length or a ratio). The unit asked for sets the factor on the answer.
+
+```bash
+python -m semhunt.planner "Wie breit ist ein M3-Leiterzug im gestuften Passivierungsfenster? Angabe in Nanometern."
+python scripts/um_reader_eval.py --model --file tests/data/um_brief_variants_2.json
+```
+
+Two sets of descriptions were written by models that never saw the rules: rewordings, translations (17 languages
+between them), terse notes, other units, and measurements outside the sixteen that reuse their words (the wider
+gap, the groove fraction, the pad's diagonal, the width of a whole band). The rules as used on 16 December had been
+written against the server's sixteen texts only, and on the first set (120 descriptions) they named a wrong
+protocol for 3 of 96 and accepted 5 of 24 outsiders. They were rewritten so that each needs its quantity and its
+structure named and no word that points at a neighbouring quantity. The second set (128 descriptions) was written
+and read after that:
+
+| second set, never seen while writing the rules | right | abstained or refused | wrong |
+|---|---|---|---|
+| 80 descriptions of the sixteen, rules alone | 43 | 37 | 0 |
+| 80 descriptions of the sixteen, rules then model | 80 | 0 | 0 |
+| 48 measurements outside the sixteen | | 47 | 1 |
+
+The one outsider accepted asked for the width of the whole M1 band; the rule now refuses it, and both sets read
+without an error (176 of 176 named correctly, 72 of 72 outsiders refused, every unit read). The scored runs chose
+the protocol with the earlier rules, which read the server's own sixteen texts correctly.
+
 One estimator looked ten times better than it was: its search grid coincided with the 0.1 um steps on which the
 simulator draws the spiral pitch. Rescaling the stored frames by a made-up factor, so that the true value fell
 between the steps, exposed it (median error 0.06 % on the grid, 0.56 % off it). The replacement reads 0.18 % both
@@ -164,7 +194,7 @@ ways. `HANDOFF.md` section 9.39 has the details.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[test]"          # add ",pagesim" for the local test bed
-.venv/bin/python -m pytest -q                                   # 124 pass, 3 skip in a fresh clone (no network, no browser)
+.venv/bin/python -m pytest -q                                   # 128 pass, 3 skip in a fresh clone (no network, no browser)
 
 export SEMTWIN_API_KEY="$(cat /path/to/your/operator.key)"
 .venv/bin/python -m semhunt.run particle-find --practice -n 3   # practice runs on the server: zero points

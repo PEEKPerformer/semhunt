@@ -319,6 +319,11 @@ _LAYER = {1: r"\bM1\b|\bfirst (?:metal|band|layer)\b|\bmetal[- ]?1\b|\blayer 1\b
           3: r"\bM3\b|\bthird (?:metal|band|layer)\b|\bmetal[- ]?3\b|\blayer 3\b", 4: r"\bM4\b|\bfourth (?:metal|band|layer)\b|\bmetal[- ]?4\b|\blayer 4\b"}
 
 
+def _first(text: str, pattern: str) -> int:
+    m = re.search(pattern, text, re.I)
+    return m.start() if m else 10 ** 9
+
+
 def um_text(ch: dict) -> str:
     """What a 3.3 description asks for: the brief without its preamble and without the sentences on the start."""
     brief = re.sub(UM_PREAMBLE, "", str(ch.get("brief") or ch.get("text") or ""))
@@ -334,23 +339,47 @@ def plan_um_from_words(ch: dict) -> Plan:
     h = lambda p: _has(text, p)
     specimen = ch.get("specimen") if ch.get("specimen") in ("soimems", "asic", "metalens", "photonic") else None
     mems = h(r"\bMEMS\b|\bcomb\b|\belectrodes?\b|\bfingers?\b")
-    pitch = h(r"\bpitch\b|\bperiod\b|\bspacing\b|\bcentre-to-centre\b|\bcenter-to-center\b|\bdistance between\b")
+    pitch = h(r"\bpitch\b|\bperiod\b|\bspacing\b|\bcentre-to-centre\b|\bcenter-to-center\b|\bdistance between\b|\brepeat distance\b")
+    width = h(r"\bwidth\b|\bhow wide\b|\blinewidths?\b|\bline width\b")
+    ratio = h(r"\bratio\b|\bfraction\b|\bdimensionless\b|\bdivide[ds]?\b|\bquotient\b|\bproportion\b|\bduty\b|\bfill (?:factor|fraction)\b")
+    # a description that asks for a count, an angle or a diagonal is asking for something no protocol gives
+    other = h(r"\bcount\b|\bhow many\b|\bnumber of\b|\bangle\b|\bslope\b|\btaper\b|\bdiagonal\b|\binverse\b|\breciprocal\b")
     layers = [n for n, pat in _LAYER.items() if h(pat)]
+    # Each line: the quantity and the structure must both be named, and no word may point at a neighbouring quantity
+    # (the wider gap, a groove, a spring, the passivation opening...). Anything less is left to the model or refused.
     s = {
-        "tilt-height": mems and h(r"\bheight\b|\bhow (?:tall|high)\b|\bthickness\b") and not h(r"\bratio\b|\bdivide\b"),
-        "pic-cladding": h(r"\bcladding\b") and h(r"\bratio\b|\bdivide\b") and h(r"\bheights?\b"),
-        "pic-grating-duty": h(r"\bduty\b|\bfill factor\b") and h(r"\bgrating\b|\bteeth\b|\btooth\b|\bcoupler\b"),
-        "pic-grating-pitch": pitch and h(r"\bgrating\b|\bteeth\b|\bcoupler\b") and not h(r"\bduty\b|\bspiral\b|\bdivide\b"),
-        "pic-spiral-pitch": pitch and h(r"\bspiral\b|\bturns?\b"),
-        "mems-gap": mems and h(r"\bgaps?\b") and not pitch and not h(r"\bheight\b"),
-        "mems-pitch": mems and pitch and not h(r"\bheight\b|\bnarrower\b"),
-        "mems-width": mems and h(r"\bwidth\b|\bhow wide\b") and not pitch and not h(r"\bgaps?\b|\bheight\b"),
-        "lens-pillar-diameter": h(r"\bdiameter of (?:a |an |one |the |each )?(?:single |individual )?(?:\w+ )?(?:nano-?)?(?:pillar|post)\b|\bpillar(?:'s)? (?:top )?diameter\b"),
-        "lens-diameter": h(r"\bdiameter of the (?:\w+ )*?(?:meta)?lens\b|\b(?:meta)?lens(?:'s)? (?:outside |outer )?diameter\b"),
-        "lens-period": pitch and h(r"\blattice\b|\brows?\b|\bpillars?\b") and not mems and not h(r"\bgrating coupler\b|\bteeth\b|\bspiral\b|\bdiameter\b"),
-        "asic-pad": h(r"\bpads?\b") and h(r"\bside\b|\bsize\b|\bwidth\b|\blength\b") and not layers,
-        **{f"asic-m{n}-width": layers == [n] and h(r"\bwidth\b|\bhow wide\b") and h(r"\btracks?\b|\bwires?\b|\blines?\b|\bbands?\b") for n in _LAYER},
+        "tilt-height": mems and h(r"\bheight\b|\bhow (?:tall|high)\b|\bthickness\b") and not ratio and not width and not pitch
+                       and not h(r"\bgaps?\b|\bprojected height\b|\bapparent\b|\buncorrected\b|\bsprings?\b|\bpads?\b|\bmass\b"),
+        "pic-cladding": h(r"\bcladding\b") and ratio and h(r"\bheights?\b") and h(r"\boxide wall\b") and h(r"\bnitride\b|\bblock\b")
+                        and _first(text, r"\boxide wall\b") < _first(text, r"\bnitride\b|\bblock\b"),
+        "pic-grating-duty": h(r"\bduty\b|\bfill factor\b") and h(r"\bgrating\b|\bteeth\b|\btooth\b|\bcoupler\b")
+                            and not h(r"\bgrooves?\b|\btrench(?:es)?\b|\bgaps?\b|\bspaces?\b"),
+        "pic-grating-pitch": pitch and h(r"\bgrating\b|\bteeth\b|\bcoupler\b") and not ratio and not width
+                             and not h(r"\bspiral\b|\bgrooves?\b|\btrench(?:es)?\b|\bgaps?\b|\bedge-to-edge\b"),
+        "pic-spiral-pitch": pitch and h(r"\bspiral\b|\bturns?\b") and not ratio and not width
+                            and not h(r"\bgaps?\b|\bedge[- ]to[- ]edge\b|\bdiameter\b|\blength\b|\bheater (?:width|track)\b"),
+        "mems-gap": mems and h(r"\bgaps?\b") and h(r"\bnarrow(?:er|est)?\b|\bsmall(?:er|est)\b|\bminimum\b") and not pitch and not ratio
+                    and not h(r"\bheight\b|\bwide(?:r|st)?\b|\blarge(?:r|st)\b|\bbigger\b|\bmaximum\b"),
+        "mems-pitch": mems and pitch and h(r"\bmoving\b|\bmovable\b|\bmobile\b") and h(r"\bskip|\bignor|\bomit|\bnot count|\bleav\w+ out")
+                      and not ratio and not width and not h(r"\bheight\b|\bnarrower\b|\bgaps?\b|\bto the (?:\w+ )?fixed\b"),
+        "mems-width": mems and width and h(r"\bfingers?\b|\belectrodes?\b") and not pitch and not ratio
+                      and not h(r"\bgaps?\b|\bheight\b|\bsprings?\b|\bbeams?\b|\bsuspension\b|\bshuttle\b|\bmass\b|\banchors?\b|\bpads?\b|\blength\b|\bhow long\b"),
+        "lens-pillar-diameter": h(r"\bdiameter of (?:a |an |one |the |each )?(?:single |individual )?(?:\w+ )?(?:nano-?)?(?:pillar|post)\b(?!-)|\bpillar(?:'s)? (?:top )?diameter\b")
+                                and h(r"\btop\b|\bupper\b") and not pitch and not ratio
+                                and not h(r"\bouter\b|\boutside\b|\boverall\b|\bwhole\b|\bbase\b|\bbottom\b|\bfoot\b|\bheight\b|\binside the\b|\bwithin the\b|\bradius\b"),
+        "lens-diameter": h(r"\bdiameter of the (?:\w+ )*?(?:meta)?lens\b|\b(?:meta)?lens(?:'s)? (?:outside |outer )?diameter\b")
+                         and h(r"\boutside\b|\bouter\b|\boverall\b|\bwhole\b|\bentire\b") and not pitch and not ratio
+                         and not h(r"\b(?:single|one|a|each|individual) (?:nano-?)?(?:pillar|post)\b|\btest (?:field|lattice|array)\b|\btop diameter\b|\bradius\b"),
+        "lens-period": pitch and h(r"\blattice\b|\brows?\b") and h(r"\bsquare\b|\btest\b|\buniform\b") and not mems and not ratio and not width
+                       and not h(r"\bgrating coupler\b|\bteeth\b|\bspiral\b|\bdiameter\b|\bgaps?\b|\bedge[- ]to[- ]edge\b"),
+        "asic-pad": h(r"\bpads?\b") and h(r"\bside\b") and h(r"\bfull\b|\bwhole\b|\bentire\b|\bcomplete\b|\bincluding\b") and not layers and not ratio
+                    and not pitch and not h(r"\bopening\b|\bexposed\b|\bthickness\b|\bonly the\b"),
+        **{f"asic-m{n}-width": layers == [n] and width and h(r"\btracks?\b|\bwires?\b|\blines?\b") and not pitch and not ratio
+                               and not h(r"\bM[5-9]\b|\bpoly(?:silicon)?\b|\bthickness\b|\b(?:whole|entire|overall|full|total)\b|\bwidth of the (?:M\d )?band\b|\blength\b|\bhow long\b")
+           for n in _LAYER},
     }
+    if other:
+        s = {k: False for k in s}
     hits = [k for k, v in s.items() if v and (specimen is None or UM_SPECIMEN[k] == specimen)]
     plan = Plan(None, "words", scores={k: bool(v) for k, v in s.items()})
     if len(hits) == 1:
@@ -369,6 +398,103 @@ def plan_um_from_words(ch: dict) -> Plan:
     return plan
 
 
+# What each of the sixteen protocols measures, as told to the model when the rules abstain. Each line names the one
+# quantity, the structure, and the neighbouring quantities the protocol does NOT give.
+TOOLBOX_UM = {
+    "mems-width": "WIDTH of one electrode finger of the MEMS comb (across the finger). Not its length, not its height, not a gap.",
+    "mems-pitch": "CENTRE-TO-CENTRE DISTANCE between two adjacent MOVING fingers of the MEMS comb (the fixed finger between "
+                  "them is skipped). Not the distance from a moving finger to the fixed finger next to it.",
+    "mems-gap": "WIDTH OF THE NARROWER of the two gaps on either side of a moving MEMS finger. Not the wider gap.",
+    "tilt-height": "TRUE HEIGHT (thickness, base to top) of a MEMS electrode finger, corrected for the tilt of the view.",
+    "lens-diameter": "OUTSIDE DIAMETER of the whole circular metalens. Not the diameter of one pillar.",
+    "lens-period": "ROW SPACING (lattice period along a principal axis) of the uniform square lattice of pillars in the test "
+                   "field beside the metalens. Not the diagonal spacing, not the gap between pillars.",
+    "lens-pillar-diameter": "TOP DIAMETER of one pillar in the uniform test field beside the metalens. Not its base "
+                            "diameter, height or sidewall angle.",
+    "pic-grating-pitch": "PITCH (centre to centre) of adjacent teeth of the grating coupler of the photonic chip.",
+    "pic-grating-duty": "DUTY CYCLE of the grating coupler of the photonic chip: width of a raised (unetched) tooth divided by "
+                        "the pitch, a ratio. Not the groove (gap) fraction, not the tooth width in metres.",
+    "pic-spiral-pitch": "CENTRE-TO-CENTRE SPACING of adjacent turns of the buried spiral waveguide under the metal heater of "
+                        "the photonic chip. Not the width of the waveguide, not the gap between turns.",
+    "pic-cladding": "RATIO of the oxide wall height to the silicon nitride waveguide block height in the cladding window of "
+                    "the photonic chip, both measured from the buried oxide. Not either height alone, not the inverse ratio.",
+    "asic-pad": "FULL SIDE LENGTH of one square aluminium bond pad of the ASIC chip, including the metal under the "
+                "passivation. Not the passivation opening alone, not the diagonal, not the pad pitch.",
+    "asic-m1-width": "WIDTH of a track of metal layer 1 (M1) in the stepped passivation window of the ASIC chip.",
+    "asic-m2-width": "WIDTH of a track of metal layer 2 (M2) in the stepped passivation window of the ASIC chip.",
+    "asic-m3-width": "WIDTH of a track of metal layer 3 (M3) in the stepped passivation window of the ASIC chip.",
+    "asic-m4-width": "WIDTH of a track of metal layer 4 (M4) in the stepped passivation window of the ASIC chip.",
+}
+UM_RATIO = ("pic-grating-duty", "pic-cladding")
+
+
+def um_model_prompt(ch: dict) -> str:
+    tools = "\n".join(f"- {k}: {v}" for k, v in TOOLBOX_UM.items())
+    desc = {k: ch.get(k) for k in ("specimen", "answer") if ch.get(k)}
+    desc["brief"] = um_text(ch)
+    return (
+        f"A microscope agent has these {len(TOOLBOX_UM)} measurement protocols. Each gives exactly one quantity:\n" + tools + "\n\n"
+        "Task description (any language):\n" + json.dumps(desc, ensure_ascii=False, indent=1) + "\n\n"
+        "Decide which ONE protocol gives exactly the quantity this task asks for, on the same structure. A task that asks "
+        "for any other quantity (a count, a length, an angle, a depth, a thickness of a film, a different gap, a different "
+        "metal layer, a spacing where the protocol gives a width, the inverse or the complement of a ratio) has NO protocol, "
+        "even if it names the same structure. When in doubt answer null: a wrong protocol wastes the single attempt.\n"
+        'Reply with JSON: {"protocol": "<one of the names above>" or null, "unit": "m"|"mm"|"um"|"nm"|"ratio" '
+        '(the unit the task asks the answer in), "tolerance_percent": <number or null>, "reason": "<one sentence>"}')
+
+
+def plan_um_with_model(ch: dict, ask=None) -> Plan:
+    """One question to a language model for a 3.3 description the rules did not read. Its answer is used only if the
+    protocol exists, works on the specimen the description names, and gives the kind of value asked for (a length or
+    a ratio)."""
+    text = um_text(ch)
+    plan = Plan(None, "model")
+    try:
+        reply = (ask or ask_claude_cli)(um_model_prompt(ch))
+        m = re.search(r"\{.*\}", reply, re.S)
+        ans = json.loads(m.group(0)) if m else {}
+    except Exception as e:
+        plan.notes.append(f"the model gave no usable answer: {type(e).__name__}: {str(e)[:160]}")
+        return plan
+    name, unit = ans.get("protocol"), ans.get("unit")
+    plan.notes.append("model: " + str(ans.get("reason", ""))[:240])
+    specimen = ch.get("specimen") if ch.get("specimen") in ("soimems", "asic", "metalens", "photonic") else None
+    asked = "ratio" if _has(text, r"\bdimensionless\b|\bratio\b") else _unit_in(text)       # the text's own unit, when it is in English
+    asked = asked or (unit if unit in ("m", "mm", "um", "nm", "ratio") else None)
+    if name is None:
+        pass
+    elif name not in TOOLBOX_UM:
+        plan.notes.append(f"refused: '{name}' is not a protocol")
+    elif specimen and UM_SPECIMEN[name] != specimen:
+        plan.notes.append(f"refused: '{name}' works on {UM_SPECIMEN[name]}, the task's specimen is {specimen}")
+    elif asked is not None and (asked == "ratio") != (name in UM_RATIO):
+        plan.notes.append(f"refused: '{name}' gives a {'ratio' if name in UM_RATIO else 'length'}, the task asks for {asked}")
+    else:
+        plan.protocol, plan.confidence = name, 0.8
+    fmt = ch.get("answer_format") or {}
+    plan.tolerance, plan.tolerance_unit = fmt.get("tolerance"), fmt.get("tolerance_unit")
+    if plan.tolerance is None:
+        plan.tolerance, plan.tolerance_unit = _tolerance_in(text)
+    if plan.tolerance is None and isinstance(ans.get("tolerance_percent"), (int, float)):
+        plan.tolerance, plan.tolerance_unit = float(ans["tolerance_percent"]) / 100.0, "relative"
+    plan.unit = asked or "SI"
+    if asked in ("mm", "um", "nm"):
+        plan.scale = UNIT_SCALE[asked]
+        plan.notes.append(f"the description asks for {asked}: the SI answer is multiplied by {plan.scale:g}")
+    return plan
+
+
+def plan_um(ch: dict, model: bool = True, ask=None) -> Plan:
+    """The plan for a 3.3 description: the rules first, one model call when they abstain."""
+    p = plan_um_from_words(ch)
+    if p.protocol or not model:
+        return p
+    q = plan_um_with_model(ch, ask)
+    q.notes = ["words " + n for n in p.notes] + q.notes
+    q.scores = p.scores
+    return q
+
+
 def plan(ch: dict, model: bool = True, ask=None, toolbox: str = "hunt") -> Plan:
     """The plan for a task description: the rules first, the model when they abstain.
     ``toolbox``: "hunt" (the nine protocols of challenge 3.2) or "all" (with the five measurements of metrology.py)."""
@@ -379,3 +505,15 @@ def plan(ch: dict, model: bool = True, ask=None, toolbox: str = "hunt") -> Plan:
     q.notes = ["words " + n for n in p.notes] + q.notes
     q.scores = p.scores
     return q
+
+
+if __name__ == "__main__":
+    # python -m semhunt.planner "Measure the width of one electrode finger..."  [--hunt] [--no-model] [--specimen asic]
+    import argparse
+    ap = argparse.ArgumentParser(description="Name the protocol for a task description (3.3 measurements by default).")
+    ap.add_argument("text"); ap.add_argument("--hunt", action="store_true", help="the nine defect hunts of 3.2 instead")
+    ap.add_argument("--no-model", action="store_true"); ap.add_argument("--specimen", default=None)
+    a = ap.parse_args()
+    ch = {"brief": a.text, "specimen": a.specimen}
+    p = plan(ch, model=not a.no_model) if a.hunt else plan_um(ch, model=not a.no_model)
+    print(json.dumps({k: v for k, v in p.as_dict().items() if k != "scores"}, ensure_ascii=False, indent=1))

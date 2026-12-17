@@ -1944,3 +1944,47 @@ entry had learnt about hackathon judging. What changed:
 - Numbers in the videos were checked against this record: 428 um for the lens (428.008 reported), "under four
   seconds" for both opening runs (the scores bound the server time at 3.5 s for the hunt and 2.0 s for the lens), 9.2 degrees for the
   cone, and the counts of 9.44, 9.47 and 9.51.
+
+### 9.53 After the scored runs: unseen specimens, a refusal fixed, and a reader for reworded 3.3 tasks (16 Dec, 21:30 to 22:30)
+
+No server contact in any of this.
+
+**All sixteen measurements on 24 unseen local specimens, rounding off** (seeds 38001 to 38024, dust 1.0,
+astigmatism 0.3 to 0.95, `SEMHUNT_SNAP=0 SEMHUNT_METROLOGY_SNAP=0`): 383 of 384 within tolerance. Median error as a
+share of the tolerance from 0.001 (lens period) to 0.15 (cladding ratio); the largest single error 0.24 of the
+tolerance (cladding ratio). `runs/board-metro-38k-nosnap.log`.
+
+**The one failure and its repair.** Seed 38018, tilt-height: "top of the wall not found in its frame", no answer.
+The hidden astigmatism was (0.41, 0.44); the three probe frames (stigmators at 0, +0.3 in X, +0.3 in Y) all lay
+0.6 or more from the cancelling setting, and the fit returned (0.50, 0.50), 0.11 off. That is enough to blur a
+120 000 x edge frame beyond reading. `tilt_height` now fits the stigmators a second time around the first estimate
+when an edge frame cannot be read (second fit here: (0.431, 0.450), 0.02 off; answer 2.2991 um for a true 2.3), and
+sends the coarse view's thickness if the edge is still not found (here 2.258 um, 1.8 % low, inside the 3 %). After
+the change: the same 24 specimens 24 of 24, and 72 further specimens (39001 to 39072) 72 of 72, largest error 0.16
+of the tolerance; the cladding ratio on those 72: 72 of 72, largest 0.27. This is the edge route, which the
+server's striped frames do not take (9.44), so the scored runs were not exposed to it; a renderer without depth
+steps would be.
+
+**A reader for 3.3 descriptions in other words.** Until now `plan_um_from_words` had been tested on the server's
+sixteen texts and four hand-written outsiders. Two sets were written by agents that were told not to open the
+repository: `tests/data/um_brief_variants.json` (120: six per task and 24 outsiders) and
+`tests/data/um_brief_variants_2.json` (128: five per task and 48 outsiders, 36 of them near misses). I wrote the
+lists of near-miss kinds in both briefs, so the kinds were known to me; the wording was not.
+
+- Rules as scored, first set: 42 right, 51 abstained, **3 wrong** (whole-lens diameter read as pillar diameter;
+  two duty-cycle requests read as pitch), and **5 of 24 outsiders accepted** (the wider gap, a spring beam's width,
+  the gap ratio, the waveguide core's width, the passivation opening's side).
+- Rules rewritten (each needs its quantity and structure named and no word pointing at a neighbouring quantity; a
+  count, an angle, a diagonal or an inverse ratio switches every rule off): first set 36 right, 60 abstained, 0
+  wrong, 24 of 24 refused. These numbers are not a test: the rules were changed on this set.
+- New `plan_um_with_model` (the sixteen protocols described to the model with what each does not give; its answer
+  checked against the specimen and against length or ratio): first set 96 of 96 right, 24 of 24 refused.
+- **Second set, written and read after the rules were frozen**: rules alone 43 right, 37 abstained, 0 wrong, 47 of
+  48 outsiders refused; rules then model 80 of 80 right, 47 of 48 refused, every unit read (m, um, nm, ratio). The
+  one acceptance: "the overall width of the whole M1 band" read as the M1 track width. Rule tightened afterwards;
+  both sets now read without error.
+- Model: `sonnet` through the `claude` command line, one call per abstention, replies cached in
+  `runs/um_reader_replies.json`. `scripts/um_reader_eval.py` repeats all of it; `python -m semhunt.planner "<text>"`
+  reads one description.
+
+A fresh clone of commit 55d6afc installs and tests as the README says (124 passed, 3 skipped).
