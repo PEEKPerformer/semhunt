@@ -50,7 +50,7 @@ def _current(t: Tracked) -> np.ndarray:
 
 
 def probe_plan(p0: np.ndarray, delta: float = 0.12) -> list[np.ndarray]:
-    """Four probe settings: one axis moved at a time, towards the middle of the control range."""
+    """Four probe settings: one axis moved at a time, toward the middle of the control range."""
     out = []
     for i in range(4):
         p = p0.copy()

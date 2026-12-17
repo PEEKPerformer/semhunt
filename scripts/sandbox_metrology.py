@@ -61,7 +61,7 @@ with PageSim(PAGE) as sim:
             if s is None:
                 continue
             try:
-                # A sandbox's panel meters are stale when it opens (16 Dec: wobble swing 0.9 px at open, 9.5 px
+                # A sandbox's panel meters are stale when it opens (Dec 16: wobble swing 0.9 px at open, 9.5 px
                 # after 0.2 s; stigmator shift 58 px, then 0.5 px), and the column alignment starts from them. A
                 # task's start read-outs are fresh (residual swing 0.1 to 0.5 px in every scored run).
                 s.wait(0.3)

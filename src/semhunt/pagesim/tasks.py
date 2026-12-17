@@ -1,7 +1,7 @@
 """Guessed task set-ups for the public simulator page.
 
 The real definitions (specimen, seed, options, hidden misalignments, defect size, start state)
-are on the organisers' server and are not known. These set-ups pair each task of the public task
+are on the organizers' server and are not known. These set-ups pair each task of the public task
 table with the flaw of the same name that the page's specimen builders offer, pick a seed, and
 start from the distributions of the starter's ``randomizer.py``. They are for exercising the
 pipeline, not for predicting a score.
@@ -61,7 +61,7 @@ def make(sim, key: str, seed: int, harsh: bool = False, specimen: str | None = N
     """Configure ``sim`` (a ``PageSim``) for a guessed version of task ``key`` and return its description.
 
     Args:
-        harsh: keep the page's seeded astigmatism, aperture and stigmator-centre errors (the page's
+        harsh: keep the page's seeded astigmatism, aperture and stigmator-center errors (the page's
             default for a seed). Otherwise they are zero, which is what the starter's small stigmator
             offsets suggest but does not prove.
     """

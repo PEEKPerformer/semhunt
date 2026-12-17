@@ -15,7 +15,7 @@ def _disc_image(u0, v0, r, shape=(768, 1024), inside=30000.0, outside=20000.0, n
     return (img + np.random.default_rng(seed).normal(0, noise, shape)).astype(np.float32)
 
 
-def test_disc_and_rim_recover_centre_and_radius():
+def test_disc_and_rim_recover_center_and_radius():
     img = _disc_image(530.3, 371.6, 140.25)
     fit = vi.disc(img, 512, 384, 120)
     assert fit is not None and fit["on_circle"] > 0.95
@@ -59,7 +59,7 @@ def test_astig_fit_recovers_the_hidden_vector(a0):
     assert r["ok"] and np.hypot(r["A0"][0] - a0[0], r["A0"][1] - a0[1]) < 0.05      # one pass leaves about 0.02
 
 
-def test_frame_map_is_centred_on_the_half_pixel_and_inverts():
+def test_frame_map_is_centered_on_the_half_pixel_and_inverts():
     f = Frame(np.zeros((768, 1024), np.float32), sx=-100.0, sy=50.0, pix=0.5, mag=248.0)
     assert f.xz(511.5, 383.5) == pytest.approx((100.0, -50.0))
     u, v = f.uv(*f.xz(200.0, 300.0))

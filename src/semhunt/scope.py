@@ -6,7 +6,7 @@ point under image pixel (u, v) is::
     x = -stageX + (u - CU) * p        z = -stageY + (v - CV) * p        p = pixel * field_scale,  CU = W/2 - 1/2, CV = H/2 - 1/2
 
 (x to the right, z down the image; the guide: "to centre a feature at pixel (u, v), change the stage
-by (-(u - 512) * pixel, -(v - 384) * pixel)"). A locate answer is the stage position that centres the
+by (-(u - 512) * pixel, -(v - 384) * pixel)"). A locate answer is the stage position that centers the
 target: (-x, -z).
 
 Alignment uses read-outs only, no image:
@@ -15,7 +15,7 @@ Alignment uses read-outs only, no image:
 * ``gunTransmission`` = exp(-|gt + G0|^2 / 0.06) * exp(-|gs + GS0|^2 / 0.10): with the tilt known, two
   readings at different ``gs`` give GS0 up to the sign of one component; a third reading settles it.
 * the panel meters ``apMeta`` (wobble swing, px) and ``scMeta`` (shift per modulation, px) are
-  proportional to the distance of the aperture and of the stigmator centre from their aligned points:
+  proportional to the distance of the aperture and of the stigmator center from their aligned points:
   three readings each give the point.
 
 All of it rides on three writes, the first of which also undoes the geometry and sets up imaging.
@@ -66,8 +66,8 @@ def _bilat(d0: float, d1: float, d2: float, a: float, tol0: float) -> tuple[floa
     """Hidden offset H from two fine readings |H + (a, 0)| = d1 and |H + (0, a)| = d2; the coarse reading
     |H| = d0 (known to +-tol0) only chooses between the two intersections of those circles.
 
-    ``_trilat`` uses d0 on equal terms. The start reading of the stigmator-centre meter is taken at the start
-    magnification, where one display step is 0.015 or more in |H|; that error went straight into the centre
+    ``_trilat`` uses d0 on equal terms. The start reading of the stigmator-center meter is taken at the start
+    magnification, where one display step is 0.015 or more in |H|; that error went straight into the center
     (residuals to 0.02, which shift every stigmated frame by stig x residual x 3 um)."""
     k = (d1 * d1 - d2 * d2) / (2 * a)                    # = hx - hy
     b = k + a
@@ -92,8 +92,8 @@ class Frame:
     mag: float
     meta: dict = field(default_factory=dict)
 
-    # Pixel (i, j) holds the sample taken at the centre of its cell, so the optical axis is at index W/2 - 1/2
-    # (measured: particle centres came out half a pixel low in x and z with W/2, at two magnifications).
+    # Pixel (i, j) holds the sample taken at the center of its cell, so the optical axis is at index W/2 - 1/2
+    # (measured: particle centers came out half a pixel low in x and z with W/2, at two magnifications).
     @property
     def cu(self) -> float:
         return self.img.shape[1] / 2.0 - 0.5
@@ -110,7 +110,7 @@ class Frame:
         return (np.asarray(x, float) + self.sx) / self.pix + self.cu, (np.asarray(z, float) + self.sy) / self.pix + self.cv
 
     @property
-    def centre(self):
+    def center(self):
         return -self.sx, -self.sy
 
     def contains(self, x, z, margin_px: float = 20.0) -> bool:
@@ -132,7 +132,7 @@ def stig_steps(s0, h: float) -> tuple[float, float]:
 
 
 class Scope:
-    """The instrument as the task solvers see it: specimen coordinates in micrometres, frames with a map."""
+    """The instrument as the task solvers see it: specimen coordinates in micrometers, frames with a map."""
 
     def __init__(self, t: Tracked, insulation: float = 1.0):
         self.t = t
@@ -165,7 +165,7 @@ class Scope:
         # 0.15 s the read-outs need and charges every specimen but the MEMS within a second or two. With
         # overlapped writes a wait can reach the instrument before the write it follows; when that was the survey's
         # frame wait, the instrument sat 2.5 s in the probe state, and the charge then let the image creep by 3 to
-        # 19 um at the survey magnification (practice, 16 Dec: 21 of 224 runs with drift, 4 answers judged wrong).
+        # 19 um at the survey magnification (practice, Dec 16: 21 of 224 runs with drift, 4 answers judged wrong).
         # So the alignment's LAST write is never overlapped (``_prepare`` switches it off there): the frame wait
         # that follows it can then not land in the probe state. The first two writes may be: an overtaken 0.15 s
         # wait leaves the instrument 0.15 s longer in the start state or in the first probe state (source not yet
@@ -244,7 +244,7 @@ class Scope:
         ap_fin = ap0 - P if ok_ap else ap0
         sc_fin = sc0 - Sc if ok_sc else sc0
         t.overlap = False                                    # see ``prepare``: this write must land before the next wait
-        t.set(why="source, aperture and stigmator centre aligned; working magnification", gsX=float(gs_fin[0]),
+        t.set(why="source, aperture and stigmator center aligned; working magnification", gsX=float(gs_fin[0]),
               gsY=float(gs_fin[1]), apX=float(np.clip(ap_fin[0], -1, 1)), apY=float(np.clip(ap_fin[1], -1, 1)),
               scX=float(np.clip(sc_fin[0], -1, 1)), scY=float(np.clip(sc_fin[1], -1, 1)), xover=False, mag=float(mag))
         self.info = dict(T0=T0, T1=T1, T2=T2, G0=G0.tolist(), GS=(gs0 - gs_fin).tolist(), P=P.tolist(), SC=Sc.tolist(),
@@ -276,7 +276,7 @@ class Scope:
         """Write every control of this run again (one write) if the gun transmission says the column lost its
         alignment. Returns True when a write was made.
 
-        Seen on the competition server on 15 Dec, twice: after a stalled call (an engine wait of 85 s, connection
+        Seen on the competition server on Dec 15, twice: after a stalled call (an engine wait of 85 s, connection
         drops) the session came back with the stage, magnification and detector as set but with the gun
         transmission at its start value and a larger probe: the alignment controls had gone back to their start
         values. Frames then carry 1 % of the beam current, and an answer would be judged on a blurred view.
@@ -362,7 +362,7 @@ class Scope:
 
         ``weak_modes``: when the fit finds fewer Fourier modes than this (or none), two more frames are taken with
         X and Y moved by ``-h`` and all five are fitted. A fine lattice under a large astigmatism is blurred away
-        in all three frames when the steps happen to lead away from the cancelling setting, and the fit then works
+        in all three frames when the steps happen to lead away from the canceling setting, and the fit then works
         on noise (cone-angle, local page, pitch 0.32 um and |A0| 0.64: 40 modes, estimate off by 0.52).
 
         ``wide``: the fit searches |A0| <= 0.75 and stops at that edge when the astigmatism is larger. With ``wide``
@@ -419,7 +419,7 @@ class Scope:
             r["set"] = {"stigX": s0[0], "stigY": s0[1]}
         t.trace.decision("stigmate", "astigmatism from three frames", **{k: v for k, v in r.items() if k not in ("frames",)})
         if apply:
-            t.set(why="astigmatism cancelled", **r["set"])
+            t.set(why="astigmatism canceled", **r["set"])
         self.astig = {k: v for k, v in r.items() if k != "frames"}
         return r
 

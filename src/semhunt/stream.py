@@ -1,7 +1,7 @@
 """Frames from the documented scan-line stream (``WS /v1/sessions/{sid}/stream``) instead of ``GET .../image``.
 
 Why: the server's clock counts the client's round trips. A frame through ``image`` is a megabyte of PNG fetched
-after the scan (0.6 to 0.7 s on 15 Dec); the stream delivers the same lines while they are scanned, during the
+after the scan (0.6 to 0.7 s on Dec 15); the stream delivers the same lines while they are scanned, during the
 ``wait`` whose rendering time the server does not count. One call less for every frame.
 
 The stream is a convenience, never a dependency: when it is not connected, late or incomplete, ``frame_since``

@@ -8,7 +8,7 @@ from semhunt.solvers import um_asic as U
 
 
 def _grating_frame(width_px: float, pitch_px: float, blur_px: float, angle_deg: float = 2.0, shape=(768, 1024), noise=300.0, seed=0):
-    """Lines along the rows, turned by ``angle_deg``, blurred by a disc and sampled at pixel centres."""
+    """Lines along the rows, turned by ``angle_deg``, blurred by a disc and sampled at pixel centers."""
     rng = np.random.default_rng(seed)
     H, W = shape
     over = 4                                                    # the scene on a finer grid, then block means

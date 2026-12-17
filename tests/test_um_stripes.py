@@ -68,7 +68,7 @@ def test_cladding_steps():
 
 
 def test_decode_free_needs_no_step():
-    """Heights off the generator's steps, a poor estimate: two or three tilts settle them to a nanometre."""
+    """Heights off the generator's steps, a poor estimate: two or three tilts settle them to a nanometer."""
     for h, est, tilts in ((1.8437, 1.99, (30.0, 10.0, 20.0)), (12.3171, 12.25, (30.0, 20.0, 45.0)), (1.4263, 1.37, (45.0, 30.0, 20.0)), (0.4319, 0.47, (45.0, 30.0))):
         obs = [((h / (ut.Q_UM * math.cos(math.radians(t))) + e) % 1.0, math.radians(t), 0.04) for t, e in zip(tilts, (0.02, -0.02, 0.01))]
         d = ut.decode_free(est, obs, 0.25, 17.0, s_est=0.15)
@@ -91,10 +91,10 @@ def test_free_tilts_spread_as_far_as_the_view_allows():
 
 def test_a_line_whose_window_leaves_the_profile_is_not_reported_as_found():
     """The window follows the line; when a later step takes it past the end of the profile the result must say so
-    (it used to come back marked ok and without a centre, and the cladding task died on the missing key)."""
+    (it used to come back marked ok and without a center, and the cladding task died on the missing key)."""
     from semhunt.solvers import um_tilt as ut
     x = np.arange(200, dtype=float)
     prof = 100.0 + 50.0 * np.exp(-0.5 * ((x - 192.0) / 6.0) ** 2)
-    r = ut.line_centre(prof, 170.0, 20.0, 5.0, 2.0)
+    r = ut.line_center(prof, 170.0, 20.0, 5.0, 2.0)
     assert not r["ok"] or "c" in r
     assert not r["ok"]

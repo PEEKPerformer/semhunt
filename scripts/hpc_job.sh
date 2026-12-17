@@ -1,5 +1,5 @@
 #!/bin/bash
-# One detached run of the solver on a compute node of the UConn Storrs cluster (16 Dec: 0.105 to 0.116 s a call
+# One detached run of the solver on a compute node of the UConn Storrs cluster (Dec 16: 0.105 to 0.116 s a call
 # from there against 0.144 s at best from the Mac, and a steady line; see HANDOFF 9.31).
 #
 # Submit from the copy of the package on scratch, with the operator key in the environment of the submitting shell

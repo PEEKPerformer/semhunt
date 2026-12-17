@@ -1,4 +1,4 @@
-"""Offline: particle_centre variants on saved final frames. Args: run_dir:frame:tx:tz ..."""
+"""Offline: particle_center variants on saved final frames. Args: run_dir:frame:tx:tz ..."""
 import sys, json, math
 import numpy as np
 from PIL import Image
@@ -8,7 +8,7 @@ from semhunt.scope import Frame
 from semhunt import physics as ph
 from semhunt.solvers import gap_particle as gp
 
-def centre_v2(f, u0, v0, r_max_um=1.5, frac=0.3):
+def center_v2(f, u0, v0, r_max_um=1.5, frac=0.3):
     H, W = f.img.shape
     hw = int(math.ceil(r_max_um / f.pix))
     a0, a1 = max(0, int(v0) - hw), min(H, int(v0) + hw + 1)
@@ -39,10 +39,10 @@ for arg in sys.argv[1:]:
     c = json.load(open(f"{run}/frames/{fr}.json"))["controls"]
     pix = ph.DISPLAY_W_M / c["mag"] / a.shape[1] * 1e6 * ph.field_scale(c["wd"], c["focus"])
     f = Frame(a, c["stageX"] * 1e6, c["stageY"] * 1e6, pix, c["mag"])
-    p = gp.locate_in_final(f, *f.centre)
-    q = gp.particle_centre(f, p["u"], p["v"])
+    p = gp.locate_in_final(f, *f.center)
+    q = gp.particle_center(f, p["u"], p["v"])
     out = [f"{run.split('/')[-1][16:35]} {fr} pix {pix:.4f}", "cur " + (f"({q['x']-tx:+.3f},{q['z']-tz:+.3f}) d {q['d']:.2f}" if q else "None")]
     for fr_ in (0.3, 0.4):
-        r = centre_v2(f, p["u"], p["v"], frac=fr_)
+        r = center_v2(f, p["u"], p["v"], frac=fr_)
         out.append(f"v2@{fr_} " + (f"({r['x']-tx:+.3f},{r['z']-tz:+.3f}) d {r['d']:.2f}" if isinstance(r, dict) else str(r)))
     print(" | ".join(out))

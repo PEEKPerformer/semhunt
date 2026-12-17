@@ -33,18 +33,18 @@ from .tasks import ALL, TASKS
 # What each protocol finds or measures, where, and the limits it was validated in. The model reads this text; the
 # rules below encode the same thing as word patterns.
 TOOLBOX = {
-    "particle-find": "POSITION of the centre of the one large loose particle (several um across) lying somewhere on "
+    "particle-find": "POSITION of the center of the one large loose particle (several um across) lying somewhere on "
                      "the specimen surface, any specimen.",
     "particle-size": "DIAMETER of the one large loose particle (several um across) lying on the specimen surface.",
     "pad-crack": "POSITION of the middle of a narrow crack (a dark slot, 15 to 35 um long) in one of the gold bond "
                  "pads of the SOI MEMS sensor.",
-    "gap-particle": "POSITION of a sub-micrometre particle sitting in a gap between the comb fingers (electrodes) of "
+    "gap-particle": "POSITION of a sub-micrometer particle sitting in a gap between the comb fingers (electrodes) of "
                     "the SOI MEMS sensor.",
     "track-crack": "POSITION of a complete break (open circuit) in a wire of metal layer 4 (M4) in the stepped window "
                    "of the ASIC chip. Only M4.",
-    "track-short": "POSITION of a metal particle that bridges (shorts) two neighbouring wires of metal layer 3 (M3) "
+    "track-short": "POSITION of a metal particle that bridges (shorts) two neighboring wires of metal layer 3 (M3) "
                    "in the stepped window of the ASIC chip. Only M3.",
-    "patch-etched": "POSITION of the centre of a square region of the metalens where the film and the pillars are both "
+    "patch-etched": "POSITION of the center of a square region of the metalens where the film and the pillars are both "
                     "missing (over-etched, bare substrate).",
     "patch-unetched": "SIDE LENGTH of a square region of the metalens that was left unetched (flat film, no pillars).",
     "cone-angle": "ANGLE between the pillar sidewall and the vertical (taper, half-angle of the cone), measured on "
@@ -56,7 +56,7 @@ TOOLBOX_METROLOGY = {
     "mems-pitch": "PITCH (period) of the comb electrodes (fingers) of the SOI MEMS sensor.",
     "mems-width": "WIDTH of one comb electrode (finger) of the SOI MEMS sensor. Not the width of a gap.",
     "pic-grating-pitch": "PITCH (period) of the teeth of the grating coupler of the photonic chip. Not the pillar grating of the metalens.",
-    "pic-spiral-pitch": "PITCH of the buried waveguide spiral of the photonic chip: the distance between neighbouring turns.",
+    "pic-spiral-pitch": "PITCH of the buried waveguide spiral of the photonic chip: the distance between neighboring turns.",
 }
 SPECIMEN = {"lens-diameter": "metalens", "mems-pitch": "soimems", "mems-width": "soimems", "pic-grating-pitch": "photonic",
             "pic-spiral-pitch": "photonic", "particle-find": None, "particle-size": None, "pad-crack": "soimems", "gap-particle": "soimems",
@@ -130,7 +130,7 @@ def _other_height(text: str) -> bool:
 
 
 def _unit_in(text: str) -> str | None:
-    """Unit the answer is asked in: 'in metres', 'report ... in um', 'degrees'."""
+    """Unit the answer is asked in: 'in meters', 'report ... in um', 'degrees'."""
     for unit, words in _UNIT_WORDS:
         if re.search(r"\b(?:in|as)\s+(?:the\s+)?(?:%s)(?![\w])" % words, text, re.I):
             return unit
@@ -365,7 +365,7 @@ def plan_um_from_words(ch: dict) -> Plan:
     # a description that asks for a count, an angle or a diagonal is asking for something no protocol gives
     other = h(r"\bcount\b|\bhow many\b|\bnumber of\b|\bangle\b|\bslope\b|\btaper\b|\bdiagonal\b|\binverse\b|\breciprocal\b")
     layers = [n for n, pat in _LAYER.items() if h(pat)]
-    # Each line: the quantity and the structure must both be named, and no word may point at a neighbouring quantity
+    # Each line: the quantity and the structure must both be named, and no word may point at a neighboring quantity
     # (the wider gap, a groove, a spring, the passivation opening...). Anything less is left to the model or refused.
     s = {
         "tilt-height": mems and h(r"\bheight\b|\bhow (?:tall|high)\b|\bthickness\b") and not ratio and not width and not pitch
@@ -419,10 +419,10 @@ def plan_um_from_words(ch: dict) -> Plan:
 
 
 # What each of the sixteen protocols measures, as told to the model when the rules abstain. Each line names the one
-# quantity, the structure, and the neighbouring quantities the protocol does NOT give.
+# quantity, the structure, and the neighboring quantities the protocol does NOT give.
 TOOLBOX_UM = {
     "mems-width": "WIDTH of one electrode finger of the MEMS comb (across the finger). Not its length, not its height, not a gap.",
-    "mems-pitch": "CENTRE-TO-CENTRE DISTANCE between two adjacent MOVING fingers of the MEMS comb (the fixed finger between "
+    "mems-pitch": "CENTER-TO-CENTER DISTANCE between two adjacent MOVING fingers of the MEMS comb (the fixed finger between "
                   "them is skipped). Not the distance from a moving finger to the fixed finger next to it.",
     "mems-gap": "WIDTH OF THE NARROWER of the two gaps on either side of a moving MEMS finger. Not the wider gap.",
     "tilt-height": "TRUE HEIGHT (thickness, base to top) of a MEMS electrode finger, corrected for the tilt of the view.",
@@ -431,14 +431,14 @@ TOOLBOX_UM = {
                    "field beside the metalens. Not the diagonal spacing, not the gap between pillars.",
     "lens-pillar-diameter": "TOP DIAMETER of one pillar in the uniform test field beside the metalens. Not its base "
                             "diameter, height or sidewall angle.",
-    "pic-grating-pitch": "PITCH (centre to centre) of adjacent teeth of the grating coupler of the photonic chip.",
+    "pic-grating-pitch": "PITCH (center to center) of adjacent teeth of the grating coupler of the photonic chip.",
     "pic-grating-duty": "DUTY CYCLE of the grating coupler of the photonic chip: width of a raised (unetched) tooth divided by "
-                        "the pitch, a ratio. Not the groove (gap) fraction, not the tooth width in metres.",
-    "pic-spiral-pitch": "CENTRE-TO-CENTRE SPACING of adjacent turns of the buried spiral waveguide under the metal heater of "
+                        "the pitch, a ratio. Not the groove (gap) fraction, not the tooth width in meters.",
+    "pic-spiral-pitch": "CENTER-TO-CENTER SPACING of adjacent turns of the buried spiral waveguide under the metal heater of "
                         "the photonic chip. Not the width of the waveguide, not the gap between turns.",
     "pic-cladding": "RATIO of the oxide wall height to the silicon nitride waveguide block height in the cladding window of "
                     "the photonic chip, both measured from the buried oxide. Not either height alone, not the inverse ratio.",
-    "asic-pad": "FULL SIDE LENGTH of one square aluminium bond pad of the ASIC chip, including the metal under the "
+    "asic-pad": "FULL SIDE LENGTH of one square aluminum bond pad of the ASIC chip, including the metal under the "
                 "passivation. Not the passivation opening alone, not the diagonal, not the pad pitch.",
     "asic-m1-width": "WIDTH of a track of metal layer 1 (M1) in the stepped passivation window of the ASIC chip.",
     "asic-m2-width": "WIDTH of a track of metal layer 2 (M2) in the stepped passivation window of the ASIC chip.",

@@ -42,7 +42,7 @@ def blobs(img: np.ndarray, thr: float, min_area: int = 4, bright: bool = True, s
 
 def radial_edges(img: np.ndarray, u0: float, v0: float, r_max: float, level: float, n_ang: int = 180,
                  inside_bright: bool = True, smooth: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
-    """For each direction from (u0, v0): the radius at which the profile first crosses ``level`` going outwards.
+    """For each direction from (u0, v0): the radius at which the profile first crosses ``level`` going outward.
 
     Returns (angles, radii); radii are NaN where no crossing was found within ``r_max``.
     """
@@ -96,7 +96,7 @@ def fit_circle(ang: np.ndarray, radii: np.ndarray, u0: float, v0: float, iters: 
 
 
 def disc(img: np.ndarray, u0: float, v0: float, r_guess: float, bright: bool = True, smooth: float = 1.0) -> dict | None:
-    """Centre and radius [px] of a roughly round bright (or dark) object near (u0, v0), from its half-level outline.
+    """Center and radius [px] of a roughly round bright (or dark) object near (u0, v0), from its half-level outline.
     ``smooth`` [px] is the Gaussian smoothing before the outline is taken: a large object in a noisy frame needs
     more than the default, or noise inside it crosses the half level."""
     h, w = img.shape
@@ -157,7 +157,7 @@ def disc_rim(img: np.ndarray, u0: float, v0: float, r_half: float, n_sec: int = 
     sec_ang = ang.reshape(n_sec, 6).mean(axis=1)[si]
     sec_r = rr[k] + 0.5 * np.clip(off, -1, 1)
     cu, cv, r, rms = fit_circle(sec_ang, sec_r, u0, v0, iters=4)
-    # the rim points as distances from the fitted centre (for outlines that are polygons rather than circles)
+    # the rim points as distances from the fitted center (for outlines that are polygons rather than circles)
     px, py = u0 + sec_r * np.cos(sec_ang), v0 + sec_r * np.sin(sec_ang)
     return {"u": cu, "v": cv, "r": r, "rms": rms, "sectors": len(sec_r), "radii": np.hypot(px - cu, py - cv), "angles": sec_ang,
             "slope": float(np.median(-d0))}                     # steepness of the rim: larger is sharper
@@ -456,7 +456,7 @@ def fit_icosphere(angles: np.ndarray, radii: np.ndarray, detail: int = 2, clip: 
     """Radius of the ball whose polygonal outline best explains the rim radii measured at ``angles`` (image azimuth).
 
     For a tilt and an in-plane turn the measured radii are fitted with scale * outline + a small shift of the
-    centre; the best combination gives the scale, which is the ball's true radius in the units of ``radii``.
+    center; the best combination gives the scale, which is the ball's true radius in the units of ``radii``.
     The search is coarse (1 deg of tilt, 1.5 deg of turn) and then fine around the best; rim points that do not fit
     (a speck on the rim, a noisy sector) are dropped once and the fine search repeated.
     """
@@ -471,7 +471,7 @@ def fit_icosphere(angles: np.ndarray, radii: np.ndarray, detail: int = 2, clip: 
         idx0 = np.floor(a_ / (2 * np.pi) * n_phi).astype(int) % n_phi
         c, s_ = np.cos(a_), np.sin(a_)
         if rnd == 0:
-            # coarse: scale only (the centre comes from a circle fit, so the shift terms are small), for every
+            # coarse: scale only (the center comes from a circle fit, so the shift terms are small), for every
             # second tilt and every 1.5 deg of turn at once: residual = r.r - (m.r)^2 / (m.m)
             ti, shifts = np.arange(0, n_t, 2), np.arange(0, n_phi, 3)
             M = rho[ti][:, (idx0[None, :] - shifts[:, None]) % n_phi]        # (tilts, shifts, points)

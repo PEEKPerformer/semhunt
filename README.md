@@ -1,6 +1,6 @@
 # semhunt: a scripted operator for a simulated SEM
 
-Code for two entries in the ML for Microscopy Hackathon 3 (15 to 17 December 2026), both on the Virtual SEM digital
+Code for two entries in the ML for Microscopy Hackathon 3 (December 15 to 17, 2026), both on the Virtual SEM digital
 twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working with Claude as coding agent.
 
 | entry | result | two-page summary | section of this page |
@@ -15,16 +15,16 @@ each choice was made.
 
 ## Challenge 3.2: defect hunt
 
-On 16 December 2026 three agent operators each ran all nine scoring tasks once. All 27 answers were accepted.
+On December 16, 2026, three agent operators each ran all nine scoring tasks once. All 27 answers were accepted.
 
 | task | what is measured | score (best of three operators) |
 |---|---|---|
-| particle-find | centre of a loose particle, 2 um tolerance | 996.59 |
+| particle-find | center of a loose particle, 2 um tolerance | 996.59 |
 | particle-size | its diameter, 4 % | 997.01 |
-| pad-crack | centre of a slot through a bond pad, 1.5 um | 995.00 |
+| pad-crack | center of a slot through a bond pad, 1.5 um | 995.00 |
 | track-crack | a 0.3 to 0.6 um break in one metal line, 0.6 um | 996.29 |
 | track-short | a particle bridging two lines, 0.6 um | 996.08 |
-| patch-etched | centre of a square without pillars, 3 um | 996.49 |
+| patch-etched | center of a square without pillars, 3 um | 996.49 |
 | patch-unetched | side of a square of solid film, 3 % | 997.99 |
 | gap-particle | a 0.3 to 0.7 um particle between comb fingers, 0.45 um | 993.49 |
 | cone-angle | sidewall angle of 0.6 um pillars, 10 % | 996.21 |
@@ -36,7 +36,7 @@ The solver is a script, not a language model: for each task a fixed measurement 
 
 1. **Align the column from the panel read-outs** (`scope.py`): three control writes and no image. The crossover
    read-out gives the source tilt, the gun transmission gives the source shift, and two displaced probes
-   trilaterate the aperture and the stigmator centre.
+   trilaterate the aperture and the stigmator center.
 2. **Survey at low magnification** with settings that do not charge the specimen, and score candidates in units of
    the frame's own noise.
 3. **Correct the hidden astigmatism** from three frames (stigmators at 0, +x, +y) on a texture near the target.
@@ -72,7 +72,7 @@ python -m semhunt.run pad-crack --practice --by-description --describe-as my.jso
 
 `tests/data/brief_variants.json` holds 95 descriptions written by a model that never saw the rules: 81 rewordings
 and translations of the nine tasks and 14 tasks the toolbox does not cover. Rules then model: 81 right, 14 refused.
-The scored runs of 16 December chose the protocol by task id; the reader was added afterwards.
+The scored runs of December 16 chose the protocol by task id; the reader was added afterward.
 
 A second, harder set (`brief_variants_2.json`, 102 descriptions, 48 of them tasks outside the nine and most of
 those near misses: the length of the crack, a break on M2, the smallest particle, the angle from the horizontal)
@@ -82,7 +82,7 @@ height other than 0.6 um, a particle that is not in a gap), and on both sets tog
 real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62 refused).
 `python scripts/um_reader_eval.py --hunt --model --file tests/data/brief_variants_2.json` repeats it.
 
-### How I checked that it generalises
+### How I checked that it generalizes
 
 - Local rehearsals on fresh seeds after every change, under the server's parameter ranges and outside them
   (astigmatism up to 1.0, every flaw switched on, wider size ranges): the last one, 150 unseen seeds, 1350 of 1350.
@@ -117,16 +117,16 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
 - Last, 128 new specimens for every task, 3200 runs: 1152 of 1152 hunts and 2047 of 2048 measurements. The miss
   was a layer thickness read on a blurred edge frame, 9 % off, while the coarse view of the same wall was right.
   A fine reading far from the coarse one is now taken again after a second stigmation (0.18 % off; 352 of 352
-  thicknesses afterwards, `HANDOFF.md` section 9.62).
+  thicknesses afterward, `HANDOFF.md` section 9.62).
 - And the same number in the configuration that was scored: 2048 of 2048 measurements and 1152 of 1152 hunts,
   expected 15888 of 16000 and 8927 of 9000 (`HANDOFF.md` section 9.63).
 - Then specimens from outside the generator's ranges, which no earlier rehearsal had drawn (`HANDOFF.md` section
   9.65). With every size range 30 to 50 % wider, 487 of 512 measurements passed. Most misses had one cause in
   four places: a period searched within one octave comes back as half or twice the true one when that lies
   outside (comb pitch, grating teeth, spiral, test lattice). Each search now finds the fundamental without being
-  told where to look. Four frames of fixed size or place were given a second, wider or re-centred one, a crash
+  told where to look. Four frames of fixed size or place were given a second, wider or re-centered one, a crash
   became a refusal, and three tasks now refuse a value they cannot read where they used to send a wrong one.
-  Afterwards, 64 new wide-range specimens a task: 1023 of 1024. The section has a table of the range each
+  Afterward, 64 new wide-range specimens a task: 1023 of 1024. The section has a table of the range each
   measurement reads against the range the generator draws (comb pitch 8 to 30 um against 12 to 20, grating pitch
   0.45 to 1.9 um against 0.85 to 1.1, lattice period 0.14 to 2.6 um against 0.30 to 0.80) and the limits left
   as found.
@@ -137,7 +137,7 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   (expected 15891 of 16000) and 2048 of 2048 with the fitted values sent.
 - Two more as-scored rehearsals under the server's conditions, 128 new specimens a task: 2047 of 2048 each, both
   misses a layer thickness about 3.3 % high. The page's wall has a top edge that stands 0.04 to 0.05 um off over a
-  few tenths of a micrometre in places, and the 1 um edge frame sometimes holds mostly that. I first took the
+  few tenths of a micrometer in places, and the 1 um edge frame sometimes holds mostly that. I first took the
   feature for dust and trusted a second place along the wall, which fixed the first specimen and caused the
   second miss. The frame is read in eight column blocks; when they fall into two groups, both edges are now read
   again further along the wall and the thickness most blocks of the two places agree on is sent. Six such
@@ -163,8 +163,8 @@ These parts of the 3.2 entry would not carry over to a real SEM:
 - The cone method depends on the simulator's renderer and on its practice specimens.
 - Three answers are rounded to the simulator's parameter grid: ball diameter (0.1 um), patch side (1 um) and cone
   angle (0.1 degree).
-- The pad-crack answer uses the fact that slots have whole-micrometre lengths and sit on the pad's centre line.
-  The track answers use the fact that a track flaw is centred on the grating.
+- The pad-crack answer uses the fact that slots have whole-micrometer lengths and sit on the pad's center line.
+  The track answers use the fact that a track flaw is centered on the grating.
 - The edge roughness the simulator draws is a noise field whose formula is in the page's source. `ler.py` finds
   the field's per-specimen offset from the straight edges of a frame and removes the warp before an outline is
   fitted.
@@ -177,7 +177,7 @@ tolerance (cone angle).
 ## Challenge 3.3: metrology
 
 The same operator with sixteen measurement protocols: four specimens, sixteen quantities, one attempt per
-operator and no practice task. **All sixteen are solved; team score 15915.77 of 16000** (16 December 2026,
+operator and no practice task. **All sixteen are solved; team score 15915.77 of 16000** (December 16, 2026,
 18:00). `HANDOFF.md` sections 9.41 to 9.45 are the record.
 
 | task | what is measured | tolerance | score |
@@ -211,7 +211,7 @@ Three things about these scores that a reader should know:
   all sixteen tasks stayed within tolerance: median error per task 0.002 to 0.18 %, the worst answer a quarter of
   its tolerance. Those figures, not the scores, say how accurate the protocols are. With rounding on, 512 of 512
   sessions on fresh seeds were exact.
-- **The two tilted tasks use a rendering artefact.** The server draws tilted views with the surface's depth in
+- **The two tilted tasks use a rendering artifact.** The server draws tilted views with the surface's depth in
   steps of 1/16 um, which stripes every tilted face and buries the edges that the edge protocol in `um_tilt.py`
   reads (exact on the public page; within tolerance in 3 of 8 sandbox sessions on the server, never exact). The
   stripes are contours of depth, so the stripes on two parallel faces are shifted by the faces' height difference: `face_step` reads that shift and `decode` picks the
@@ -239,10 +239,10 @@ python scripts/um_reader_eval.py --model --file tests/data/um_brief_variants_2.j
 
 Two sets of descriptions were written by models that never saw the rules: rewordings, translations (17 languages
 between them), terse notes, other units, and measurements outside the sixteen that reuse their words (the wider
-gap, the groove fraction, the pad's diagonal, the width of a whole band). The rules as used on 16 December had been
+gap, the groove fraction, the pad's diagonal, the width of a whole band). The rules as used on December 16 had been
 written against the server's sixteen texts only, and on the first set (120 descriptions) they named a wrong
 protocol for 3 of 96 and accepted 5 of 24 outsiders. They were rewritten so that each needs its quantity and its
-structure named and no word that points at a neighbouring quantity. The second set (128 descriptions) was written
+structure named and no word that points at a neighboring quantity. The second set (128 descriptions) was written
 and read after that:
 
 | second set, never seen while writing the rules | right | abstained or refused | wrong |
@@ -320,9 +320,9 @@ Without the variable, `semhunt.client.connect()` stops with a message that says 
   opened only through `GuardedClient.sandbox(specimen, seed)`; the client then allows calls on that session alone.
 - HTTP 429 and 503 are retried after `Retry-After`.
 
-## Optional: the organisers' public simulator page as a local test bed
+## Optional: the organizers' public simulator page as a local test bed
 
-`src/semhunt/pagesim/` drives a local copy of the standalone simulator that the organisers serve at
+`src/semhunt/pagesim/` drives a local copy of the standalone simulator that the organizers serve at
 the site root "for practice" (Virtual SEM 1.15.0, by Diogo Aguiam and Joana Santos, INL), headless,
 through the page's own machine API. It contacts no server. The page is **not** shipped with semhunt
 (its header reserves the authors' rights until their public release): save it yourself and point
@@ -340,17 +340,17 @@ before relying on it.
 
 ## Third-party code
 
-`src/semhunt/_vendor/semtwin/` is the organisers' REST client, unmodified, CeCILL-B, commit
+`src/semhunt/_vendor/semtwin/` is the organizers' REST client, unmodified, CeCILL-B, commit
 `312fc7edfb21b2cc2cda5d28559620b34bf6c2ba` of https://github.com/daguiam/semtwin-hackathon. See
 `src/semhunt/_vendor/README.md`.
 
-`tests/data/um_briefs.json` holds the sixteen task descriptions of challenge 3.3 as the organisers' server gives
+`tests/data/um_briefs.json` holds the sixteen task descriptions of challenge 3.3 as the organizers' server gives
 them (the reader is tested against them). The nine descriptions of challenge 3.2 are not included, so the test
 that reads them is skipped in a fresh clone, as are the two that need the simulator page.
 
-## Licence and credits
+## License and credits
 
-MIT for the code in this repository (see `LICENSE`), except `src/semhunt/_vendor/`, which keeps its own licence.
+MIT for the code in this repository (see `LICENSE`), except `src/semhunt/_vendor/`, which keeps its own license.
 The simulator and the twin server are the work of Diogo Aguiam and Joana Santos (INL); the two challenges were
 set by Diogo Aguiam (INL) and Boris Slautin (UTK). Claude (Anthropic) wrote the code as a coding
-agent under the author's direction; the scoring operators are agent keys registered as such with the organisers.
+agent under the author's direction; the scoring operators are agent keys registered as such with the organizers.

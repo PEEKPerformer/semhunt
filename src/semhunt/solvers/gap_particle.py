@@ -12,16 +12,16 @@
    removed, each row is scaled by its own noise, and a difference of Gaussians at the particle scale gives the
    candidates. A 0.3 um particle scores 15 to 50; noise in the gaps stays below about 6.
 4. Answer: on the best candidate, the slender beam (wd 30 mm, spot 1) at pixel 0.0135 um (a 0.3 um particle is
-   22 px; the allowed blur is 3 px), in-lens; the particle is confirmed and its centre (filled outline at 30 % of
+   22 px; the allowed blur is 3 px), in-lens; the particle is confirmed and its center (filled outline at 30 % of
    its peak) refined in that frame, then the answer is sent from that view. A candidate that is not confirmed is
    dropped for the next one; if none of the best three is, the next three, then a closer survey (mag 1600), and as a
    last resort the best-scoring view is submitted (one answer per run: no answer scores nothing).
 5. Edge roughness (``ler``): the instrument draws every edge displaced by a noise field that is fixed to the specimen
-   (10 to 30 nm at the particle; the outline's centre is 14 nm from the true centre in the median, whatever the
+   (10 to 30 nm at the particle; the outline's center is 14 nm from the true center in the median, whatever the
    estimator). The same field bends the rims of the finger walls in the answer frame; from them the specimen's
    field is identified (one of 83 521 offsets), the particle's outline points are moved back by it and a circle is
-   fitted: 2.5 nm in the mean on the local page. The plain centre is kept when the field is not identified beyond
-   doubt or the corrected centre is further away than the field can move it (``SEMHUNT_LER=0`` switches it off).
+   fitted: 2.5 nm in the mean on the local page. The plain center is kept when the field is not identified beyond
+   doubt or the corrected center is further away than the field can move it (``SEMHUNT_LER=0`` switches it off).
 Every frame goes through ``_soimems.grab``; shared ``Scope.grab`` now restores the column itself when the gun
 transmission drops (seen on the competition server in the middle of runs), and this guard re-aligns once more if not.
 """
@@ -64,20 +64,20 @@ EARLY_SCORE = float(os.environ.get("SEMHUNT_GAP_EARLY", "25"))
 D_MIN_CONFIRM = 0.15               # um: the half-maximum diameter of a 0.3 um particle measures 0.25 to 0.3; specks are smaller
 D_BIAS = 1.0                       # true / measured diameter (half-maximum outline of the in-lens image)
 LER = __import__("os").environ.get("SEMHUNT_LER", "1") != "0"    # take the edge roughness out of the particle's outline
-RIM_MIN_UM = 0.12                  # a particle sits in the middle of its gap: in 560 local runs (gaps 0.5 to 4 um) its centre is
+RIM_MIN_UM = 0.12                  # a particle sits in the middle of its gap: in 560 local runs (gaps 0.5 to 4 um) its center is
 #                                    0.29 um or more from the nearest finger rim (0.38 in the generator's range). A kink of a rim,
 #                                    which the survey can score like a particle (46.8 on local specimen 116521, where the 0.17 um
 #                                    "particle" confirmed was the kink and the true one was 263 um away), is 0.03 um from it.
 LER_MAX_MOVE = 0.09                # um: the field cannot move an edge further (2 * 0.03 * (1 + 0.6 + 0.36 + 0.216) / 2 = 0.065)
 
 
-def _row_normalised(img: np.ndarray, u0: int, u1: int) -> np.ndarray:
+def _row_normalized(img: np.ndarray, u0: int, u1: int) -> np.ndarray:
     """Remove the row median (horizontal fingers and edges) and scale each row by its own noise, within columns u0:u1."""
     a = img[:, u0:u1].astype(np.float32)
     med = np.median(a, axis=1)
     r = a - med[:, None]
     mad = np.median(np.abs(r), axis=1) * 1.4826
-    # rows next to an edge are noisier: use the larger of a row's noise and its neighbours'
+    # rows next to an edge are noisier: use the larger of a row's noise and its neighbors'
     mad = ndi.maximum_filter1d(mad, 3) + 1e-3
     return r / mad[:, None]
 
@@ -97,7 +97,7 @@ def detect_in_tile(f: Frame, xa: float, xb: float, za: float, zb: float, n: int 
     v0, v1 = int(max(bd, math.floor(min(va, vb)))), int(min(H - bd, math.ceil(max(va, vb))))
     if u1 - u0 < 12 or v1 - v0 < 12:
         return []
-    rn = _row_normalised(f.img, u0, u1)
+    rn = _row_normalized(f.img, u0, u1)
     d = _dog(rn, f.pix)
     sub = d[v0:v1]
     med = float(np.median(sub))
@@ -118,7 +118,7 @@ def detect_in_tile(f: Frame, xa: float, xb: float, za: float, zb: float, n: int 
 
 
 def locate_in_final(f: Frame, x0: float, z0: float, search_um: float = 1.6) -> dict | None:
-    """The particle near (x0, z0) in a high-magnification frame: score, centre of the excess signal, diameter."""
+    """The particle near (x0, z0) in a high-magnification frame: score, center of the excess signal, diameter."""
     H, W = f.img.shape
     u0, v0 = f.uv(x0, z0)
     r = search_um / f.pix
@@ -126,7 +126,7 @@ def locate_in_final(f: Frame, x0: float, z0: float, search_um: float = 1.6) -> d
     hw = int(math.ceil(r + 1.5 / f.pix))
     ca0, ca1 = max(0, int(v0) - hw), min(H, int(v0) + hw + 1)
     cb0, cb1 = max(0, int(u0) - hw), min(W, int(u0) + hw + 1)
-    rn = _row_normalised(f.img[ca0:ca1], cb0, cb1)
+    rn = _row_normalized(f.img[ca0:ca1], cb0, cb1)
     d = _dog(rn, f.pix)
     med = float(np.median(d))
     sd = float(1.4826 * np.median(np.abs(d - med))) + 1e-6
@@ -138,7 +138,7 @@ def locate_in_final(f: Frame, x0: float, z0: float, search_um: float = 1.6) -> d
     vq, uq = np.unravel_index(k, zz.shape)
     score = float(zz[vq, uq])
     vp, up = vq + ca0, uq + cb0
-    # centre: centroid of the row-normalised excess above half its local maximum, in a window of 0.8 um
+    # center: centroid of the row-normalized excess above half its local maximum, in a window of 0.8 um
     hw = int(math.ceil(0.45 / f.pix))
     a0, a1 = max(0, vp - hw), min(H, vp + hw + 1)
     b0, b1 = max(0, up - hw), min(W, up + hw + 1)
@@ -152,7 +152,7 @@ def locate_in_final(f: Frame, x0: float, z0: float, search_um: float = 1.6) -> d
     lab_c = lab[pv, pu]
     if lab_c == 0:
         # The detector's peak is not in the half-maximum area: something else in the window is more than twice as
-        # bright after the row normalisation. That can be a kink of a finger's bright rim (a few rim pixels in a
+        # bright after the row normalization. That can be a kink of a finger's bright rim (a few rim pixels in a
         # dark row: local specimen 113023, where the largest area was the kink, 0.45 um from a 0.53 um particle the
         # detector had found). The half maximum is taken again from the signal within 0.15 um of the detector's
         # peak, and the area that holds the peak is the particle; the largest area only if there is none.
@@ -235,7 +235,7 @@ def solve(sc: Scope, ch: dict) -> dict:
         # (the stigmators also move the image a little, < 0.06 um at |stig| 0.7 in local tests; an estimate of that
         # shift from the stigmation probes was too noisy to correct with, so it is left alone)
         tr.decision("gap-particle", "answer", x=p["x"], z=p["z"], how=how, stig=stig_set)
-        verdict = sc.submit_xz(p["x"], p["z"], why="centre of the particle")
+        verdict = sc.submit_xz(p["x"], p["z"], why="center of the particle")
         return {"ok": True, "answer": {"x": p["x"], "z": p["z"]}, "raw": (p["x"], p["z"]), "verdict": verdict, "d": p["d"],
                 "d_half": p.get("d_half"), "score": p["score"], "survey_score": c["score"], "how": how, "ler": p.get("ler", 0.0),
                 "plain": (p.get("x_plain", p["x"]), p.get("z_plain", p["z"])), **info}
@@ -334,9 +334,9 @@ def _survey(sc: Scope, banks, z_lo: float, z_hi: float, mag: float, stig_set: di
 
 
 def _confirm(sc: Scope, c: dict, settings: dict, checks: list, state: dict | None = None) -> dict | None:
-    """One frame at the answer settings on candidate ``c``: the particle's score, centre and diameter if it is
-    confirmed (score >= CONFIRM_MIN, diameter >= D_MIN_CONFIRM and RIM_MIN_UM or more from a finger rim), else None. The centre and diameter come from the
-    particle's filled outline (``particle_centre``); the half-maximum area of ``locate_in_final`` can be a piece of
+    """One frame at the answer settings on candidate ``c``: the particle's score, center and diameter if it is
+    confirmed (score >= CONFIRM_MIN, diameter >= D_MIN_CONFIRM and RIM_MIN_UM or more from a finger rim), else None. The center and diameter come from the
+    particle's filled outline (``particle_center``); the half-maximum area of ``locate_in_final`` can be a piece of
     the bright rim only. A particle under 0.32 um gets a second frame at a smaller pixel."""
     tr = sc.t.trace
     state = {} if state is None else state
@@ -358,14 +358,14 @@ def _confirm(sc: Scope, c: dict, settings: dict, checks: list, state: dict | Non
             tr.decision("gap-particle", "small particle", d_first=p["d"], pix=g2.pix, **({k: round(v, 3) for k, v in p2.items()} if p2 else {}))
             if p2 is not None and p2["score"] >= CONFIRM_MIN and math.hypot(p2["x"] - p["x"], p2["z"] - p["z"]) < 0.3:
                 p = p2
-            # else: keep the first view's centre; the view stays at the smaller pixel, centred on it (better for the
+            # else: keep the first view's center; the view stays at the smaller pixel, centered on it (better for the
             # 15 px rule)
             return _smooth(sc, g2 if p is p2 else g, p, state, field_from=g)      # the first frame has more wall in it
     return _smooth(sc, g, p, state)
 
 
 def _smooth(sc: Scope, g: Frame, p: dict, state: dict, field_from: Frame | None = None) -> dict:
-    """``p`` (measured in frame ``g``) with the centre taken from the outline after the edge roughness is removed (see
+    """``p`` (measured in frame ``g``) with the center taken from the outline after the edge roughness is removed (see
     ``ler``), or ``p`` as it is. The specimen's field is read from the wall rims of ``field_from`` (default ``g``) and
     kept in ``state`` between frames."""
     if not LER:
@@ -376,15 +376,15 @@ def _smooth(sc: Scope, g: Frame, p: dict, state: dict, field_from: Frame | None 
         if fo is None:
             fo = ler.frame_offset(field_from if field_from is not None else g, "soimems", skip_xz=(p["x"], p["z"]))
             if not ler.clear(fo):
-                tr.decision("gap-particle", "edge roughness: field not identified, plain centre kept",
+                tr.decision("gap-particle", "edge roughness: field not identified, plain center kept",
                             **({k: (list(v) if isinstance(v, tuple) else round(float(v), 2)) for k, v in fo.items()} if fo else {}))
                 return p
             state["fo"] = fo
         u, v = g.uv(p["x"], p["z"])
-        q = ler.particle_centre(g, float(u), float(v), float(p["d"]), fo["off"], "soimems")
+        q = ler.particle_center(g, float(u), float(v), float(p["d"]), fo["off"], "soimems")
         move = math.hypot(q["x"] - p["x"], q["z"] - p["z"]) if q else float("nan")
         ok = q is not None and move <= LER_MAX_MOVE and q["rms"] <= 1.25 * q["rms_seen"] + 0.003
-        tr.decision("gap-particle", "edge roughness removed from the outline" if ok else "edge roughness: corrected centre not used",
+        tr.decision("gap-particle", "edge roughness removed from the outline" if ok else "edge roughness: corrected center not used",
                     off=list(fo["off"]), z=round(fo["z"], 1), z_next=round(fo["z_next"], 1), gain=round(fo["gain"], 2), walls=fo.get("walls"),
                     move_nm=round(1e3 * move, 1), **({"dx_nm": round(1e3 * (q["x"] - p["x"]), 1), "dz_nm": round(1e3 * (q["z"] - p["z"]), 1),
                                                      "rms_seen_nm": round(1e3 * q["rms_seen"], 1), "rms_nm": round(1e3 * q["rms"], 1),
@@ -392,7 +392,7 @@ def _smooth(sc: Scope, g: Frame, p: dict, state: dict, field_from: Frame | None 
         if ok:
             return {**p, "x": q["x"], "z": q["z"], "x_plain": p["x"], "z_plain": p["z"], "ler": 1.0}
     except Exception as e:                               # the correction is an extra: never lose the answer to it
-        tr.decision("gap-particle", "edge roughness: failed, plain centre kept", error=repr(e)[:200])
+        tr.decision("gap-particle", "edge roughness: failed, plain center kept", error=repr(e)[:200])
     return p
 
 
@@ -409,13 +409,13 @@ def rim_distance(f: Frame, v: float) -> float:
 
 
 def _measure(g: Frame, x0: float, z0: float, search_um: float) -> dict | None:
-    """``locate_in_final`` (score, half-maximum centre and diameter ``d_half``), with the centre and the diameter ``d``
-    taken from the filled outline when it is found within 0.3 um of the half-maximum centre."""
+    """``locate_in_final`` (score, half-maximum center and diameter ``d_half``), with the center and the diameter ``d``
+    taken from the filled outline when it is found within 0.3 um of the half-maximum center."""
     p = locate_in_final(g, x0, z0, search_um=search_um)
     if p is None:
         return None
     p = {**p, "d_half": p["d"]}
-    q = particle_centre(g, p["u"], p["v"])
+    q = particle_center(g, p["u"], p["v"])
     if q is not None and math.hypot(q["x"] - p["x"], q["z"] - p["z"]) < 0.6:
         p.update(x=q["x"], z=q["z"], d=q["d"], outline=1.0)
     else:
@@ -424,8 +424,8 @@ def _measure(g: Frame, x0: float, z0: float, search_um: float) -> dict | None:
     return p
 
 
-def particle_centre(f: Frame, u0: float, v0: float, r_max_um: float = 1.5) -> dict | None:
-    """Centre of the particle whose signal peaks near pixel (u0, v0): the filled outline at 30 % of the peak (in-lens
+def particle_center(f: Frame, u0: float, v0: float, r_max_um: float = 1.5) -> dict | None:
+    """Center of the particle whose signal peaks near pixel (u0, v0): the filled outline at 30 % of the peak (in-lens
     shows a sphere as a bright rim around a darker top, and the peak can be anywhere on the rim), unweighted centroid.
     The window (2 * r_max_um square) holds a 1 um particle whatever part of its rim the peak is on."""
     H, W = f.img.shape

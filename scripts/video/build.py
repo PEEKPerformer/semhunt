@@ -171,7 +171,7 @@ def write_data():
 
 
 def lens_circle(run_dir, task):
-    """Centre and radius, in pixels of the run's last frame, of the lens whose diameter was reported."""
+    """Center and radius, in pixels of the run's last frame, of the lens whose diameter was reported."""
     from PIL import Image
     a = np.asarray(Image.open(sorted(glob.glob(os.path.join(run_dir, "frames", "*.png")))[-1])).astype(float)
     r = task["value"] / 2 / task["frames"][-1]["pix"]
@@ -221,7 +221,7 @@ def stripes(clips, images):
     z = np.sum(np.hanning(m.sum()) * (p[m] - p[m].mean()) * np.exp(-2j * np.pi * u[m] / period))
     ph = np.angle(z) / (2 * np.pi)
     shift = (tD / (Q * math.cos(tilt))) % 1.0
-    cy = (h - 1) / 2 + 0.5 - r0                         # row of the frame's centre in the crop
+    cy = (h - 1) / 2 + 0.5 - r0                         # row of the frame's center in the crop
     row = lambda v: cy + v / pix
     ticks_top = [row((k - ph) * period) for k in range(-60, 60) if top[0] < (k - ph) * period < top[1]]
     cont = [row((k - ph) * period) for k in range(-60, 60) if floor[0] < (k - ph) * period < floor[1]]

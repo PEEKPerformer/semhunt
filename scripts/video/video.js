@@ -12,7 +12,7 @@
 
 const W = 1920, H = 1080, FPS = 30;
 const C = { paper: '#fbf8f1', ink: '#23252b', blue: '#257de0', orange: '#f47230', aqua: '#00a884',
-  grey: '#878a92', light: '#cfd1d6', red: '#d64545' };
+  gray: '#878a92', light: '#cfd1d6', red: '#d64545' };
 const FONT = '"Bradley Hand", "Chalkboard SE", "Noteworthy", cursive';
 const CAM = { x: 1712, y: 866, r: 158 };          // webcam circle (the presenter goes here)
 const F = { x: 70, y: 176, w: 1024, h: 768 };     // a microscope frame, one screen pixel per image pixel
@@ -24,7 +24,7 @@ const q = new URLSearchParams(location.search);
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 
-// ---------------------------------------------------------------- maths and randomness
+// ---------------------------------------------------------------- math and randomness
 function rng(seed) {
   let a = seed >>> 0;
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -170,10 +170,10 @@ function gauge(cx, cy, r, p, a, seed, label, done) {      // a meter: half a dia
   for (let i = -2; i <= 2; i++) {
     const b = i * 0.6;
     sk([[cx + (r - 16) * Math.sin(b), cy - (r - 16) * Math.cos(b)], [cx + r * Math.sin(b), cy - r * Math.cos(b)]],
-      { seed: seed + 5 + i, p: L(p, 0.5, 1), w: i === 0 ? 5 : 3, double: false, color: i === 0 ? C.aqua : C.grey });
+      { seed: seed + 5 + i, p: L(p, 0.5, 1), w: i === 0 ? 5 : 3, double: false, color: i === 0 ? C.aqua : C.gray });
   }
   if (p > 0.8) sk([[cx, cy - 4], [cx + (r - 26) * Math.sin(a), cy - 4 - (r - 26) * Math.cos(a)]], { seed: seed + 11, color: C.orange, w: 7, amp: 0.8, double: false });
-  txt(label, cx, cy + 52, { size: 36, align: 'center', color: C.grey, p: L(p, 0.4, 1) });
+  txt(label, cx, cy + 52, { size: 36, align: 'center', color: C.gray, p: L(p, 0.4, 1) });
   tick(cx, cy - r - 44, 20, done, seed + 12);
 }
 let paperTex = null;
@@ -204,7 +204,7 @@ function title(s, k, sub) {
   const w = tw(s, 62);
   txt(s, 70, 112, { size: 62, p: L(k, 0, 0.5) });
   sk([[70, 134], [70 + w, 127]], { seed: 11, p: E(k, 0.3, 0.9), color: C.orange, w: 6 });
-  if (sub) txt(sub, 70 + w + 44, 112, { size: 38, color: C.grey, p: L(k, 0.3, 0.9) });
+  if (sub) txt(sub, 70 + w + 44, 112, { size: 38, color: C.gray, p: L(k, 0.3, 0.9) });
 }
 
 // ---------------------------------------------------------------- frames of the scored runs
@@ -234,7 +234,7 @@ function scaleBar(x, y, px, label, p = 1, note) {         // drawn on the paper 
   sk([[x + 4, y - 10], [x + 4, y + 10]], { seed: 302, w: 4, amp: 0.6, p, double: false });
   sk([[x + 4 + px, y - 10], [x + 4 + px, y + 10]], { seed: 303, w: 4, amp: 0.6, p, double: false });
   txt(label, x + px + 24, y + 11, { size: 32, p });
-  if (note) txt(note, x + F.w, y + 11, { size: 32, color: C.grey, align: 'right', p });
+  if (note) txt(note, x + F.w, y + 11, { size: 32, color: C.gray, align: 'right', p });
 }
 const DETECTOR = { etd: 'secondary electrons', bse: 'backscatter', inlens: 'in-lens detector' };
 function frameInfo(f, zoom = 1, p = 1) {                  // scale bar and settings under the frame at F
@@ -247,7 +247,7 @@ function showFrame(task, i, o = {}) {
   pic(`${task}/${i}`, F.x, F.y, F.w, F.h, o);
   frameInfo(fr(task, i), o.crop ? F.w / o.crop.w : 1);
 }
-function markRing(task, i, r, p, seed = 201) {            // a ring round the reported position, where the frame shows it
+function markRing(task, i, r, p, seed = 201) {            // a ring around the reported position, where the frame shows it
   const m = fr(task, i).mark;
   if (!m || m[0] < 30 || m[0] > F.w - 30 || m[1] < 30 || m[1] > F.h - 30) return null;
   sk(ringPts(F.x + m[0], F.y + m[1], r), { seed, p, color: C.blue, w: 7 });
@@ -256,7 +256,7 @@ function markRing(task, i, r, p, seed = 201) {            // a ring round the re
 function closing(k, lines) {
   txt(SCRIPT.repo_url, 120, 890, { size: 54, color: C.blue, p: L(k, 0, 0.8) });
   sk([[120, 912], [120 + tw(SCRIPT.repo_url, 54), 906]], { seed: 120, p: E(k, 0.6, 1.2), color: C.blue, w: 5 });
-  txt(lines, 120, 978, { size: 36, color: C.grey, p: L(k, 0.5, 1.4) });
+  txt(lines, 120, 978, { size: 36, color: C.gray, p: L(k, 0.5, 1.4) });
 }
 function noModel(k) {
   txt('no language model', RX, 772, { size: 46, p: L(k, 0, 0.6) });
@@ -273,7 +273,7 @@ function taskCaption(task, lt) {
   const n = para(T.what, RX, 262, 690, { size: 48, p: L(lt, 0, 0.35) });
   const y = 262 + n * 60 + 104, s = T.score.toFixed(0);
   txt(s, RX, y, { size: 120, color: C.blue, p: L(lt, 0.15, 0.4) });
-  txt('of 1000', RX + tw(s, 120) + 22, y, { size: 46, color: C.grey, p: L(lt, 0.25, 0.5) });
+  txt('of 1000', RX + tw(s, 120) + 22, y, { size: 46, color: C.gray, p: L(lt, 0.25, 0.5) });
   return y;
 }
 
@@ -290,9 +290,9 @@ const HUNT = {
       if (m) arrow([[RX - 18, 292], [960, 330], [m[0] + 100, m[1] - 52]], { seed: 202, p: E(k('particle'), 0.6, 1.3), color: C.blue, w: 5, head: 22 });
       stopwatch(RX + 42, 436, 38, C.orange, E(k('found'), 0, 0.5), t * 5);
       txt('found in under 4 s', RX + 104, 452, { size: 48, color: C.orange, p: L(k('found'), 0.2, 0.9) });
-      txt('all nine defect hunts', RX, 548, { size: 40, color: C.grey, p: L(k('score'), 0, 0.6) });
+      txt('all nine defect hunts', RX, 548, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
       txt('8965', RX, 668, { size: 140, color: C.blue, p: L(k('points'), 0, 0.5) });
-      txt('of 9000', RX + tw('8965', 140) + 24, 668, { size: 52, color: C.grey, p: L(k('points'), 0.5, 1.0) });
+      txt('of 9000', RX + tw('8965', 140) + 24, 668, { size: 52, color: C.gray, p: L(k('points'), 0.5, 1.0) });
       noModel(k('nomodel'));
     },
   },
@@ -304,14 +304,14 @@ const HUNT = {
       const X0 = 150, Y0 = 880, GW = 860, GH = 500;
       sk([[X0, Y0], [X0, Y0 - GH - 40]], { seed: 81, p: E(t, 0.3, 0.9), w: 4 });
       sk([[X0 - 2, Y0], [X0 + GW + 40, Y0]], { seed: 82, p: E(t, 0.5, 1.1), w: 4 });
-      txt('1000', X0 - 16, Y0 - GH + 12, { size: 32, color: C.grey, align: 'right', p: L(t, 0.8, 1.2) });
-      txt('0', X0 - 16, Y0 + 10, { size: 32, color: C.grey, align: 'right', p: L(t, 0.8, 1.2) });
+      txt('1000', X0 - 16, Y0 - GH + 12, { size: 32, color: C.gray, align: 'right', p: L(t, 0.8, 1.2) });
+      txt('0', X0 - 16, Y0 + 10, { size: 32, color: C.gray, align: 'right', p: L(t, 0.8, 1.2) });
       [[0, '0'], [300, '5 min'], [600, '10 min']].forEach(([s, lab], i) => {
         const x = X0 + s / 600 * GW;
         sk([[x, Y0 - 8], [x, Y0 + 8]], { seed: 83 + i, p: L(t, 0.9, 1.2), w: 3, double: false });
-        txt(lab, x, Y0 + 46, { size: 32, color: C.grey, align: 'center', p: L(t, 0.9, 1.3) });
+        txt(lab, x, Y0 + 46, { size: 32, color: C.gray, align: 'center', p: L(t, 0.9, 1.3) });
       });
-      txt('time on the server clock', X0 + GW / 2, Y0 + 96, { size: 32, color: C.grey, align: 'center', p: L(t, 1.0, 1.6) });
+      txt('time on the server clock', X0 + GW / 2, Y0 + 96, { size: 32, color: C.gray, align: 'center', p: L(t, 1.0, 1.6) });
       const curve = [];
       for (let s = 0; s <= 600; s += 10) curve.push([X0 + s / 600 * GW, Y0 - GH * Math.exp(-s / 900)]);
       sk(curve, { seed: 86, p: E(t, 1.0, 2.6), color: C.blue, w: 6 });
@@ -326,7 +326,7 @@ const HUNT = {
       arrow([[RX + 312, 298], [RX + 398, 298]], { seed: 93, p: E(pm, 0.6, 1.0), w: 5, head: 18 });
       sk(rectPts(RX + 410, 250, 150, 96), { seed: 94, p: E(pm, 0.8, 1.3), w: 5 });
       txt('act', RX + 485, 312, { size: 42, align: 'center', p: L(pm, 1.0, 1.3) });
-      arrow([[RX + 485, 356], [RX + 440, 398], [RX + 200, 400], [RX + 150, 358]], { seed: 95, p: E(pm, 1.2, 1.9), w: 4, head: 18, color: C.grey });
+      arrow([[RX + 485, 356], [RX + 440, 398], [RX + 200, 400], [RX + 150, 358]], { seed: 95, p: E(pm, 1.2, 1.9), w: 4, head: 18, color: C.gray });
       txt('seconds, at every step', RX, 462, { size: 40, color: C.orange, p: L(pm, 1.3, 2.0) });
       stopwatch(RX + tw('seconds, at every step', 40) + 52, 452, 26, C.orange, E(pm, 1.6, 2.1), t * 5);
       // the split: the model before the clock, the script on it
@@ -347,12 +347,12 @@ const HUNT = {
     draw(t, d, k) {
       title('One hunt, step by step', t);
       const S = [['one', '1  align from the read-outs', 'three settings, no image'], ['two', '2  cancel the astigmatism', 'from three test frames'],
-        ['three', '3  survey at low voltage', 'so the surface does not charge'], ['four', '4  zoom in, report the centre', '']];
+        ['three', '3  survey at low voltage', 'so the surface does not charge'], ['four', '4  zoom in, report the center', '']];
       const cur = k('four') >= 0 ? 3 : k('three') >= 0 ? 2 : k('two') >= 0 ? 1 : 0;
       S.forEach(([c, a, b], i) => {
         const y = 262 + i * 112, kk = i === 0 ? t - 0.3 : k(c);
         txt(a, RX, y, { size: 44, color: i === cur ? C.blue : C.ink, p: L(kk, 0, 0.6), alpha: i < cur ? 0.5 : 1 });
-        txt(b, RX + 52, y + 42, { size: 32, color: C.grey, p: L(kk, 0.3, 0.9), alpha: i < cur ? 0.6 : 1 });
+        txt(b, RX + 52, y + 42, { size: 32, color: C.gray, p: L(kk, 0.3, 0.9), alpha: i < cur ? 0.6 : 1 });
       });
       if (cur === 0) {                                     // the instrument's read-outs, as three meters; no image exists yet
         const g = t - 0.5;
@@ -394,7 +394,7 @@ const HUNT = {
       taskCaption(task, lt);
       for (let j = 0; j < 9; j++) {                        // nine hunts; the first was walked through, the ninth comes next
         const x = RX + j * 62, y = 560;
-        sk(rectPts(x, y, 44, 44), { seed: 440 + j, w: 3, amp: 1.2, double: false, color: C.grey });
+        sk(rectPts(x, y, 44, 44), { seed: 440 + j, w: 3, amp: 1.2, double: false, color: C.gray });
         if (j === 0 || j - 1 < i) tick(x + 22, y + 24, 14, 1, 450 + j, C.aqua, 5);
         else if (j - 1 === i) tick(x + 22, y + 24, 14, L(lt, 0.3, 0.6), 450 + j, C.aqua, 5);
       }
@@ -408,19 +408,19 @@ const HUNT = {
       showFrame('cone-angle', 8);
       // one pillar from the side
       const ps = E(t, 0.5, 1.3);
-      sk([[RX - 6, 430], [RX + 300, 430]], { seed: 402, p: ps, w: 4, color: C.grey });
+      sk([[RX - 6, 430], [RX + 300, 430]], { seed: 402, p: ps, w: 4, color: C.gray });
       sk([[RX + 24, 430], [RX + 66, 270], [RX + 222, 270], [RX + 264, 430]], { seed: 401, p: ps, w: 5 });
       sk([[RX + 264, 430], [RX + 264, 290]], { seed: 403, p: E(t, 1.2, 1.7), w: 3, color: C.orange, double: false });
       sk(arcPts(RX + 264, 430, 104, 104, -Math.PI / 2 - 0.257, -Math.PI / 2, 8), { seed: 404, p: E(t, 1.5, 1.9), color: C.orange, w: 4 });
       txt('wall', RX + 282, 322, { size: 36, color: C.orange, p: L(t, 1.6, 2.0) });
       txt('angle', RX + 282, 362, { size: 36, color: C.orange, p: L(t, 1.8, 2.2) });
-      txt('one pillar, from the side', RX + 4, 478, { size: 30, color: C.grey, p: L(t, 1.0, 1.8) });
+      txt('one pillar, from the side', RX + 4, 478, { size: 30, color: C.gray, p: L(t, 1.0, 1.8) });
       // the same pillar from above: the slanted wall is the ring between two circles
       const cx = RX + 560, cy = 344, pr = k('ring');
       hatchRing(cx, cy, 74, 100, { seed: 405, color: C.orange, gap: 8, p: E(pr, 0.5, 1.1), alpha: 0.8 });
       sk(ringPts(cx, cy, 100), { seed: 406, p: E(pr, 0, 0.6), w: 5 });
       sk(ringPts(cx, cy, 74), { seed: 407, p: E(pr, 0.2, 0.8), w: 5 });
-      txt('from above: a thin ring', cx, 478, { size: 30, color: C.grey, align: 'center', p: L(pr, 0.3, 1.0) });
+      txt('from above: a thin ring', cx, 478, { size: 30, color: C.gray, align: 'center', p: L(pr, 0.3, 1.0) });
       // every pillar in the frame, folded into one profile
       const pf = k('fold');
       for (let j = 0; j < 6; j++) sk(ringPts(RX + 34 + (j % 3) * 62, 544 + Math.floor(j / 3) * 62, 22), { seed: 410 + j, p: E(pf, j * 0.08, 0.4 + j * 0.08), w: 3, double: false });
@@ -432,7 +432,7 @@ const HUNT = {
       [26, 46, 92, 116].forEach((wd, j) => sk(prof(wd), { seed: 420 + j, p: E(pm, j * 0.12, 0.5 + j * 0.12), w: 3, color: C.light, double: false }));
       sk(prof(70), { seed: 425, p: E(pf, 1.0, 1.8), w: 5, color: C.blue });
       txt('one profile', ox + 150, oy - 124, { size: 30, color: C.blue, p: L(pf, 1.2, 1.8) });
-      txt('551 practice specimens', ox + 345, oy + 40, { size: 30, color: C.grey, align: 'right', p: L(pm, 0.4, 1.1) });
+      txt('551 practice specimens', ox + 345, oy + 40, { size: 30, color: C.gray, align: 'right', p: L(pm, 0.4, 1.1) });
       txt('answer: 9.2°', RX, 800, { size: 60, color: C.blue, p: L(pm, 1.4, 2.0) });
       tick(RX + tw('answer: 9.2°', 60) + 40, 780, 22, L(pm, 1.9, 2.3), 426);
     },
@@ -444,7 +444,7 @@ const HUNT = {
       const cx = 70, cy = 196, cw = 770, ch = 256;
       sk(rectPts(cx, cy, cw, ch), { seed: 501, p: E(t, 0.3, 1.0), w: 5 });
       para(DATA.reader.example, cx + 30, cy + 64, cw - 60, { size: 34, lh: 46, p: L(t, 0.6, 3.2) });
-      txt(`one of ${DATA.reader.n} reworded or translated descriptions`, cx, cy + ch + 46, { size: 30, color: C.grey, p: L(t, 1.0, 2.0) });
+      txt(`one of ${DATA.reader.n} reworded or translated descriptions`, cx, cy + ch + 46, { size: 30, color: C.gray, p: L(t, 1.0, 2.0) });
       const pr = k('reader');
       arrow([[cx + cw + 20, 330], [930, 330]], { seed: 502, p: E(pr, 0, 0.5), w: 5, head: 20 });
       sk(rectPts(950, 214, 330, 96), { seed: 503, p: E(pr, 0.2, 0.8), w: 5 });
@@ -453,7 +453,7 @@ const HUNT = {
       txt('or one call to Claude,', 972, 432, { size: 36, p: L(pr, 1.0, 1.6) });
       txt('before the clock starts', 972, 480, { size: 36, p: L(pr, 1.4, 2.0) });
       arrow([[1372, 350], [1450, 350]], { seed: 505, p: E(pr, 1.6, 2.0), w: 5, head: 20 });
-      txt('protocol:', 1474, 322, { size: 36, color: C.grey, p: L(pr, 1.8, 2.2) });
+      txt('protocol:', 1474, 322, { size: 36, color: C.gray, p: L(pr, 1.8, 2.2) });
       txt('particle-find', 1474, 384, { size: 54, color: C.blue, p: L(pr, 2.0, 2.6) });
       // the tally: one square per description
       const kr = k('right'), kf = k('refused'), n = DATA.reader.n, good = 81;
@@ -465,7 +465,7 @@ const HUNT = {
       }
       txt('81 right', 990, 706, { size: 54, color: C.blue, p: L(kr, 0.6, 1.4) });
       txt('14 refused', 990, 796, { size: 54, color: C.orange, p: L(kf, 0.2, 0.8) });
-      txt('not one of the nine tasks', 990, 838, { size: 30, color: C.grey, p: L(kf, 0.5, 1.2) });
+      txt('not one of the nine tasks', 990, 838, { size: 30, color: C.gray, p: L(kf, 0.5, 1.2) });
       txt('0 wrong', 990, 922, { size: 54, p: L(kf, 0.8, 1.2) });
     },
   },
@@ -474,16 +474,16 @@ const HUNT = {
     draw(t, d, k) {
       txt('Specific to this simulator', 120, 150, { size: 62, p: L(t, 0.3, 1.0) });
       sk([[120, 172], [120 + tw('Specific to this simulator', 62), 165]], { seed: 801, p: E(t, 0.8, 1.4), color: C.orange, w: 6 });
-      txt('for one, three answers are rounded to its grid', 124, 222, { size: 40, color: C.grey, p: L(k('grid'), 0, 0.9) });
+      txt('for one, three answers are rounded to its grid', 124, 222, { size: 40, color: C.gray, p: L(k('grid'), 0, 0.9) });
       const ko = k('off'), S = 0.1;
-      txt('expected score, 288 fresh local runs', 360, 296, { size: 32, color: C.grey, p: L(ko, 0, 0.8) });
+      txt('expected score, 288 fresh local runs', 360, 296, { size: 32, color: C.gray, p: L(ko, 0, 0.8) });
       txt('as scored', 340, 352, { size: 40, align: 'right', p: L(ko, 0.2, 0.7) });
       bar(360, 320, 8941 * S, 40, C.blue, L(ko, 0.4, 1.2), 810);
       txt('8941', 360 + 8941 * S + 16, 352, { size: 40, color: C.blue, p: L(ko, 1.1, 1.4) });
       txt('shortcuts off', 340, 416, { size: 40, align: 'right', p: L(ko, 0.9, 1.4) });
       bar(360, 384, 8888 * S, 40, C.orange, L(ko, 1.2, 2.0), 812);
       txt('8888', 360 + 8888 * S + 16, 416, { size: 40, color: C.orange, p: L(ko, 1.9, 2.2) });
-      txt('of 9000', 360 + 8941 * S + 120, 384, { size: 32, color: C.grey, p: L(ko, 2.0, 2.4) });
+      txt('of 9000', 360 + 8941 * S + 120, 384, { size: 32, color: C.gray, p: L(ko, 2.0, 2.4) });
       txt('288 of 288 still accepted', 360, 486, { size: 46, color: C.aqua, p: L(k('accepted'), 0, 0.8) });
       tick(360 + tw('288 of 288 still accepted', 46) + 40, 468, 20, L(k('accepted'), 0.7, 1.1), 814);
       txt('The model plans and rehearses.', 120, 640, { size: 78, p: L(k('carry'), 0.2, 1.2) });
@@ -510,9 +510,9 @@ const METRO = {
       txt('428 µm', RX, 396, { size: 110, color: C.blue, p: L(kf, 0.3, 0.8) });
       stopwatch(RX + 42, 470, 34, C.orange, E(k('fast'), 0, 0.5), t * 5);
       txt('in about 2 s', RX + 100, 486, { size: 44, color: C.orange, p: L(k('fast'), 0.1, 0.7) });
-      txt('all sixteen quantities', RX, 560, { size: 40, color: C.grey, p: L(k('score'), 0, 0.6) });
+      txt('all sixteen quantities', RX, 560, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
       txt('15,916', RX, 676, { size: 134, color: C.blue, p: L(k('points'), 0, 0.5) });
-      txt('of 16,000', RX + tw('15,916', 134) + 22, 676, { size: 48, color: C.grey, p: L(k('points'), 0.5, 1.0) });
+      txt('of 16,000', RX + tw('15,916', 134) + 22, 676, { size: 48, color: C.gray, p: L(k('points'), 0.5, 1.0) });
       noModel(k('nomodel'));
       void y; void h;
     },
@@ -534,7 +534,7 @@ const METRO = {
       for (let i = 0; i < nx; i++) dot(gx + (i + 0.5) * cs, ey(gx + (i + 0.5) * cs), 8, C.blue, L(ka, i * 0.06, 0.2 + i * 0.06));
       const note = ka >= 0 ? ['edge placed to a fraction of a pixel', C.blue, ka] : kt >= 0 ? ['scan turned by two or three degrees', C.ink, kt] : ['an edge drawn along a pixel row', C.ink, kr - 0.6];
       txt(note[0], RX, 662, { size: 40, color: note[1], p: L(note[2], 0, 0.7) });
-      txt('(slant exaggerated)', gx + nx * cs, gy - 16, { size: 28, color: C.grey, align: 'right', p: L(kt, 0.6, 1.2) });
+      txt('(slant exaggerated)', gx + nx * cs, gy - 16, { size: 28, color: C.gray, align: 'right', p: L(kt, 0.6, 1.2) });
       // on the frame: one pixel row, to show how far the edges are turned
       if (kt >= 0) {
         const y = F.y + 316;
@@ -557,7 +557,7 @@ const METRO = {
       const y = taskCaption(task, lt);
       if (deep) {
         txt('30 kV, backscatter detector', RX, y + 86, { size: 44, color: C.orange, p: L(k('buried'), 0.8, 1.5) });
-        txt('seen through the layer on top', RX, y + 136, { size: 36, color: C.grey, p: L(k('buried'), 1.3, 2.0) });
+        txt('seen through the layer on top', RX, y + 136, { size: 36, color: C.gray, p: L(k('buried'), 1.3, 2.0) });
       }
     },
   },
@@ -570,8 +570,8 @@ const METRO = {
         const kp = k('page'), ks = k('server'), nm = 500, px = nm / P.pix_wall_nm * 1.25;
         // what is asked: the height of a step, looked at from a tilt
         sk([[150, 350], [620, 350], [620, 610], [1200, 610]], { seed: 703, p: E(t, 0.4, 1.6), w: 6 });
-        txt('top face', 300, 326, { size: 36, color: C.grey, p: L(t, 0.8, 1.4) });
-        txt('floor', 900, 656, { size: 36, color: C.grey, p: L(t, 1.2, 1.7) });
+        txt('top face', 300, 326, { size: 36, color: C.gray, p: L(t, 0.8, 1.4) });
+        txt('floor', 900, 656, { size: 36, color: C.gray, p: L(t, 1.2, 1.7) });
         arrow([[560, 480], [560, 366]], { seed: 704, p: E(t, 1.4, 1.9), color: C.blue, w: 5, head: 20 });
         arrow([[560, 480], [560, 596]], { seed: 706, p: E(t, 1.4, 1.9), color: C.blue, w: 5, head: 20 });
         txt('height?', 360, 496, { size: 58, color: C.blue, p: L(t, 1.6, 2.2) });
@@ -580,7 +580,7 @@ const METRO = {
         veil(60, 180, 1270, 520, L(kp, -0.4, -0.05));
         pic('stripes/a', 70, 190, 600, 500, { alpha: L(kp, 0, 0.3), frame: E(kp, 0, 0.6) });
         txt('public simulator page', 70, 768, { size: 42, p: L(kp, 0.1, 0.8) });
-        txt('a tilted wall is smooth', 70, 814, { size: 34, color: C.grey, p: L(k('smooth'), 0, 0.7) });
+        txt('a tilted wall is smooth', 70, 814, { size: 34, color: C.gray, p: L(k('smooth'), 0, 0.7) });
         if (kp >= 0) scaleBar(70, 716, px, '500 nm', L(kp, 0.3, 0.8));
         pic('stripes/b', 710, 190, 600, 500, { alpha: L(ks, 0, 0.3), frame: E(ks, 0, 0.6), seed: 78 });
         txt('the server, same settings', 710, 768, { size: 42, p: L(ks, 0.1, 0.8) });
@@ -588,7 +588,7 @@ const METRO = {
         const X = 1390, Y = 560;
         // why the server differs: depth kept in steps
         const kd = k('steps');
-        sk([[X, Y], [X + 420, Y - 280]], { seed: 701, p: E(kd, 0, 0.6), w: 3, color: C.grey, double: false });
+        sk([[X, Y], [X + 420, Y - 280]], { seed: 701, p: E(kd, 0, 0.6), w: 3, color: C.gray, double: false });
         const st = [];
         for (let i = 0; i < 7; i++) { st.push([X + i * 60, Y - i * 40], [X + (i + 1) * 60, Y - i * 40], [X + (i + 1) * 60, Y - (i + 1) * 40]); }
         sk(st, { seed: 702, p: E(kd, 0.4, 1.6), w: 5 });
@@ -601,14 +601,14 @@ const METRO = {
         const yl = (row) => IY + (row - P.slope * half) * s, yr = (row) => IY + (row + P.slope * half) * s;
         pic('stripes/c', IX, IY, IW, IH, { alpha: two, frame: E(kc, 0, 0.6), seed: 79 });
         scaleBar(IX, IY + IH + 34, 1000 / P.pix_trench_nm * s, '1 µm', L(kc, 0.2, 0.8));
-        txt('a trench on the server, tilted 20°', IX + IW, IY + IH + 45, { size: 32, color: C.grey, align: 'right', p: L(kc, 0.3, 1.0) });
+        txt('a trench on the server, tilted 20°', IX + IW, IY + IH + 45, { size: 32, color: C.gray, align: 'right', p: L(kc, 0.3, 1.0) });
         const kf = k('faces');
         [[P.top, 'top', 'face', C.blue, 0], [P.floor, 'trench', 'floor', C.orange, 0.5]].forEach(([r, a, b, col, dl], i) => {
           sk([[IX - 16, yl(r[0])], [IX - 16, yl(r[1])]], { seed: 710 + i, p: E(kf, dl, dl + 0.5), color: col, w: 6 });
           txt(a, IX - 34, (yl(r[0]) + yl(r[1])) / 2 - 6, { size: 36, color: col, align: 'right', p: L(kf, dl, dl + 0.4) });
           txt(b, IX - 34, (yl(r[0]) + yl(r[1])) / 2 + 34, { size: 36, color: col, align: 'right', p: L(kf, dl + 0.2, dl + 0.6) });
         });
-        txt('wall', IX - 34, (yl(P.wall[0]) + yl(P.wall[1])) / 2 + 12, { size: 32, color: C.grey, align: 'right', p: L(kf, 0.3, 0.7) });
+        txt('wall', IX - 34, (yl(P.wall[0]) + yl(P.wall[1])) / 2 + 12, { size: 32, color: C.gray, align: 'right', p: L(kf, 0.3, 0.7) });
         // the stripes of the top face, carried on down, against the stripes of the floor
         const ksh = k('shifted'), X1 = IX + IW + 14;
         const inside = (r) => yr(r) > IY + 6 && yr(r) < IY + IH - 6;
@@ -639,11 +639,11 @@ const METRO = {
 
   grid: {
     draw(t, d, k) {
-      title('One more finding for the organisers', t);
+      title('One more finding for the organizers', t);
       const X0 = 220, n = 6, st = 190, Y = 400, ks = k('step'), kr = k('rounded');
       sk([[X0 - 50, Y], [X0 + n * st + 50, Y]], { seed: 601, p: E(t, 0.5, 1.3), w: 5 });
       for (let i = 0; i <= n; i++) sk([[X0 + i * st, Y - 24], [X0 + i * st, Y + 24]], { seed: 602 + i, p: L(t, 0.9 + i * 0.08, 1.1 + i * 0.08), w: 4, double: false, amp: 0.8 });
-      txt("steps of the simulator's parameters", X0 - 50, Y + 122, { size: 36, color: C.grey, p: L(t, 1.0, 1.9) });
+      txt("steps of the simulator's parameters", X0 - 50, Y + 122, { size: 36, color: C.gray, p: L(t, 1.0, 1.9) });
       const xt = X0 + 3 * st, xm = xt + 0.24 * st * (1 - E(kr, 0.3, 1.0));
       dot(xt, Y, 15, C.red, L(ks, 0.9, 1.1));
       txt('true value', xt, Y - 52, { size: 42, color: C.red, align: 'center', p: L(ks, 0.9, 1.5) });
@@ -654,8 +654,8 @@ const METRO = {
       const ko = k('off'), BX = 220, BY = 720, BW = 1000;
       txt('rounding off, 518 practice sessions', BX, BY - 80, { size: 44, p: L(ko, 0, 0.9) });
       hatch(BX, BY, BW, 52, { seed: 611, color: C.light, gap: 13, p: E(ko, 0.5, 1.2) });
-      sk(rectPts(BX, BY, BW, 52), { seed: 612, p: E(ko, 0.3, 1.0), w: 4, color: C.grey });
-      txt('the tolerance', BX + BW, BY + 96, { size: 34, color: C.grey, align: 'right', p: L(ko, 0.8, 1.4) });
+      sk(rectPts(BX, BY, BW, 52), { seed: 612, p: E(ko, 0.3, 1.0), w: 4, color: C.gray });
+      txt('the tolerance', BX + BW, BY + 96, { size: 34, color: C.gray, align: 'right', p: L(ko, 0.8, 1.4) });
       bar(BX, BY, BW / 4, 52, C.blue, L(k('quarter'), 0, 0.8), 613);
       txt('largest error: a quarter of it', BX, BY + 96, { size: 40, color: C.blue, p: L(k('quarter'), 0.4, 1.2) });
     },
@@ -677,7 +677,7 @@ const METRO = {
         cross(150, y - 16, 16, L(kn, dl, dl + 0.3), 830 + i * 2, C.red, 6);
         txt(s, 200, y, { size: 46, p: L(kn, dl + 0.1, dl + 0.8) });
       });
-      txt('both depend on how this renderer works', 200, 782, { size: 34, color: C.grey, p: L(k('renderer'), 0, 0.9) });
+      txt('both depend on how this renderer works', 200, 782, { size: 34, color: C.gray, p: L(k('renderer'), 0, 0.9) });
       closing(k('repo'), 'Brenden Ferland  ·  University of Connecticut  ·  built with Claude');
     },
   },
@@ -829,7 +829,7 @@ function livePlayer() {
   function recCancel() {
     if (!rec) return;
     const me = rec; try { me.mr.stop(); } catch (e) { /* not started yet */ }
-    recCleanup(); hint.textContent = 'Recording cancelled; nothing was saved. ' + IDLE_HINT; show();
+    recCleanup(); hint.textContent = 'Recording canceled; nothing was saved. ' + IDLE_HINT; show();
   }
   recBtn.onclick = () => { recBtn.blur(); if (rec) recCancel(); else recStart(); };
   document.addEventListener('keydown', (e) => {

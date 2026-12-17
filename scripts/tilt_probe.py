@@ -30,7 +30,7 @@ def go(inst, start):
             np.save(OUT + f"{where}_{seed}_{det}_{int(mag)}_{kind}.npy", f.img)
             Image.fromarray((np.clip((a - lo) / max(hi - lo, 1), 0, 1) * 255).astype(np.uint8)).resize((512, 384)).save(OUT + f"{where}_{seed}_{det}_{int(mag)}_{kind}.png")
             r = ut.fine_edge(f, srot, kind)
-            print(where, kind, int(mag), "pix nm %.2f" % (f.pix * 1e3), "hv", sc.t.controls["hv"], "edge", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items() if k in ("ok", "strength", "from_centre_px")}, "row std of row-means %.0f" % np.std(a[:, 150:874].mean(axis=1)), flush=True)
+            print(where, kind, int(mag), "pix nm %.2f" % (f.pix * 1e3), "hv", sc.t.controls["hv"], "edge", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items() if k in ("ok", "strength", "from_center_px")}, "row std of row-means %.0f" % np.std(a[:, 150:874].mean(axis=1)), flush=True)
 
 if where == "srv":
     from semhunt import client as cl

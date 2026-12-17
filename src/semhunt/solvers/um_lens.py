@@ -10,7 +10,7 @@ pillars are tapered (flaw ``cone``: 4 to 10 degrees; option ``taper_deg``; other
 
 Both protocols fold every pillar of a frame into one picture. The lattice is found in two dimensions (any small
 rotation), so the scan can be turned by a few degrees: the pillars then sit at all positions relative to the pixel
-grid, and the folded radial profile is sampled every nanometre from 8 nm pixels.
+grid, and the folded radial profile is sampled every nanometer from 8 nm pixels.
 """
 from __future__ import annotations
 
@@ -153,7 +153,7 @@ def fold_cell(img: np.ndarray, L: dict, nb: int = 48) -> np.ndarray:
     return (S / np.maximum(C, 1)).reshape(nb, nb)
 
 
-def pillar_centre(cell: np.ndarray) -> tuple[float, float]:
+def pillar_center(cell: np.ndarray) -> tuple[float, float]:
     """Where the pillar is in a folded cell, in periods from the cell's middle: (0, 0), or (0.5, 0.5) when the
     fundamentals' maximum is the gap between four pillars (a wide ring has a negative fundamental). The pillar is
     where the cell's picture changes most along the radius."""
@@ -170,14 +170,14 @@ def pillar_centre(cell: np.ndarray) -> tuple[float, float]:
     return (0.0, 0.0) if out[0] >= out[1] else (0.5, 0.5)
 
 
-def radial_profile(img: np.ndarray, L: dict, pix_um: float, centre: tuple[float, float] = (0.0, 0.0), step_nm: float = 1.0,
+def radial_profile(img: np.ndarray, L: dict, pix_um: float, center: tuple[float, float] = (0.0, 0.0), step_nm: float = 1.0,
                    clip_hi: float = 65000.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Mean brightness against the distance to the nearest pillar centre, every pillar of the frame folded in:
+    """Mean brightness against the distance to the nearest pillar center, every pillar of the frame folded in:
     (r [nm], mean, count) on a uniform grid out to 0.7 of the period (beyond half a period only the directions
-    between the neighbours contribute). Saturated pixels are left out; empty bins are filled from their neighbours."""
+    between the neighbors contribute). Saturated pixels are left out; empty bins are filled from their neighbors."""
     a, b = cell_coords(img.shape, L)
-    a = (a - centre[0] + 0.5) % 1.0 - 0.5
-    b = (b - centre[1] + 0.5) % 1.0 - 0.5
+    a = (a - center[0] + 0.5) % 1.0 - 0.5
+    b = (b - center[1] + 0.5) % 1.0 - 0.5
     r = np.hypot(a * L["P1"], b * L["P2"]) * (pix_um * 1000.0)
     ok = img < clip_hi
     kk = np.floor(r[ok] / step_nm).astype(np.int64)
@@ -208,7 +208,7 @@ def edge_features(r: np.ndarray, p: np.ndarray, smooth_nm: float = 2.0) -> dict 
     floor, amp = float(q[ifl]), float(q[ipk] - q[ifl])
     if amp <= 0 or ifl - ipk < 4:
         return None
-    out = {"r_peak": float(r[ipk]), "r_floor": float(r[ifl]), "peak": float(q[ipk]), "floor": floor, "centre": float(q[:4].mean()),
+    out = {"r_peak": float(r[ipk]), "r_floor": float(r[ifl]), "peak": float(q[ipk]), "floor": floor, "center": float(q[:4].mean()),
            "r_max": float(r[-1])}
     seg = q[ipk:ifl + 1]
     for lv in LEVELS:
@@ -320,7 +320,7 @@ def lens_period(sc: Scope, ch: dict) -> dict:
 
 # ---- lens-pillar-diameter -------------------------------------------------------------------------------------------
 
-# measurement fields: offsets from the lattice centre [um], clear of the stigmation field (10.2 x 7.7 um half widths,
+# measurement fields: offsets from the lattice center [um], clear of the stigmation field (10.2 x 7.7 um half widths,
 # whose dosed area the page darkens and rims) and of the field's own edge (30 um)
 FIELDS = [(17.0, 0.0), (-17.0, 0.0), (0.0, 15.0), (0.0, -15.0), (17.0, 15.0), (-17.0, -15.0)]
 
@@ -328,12 +328,12 @@ FIELDS = [(17.0, 0.0), (-17.0, 0.0), (0.0, 15.0), (0.0, -15.0), (17.0, 15.0), (-
 def read_pillars(f: Frame) -> dict | None:
     """The folded pillar of a frame: lattice, radial profile and the features of its outer fall (radii in nm)."""
     L = read_lattice(f)
-    c = pillar_centre(fold_cell(f.img, L))
+    c = pillar_center(fold_cell(f.img, L))
     r, p, n = radial_profile(f.img, L, f.pix, c)
     ft = edge_features(r, p)
     if ft is None:
         return None
-    ft.update(pitch_um=L["pitch_um"], snr=L["snr"], split=L["split"], centre_shift=c[0], pillars=float(f.img.size / (L["P1"] * L["P2"])),
+    ft.update(pitch_um=L["pitch_um"], snr=L["snr"], split=L["split"], center_shift=c[0], pillars=float(f.img.size / (L["P1"] * L["P2"])),
               saturated=float((f.img >= 65000.0).mean()))
     return {"feat": ft, "r": r, "p": p, "n": n, "L": L}
 
@@ -348,9 +348,9 @@ def measure_frame(sc: Scope, lat: dict, k: int, fix: dict, pix_um: float = PIX_M
 #
 # Straight pillars: rad = x70 + RAD_A + RAD_C / x70. x70 is where the fall is 70 % of the way up from the floor to the
 # ring's maximum; of all levels it is the one a residual blur does not move (stigmators 0.03 and 0.06 off the
-# cancelling setting: +0.04 and -0.07 nm; the half level moves by +0.55 and +1.2 nm, x90 by -0.6 and -1.8). It lies
+# canceling setting: +0.04 and -0.07 nm; the half level moves by +0.55 and +1.2 nm, x90 by -0.6 and -1.8). It lies
 # inside the wall by an amount that falls with the pillar's curvature: 0.3 nm at 65 nm radius, 2.2 nm at 230 nm.
-# Not found to depend on the pitch, the gap to the neighbours, or the pixel (6, 8, 10 nm give constants within 0.4 nm).
+# Not found to depend on the pitch, the gap to the neighbors, or the pixel (6, 8, 10 nm give constants within 0.4 nm).
 RAD_A, RAD_C = 2.9899, -175.92
 # The fall's width, x25 - x75, of a straight pillar in a sharp frame: 6.7 nm + 30 / x70 (scatter 0.3 nm). A taper
 # widens it (0.15 nm per nm of ht and more), and so does blur (stigmators 0.03 off: +1.3 nm; 0.06: +2.9 nm).
@@ -383,7 +383,7 @@ def pillar_radius(ft: dict) -> tuple[float, dict]:
 
 
 STIG_AGAIN_ABOVE = 0.75             # a first estimate of the astigmatism this large is refined at the measurement's pixel
-# ... as is a first fit with a misfit this large. 30 until 17 Dec. The misfit of a good first fit is 5.5 (median of
+# ... as is a first fit with a misfit this large. 30 until Dec 17. The misfit of a good first fit is 5.5 (median of
 # 52 local runs; 90th percentile 6.0; 5.9 in the scored run on the server). One run in 128 had 26.9 with 124 modes,
 # was not refined, and its frame was so blurred that a straight pillar read as a 10 degree taper, 6.5 % large
 # (seed 97052; with the second pass 0.4 % small as fitted and exact once rounded).

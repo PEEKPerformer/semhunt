@@ -29,4 +29,4 @@ with PageSim(PAGE) as sim:
                 np.save(f"{out}/{tag}.npy", f.img)
                 preview(f.img, f"{out}/{tag}.png")
                 print(tag, "pix", round(f.pix, 5), "cone", round(math.degrees(tp["cone_angle"]), 2), "pct", np.percentile(f.img, [1, 50, 99]).round(0),
-                      f.meta["charging"], f.meta["stageMeta"], "lattice", [round(v, 2) for v in P["test_lattice"]], "frame centre", f.centre, flush=True)
+                      f.meta["charging"], f.meta["stageMeta"], "lattice", [round(v, 2) for v in P["test_lattice"]], "frame center", f.center, flush=True)

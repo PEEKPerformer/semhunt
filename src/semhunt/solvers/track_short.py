@@ -2,13 +2,13 @@
 
 Method. The column is aligned and stigmated at mag 1000 on the window's lines (M2, M3 and M4 bands in one field).
 One secondary-electron frame at mag 2000 (pixel 0.062 um, field 63 x 48 um) covers the generator's region for the
-particle (x 404..436 um, z -247..-223 um, centred on the space after M3 line 2..21) with margin. The M3 lines run
+particle (x 404..436 um, z -247..-223 um, centered on the space after M3 line 2..21) with margin. The M3 lines run
 along x, so subtracting each row's median over the band leaves only what breaks the rows' uniformity: the particle is
 the strongest compact object (scored in units of the residual's noise, diameter 0.8 to 3.5 um). If nothing fits there,
 the whole M3 band is surveyed at mag 1000 (five frames). The candidate is measured at mag 5000 with a slender beam
-(wd 30 mm): a circle through the outermost points of the bright rim along 180 rays; then centred and measured again at mag 10000, where it is submitted.
+(wd 30 mm): a circle through the outermost points of the bright rim along 180 rays; then centered and measured again at mag 10000, where it is submitted.
 
-The particle's target point is its centre (x, z). Focus is set on y = 3.76 um (M3 top 3.25 + 0.3 of a 1.7 um ball,
+The particle's target point is its center (x, z). Focus is set on y = 3.76 um (M3 top 3.25 + 0.3 of a 1.7 um ball,
 the generator's height of the target point); the depth of field of the slender beam makes the remaining 0.15 um moot.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ MIN_SCORE = 6.0
 GRATING = __import__("os").environ.get("SEMHUNT_GRATING", "1") != "0"     # the answer's z from the M3 lines' symmetry
 # Stigmate before the survey (three frames) or not at all. The particle is 1.2 to 2.2 um: at the answer's view (mag
 # 10000, slender beam) an uncorrected astigmatism of 0.7 blurs by 0.07 um = 6 px, where the judge allows 0.15 of the
-# target's 97 px or more, and the run would be six calls shorter. MEASURED, 16 Dec, 120 fresh seeds: without the three
+# target's 97 px or more, and the run would be six calls shorter. MEASURED, Dec 16, 120 fresh seeds: without the three
 # frames the error over tolerance is 0.006 median but 0.26 at the 90th percentile (0.002 and 0.006 with them),
 # expected score 957 against 994, and at an astigmatism of 0.75 to 1.0 only 55 of 120 runs are accepted. Kept on.
 STIGMATE = __import__("os").environ.get("SEMHUNT_TS_STIG", "1") != "0"
@@ -46,11 +46,11 @@ def _rank(cands: list[dict]) -> list[dict]:
     return sorted(cands, key=lambda c: (not c["fits"], not _in_region(c), -c["score"]))
 
 
-CENTRED = __import__("os").environ.get("SEMHUNT_SHORT_CENTRED", "1") != "0"     # a second frame, centred on the particle
+CENTERED = __import__("os").environ.get("SEMHUNT_SHORT_CENTERED", "1") != "0"     # a second frame, centered on the particle
 
 
 def combine(best: dict, fit2: dict | None, pix2: float) -> tuple[list, str]:
-    """The outline centres to average: both frames' when they are of like quality, the sounder one alone when one
+    """The outline centers to average: both frames' when they are of like quality, the sounder one alone when one
     outline fits its circle more than twice as badly as the other [um].
 
     Why: at either magnification the search for the outline can take the bright rim of an M3 line for part of the
@@ -111,17 +111,17 @@ def solve(sc: Scope, ch: dict) -> dict:
             best = dict(fit, weak=True, rms_um=fit["rms"] * g.pix)
     if best is None:
         best = {"x": good[0]["x"], "z": good[0]["z"], "d": good[0]["d"]}
-    # centre on it and measure again
-    if CENTRED or best.get("weak") or "rms_um" not in best:
-        sc.goto(best["x"], best["z"], mag=FINAL_MAG, hv=sc.quiet_hv(FINAL_MAG, FINE["spot"], FINE["dwell"]), why="centred on the particle")
-        g = sc.grab("centred")
+    # center on it and measure again
+    if CENTERED or best.get("weak") or "rms_um" not in best:
+        sc.goto(best["x"], best["z"], mag=FINAL_MAG, hv=sc.quiet_hv(FINAL_MAG, FINE["spot"], FINE["dwell"]), why="centered on the particle")
+        g = sc.grab("centered")
         fit2 = A.particle_fit(g, best["x"], best["z"], max(best["d"], 1.2))
     else:
         fit2 = None
     pts, how = combine(best, fit2, g.pix)
     x, z = (float(q) for q in np.mean(pts, axis=0))
     plain = (x, z)
-    # across the lines the generator centres the particle on a space between two M3 lines: that centre is read from
+    # across the lines the generator centers the particle on a space between two M3 lines: that center is read from
     # the lines themselves, either side of the particle (sd 0.004 um with a bias of -0.003 from the outline alone)
     d = float((fit2 or best).get("d") or 1.7)
     gp = A.grating_point(g, x, z, "x", (0.5, 1.4), 0.5 * d + 0.5) if GRATING else None
@@ -129,5 +129,5 @@ def solve(sc: Scope, ch: dict) -> dict:
         z = gp["value"]
     tr.decision("track-short", "answer", x=x, z=z, n=len(pts), d=(fit2 or best).get("d"), plain=plain, outlines=how,
                 grating=gp and {k: round(v, 4) for k, v in gp.items()})
-    v = sc.submit_xz(x, z, why="centre of the particle's outline")
+    v = sc.submit_xz(x, z, why="center of the particle's outline")
     return {"ok": True, "answer": {"x": x, "z": z}, "plain": plain, "verdict": v, "d_um": (fit2 or best).get("d")}

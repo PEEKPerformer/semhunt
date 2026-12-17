@@ -32,5 +32,5 @@ with PageSim(sys.argv[1] if len(sys.argv) > 1 else PAGE) as sim:
         d = ch["truth"]["params"].get("gap_particle_d", 0) * 1e6
         g1 = ch["truth"]["params"].get("electrode_gap", 0) * 1e6
         print(seed, "n %d unique %d" % (len(P), len(u)), "d %.2f gap %.2f" % (d, g1), "mean-at %+.4f %+.4f" % (u[:, 0].mean() - at[0], u[:, 2].mean() - at[2]),
-              "bbox centre-at %+.4f %+.4f" % ((u[:, 0].min() + u[:, 0].max()) / 2 - at[0], (u[:, 2].min() + u[:, 2].max()) / 2 - at[2]),
+              "bbox center-at %+.4f %+.4f" % ((u[:, 0].min() + u[:, 0].max()) / 2 - at[0], (u[:, 2].min() + u[:, 2].max()) / 2 - at[2]),
               "extent %.3f %.3f %.3f" % tuple(u.max(0) - u.min(0)), "y %.3f..%.3f" % (u[:, 1].min(), u[:, 1].max()), flush=True)

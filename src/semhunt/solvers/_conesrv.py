@@ -1,10 +1,10 @@
-"""Server templates for the cone-angle fit, learnt from practice specimens of known truth.
+"""Server templates for the cone-angle fit, learned from practice specimens of known truth.
 
 The competition server renders conical pillars differently from the public page (the cause is not known; see HANDOFF
 section 8): fitted with the local bank, a server profile leaves a residual three to eight times the local one and a
 fit / truth that wanders between 0.975 and 1.07 with the angle. The practice task gives many specimens whose true
 angle is known exactly (bracketing, ``scripts/probe.py``; the generator draws the angle on a 0.1 degree grid), so the
-server's own profile can be learnt:
+server's own profile can be learned:
 
     server profile(r) = gain * [ bank(rad, cone, blur)(r) + D(r - rad, cone) ] + offset
 
@@ -15,7 +15,7 @@ the level of a local one, and the fitted cone is unbiased by construction wherev
 
 D is a function of the angle and of the distance from the edge; optionally (``rad_ridge``) it also carries a slope in
 the pillar radius, ``D + (rad - R0(cone)) / RAD_UNIT * D1``, because above 9 degrees the error of the plain table
-grows with the radius. What the neighbours add at small pitch is not in it. The table is built by
+grows with the radius. What the neighbors add at small pitch is not in it. The table is built by
 ``scripts/cone_calibrate.py`` (which also cross-validates it over specimens) and stored in
 ``data/cone_server_templates.npz``.
 """
@@ -182,4 +182,4 @@ def train(bank, items: list[dict], bw: float = 0.4, iters: int = 3, rad_ridge: f
 
 
 DEFAULT_FILE = Path(__file__).resolve().parent / "data" / "cone_server_templates.npz"
-FILE_1P = Path(__file__).resolve().parent / "data" / "cone_server_templates_1p.npz"      # learnt from one-pass runs
+FILE_1P = Path(__file__).resolve().parent / "data" / "cone_server_templates_1p.npz"      # learned from one-pass runs

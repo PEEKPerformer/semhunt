@@ -15,7 +15,7 @@ header-includes:
 # A scripted operator for the SEM defect hunt
 
 **ML for Microscopy Hackathon 3, challenge 3.2: Universal SEM Defect Hunt Agent.**\
-Brenden Ferland, University of Connecticut (team Brenden). 16 December 2026.
+Brenden Ferland, University of Connecticut (team Brenden). December 16, 2026.
 
 ## What this is
 
@@ -48,7 +48,7 @@ Every task uses the same four steps. The figure follows one task through them.
 1. **Alignment without an image.** A run starts with the column misaligned and the automatic alignment locked.
    The API reports beam diagnostics. One read-out, taken in crossover mode, gives the tilt of the source, and
    the gun transmission, the share of the beam that passes the gun, gives its shift. Two displaced probes
-   locate the aperture and the centre of the stigmator, the lens that corrects astigmatism. Three
+   locate the aperture and the center of the stigmator, the lens that corrects astigmatism. Three
    control-setting calls then undo the misalignment.
 2. **Survey without charging.** Each survey frame uses the highest voltage that does not charge the specimen,
    because charge makes the image creep for the rest of the run (a).
@@ -56,7 +56,7 @@ Every task uses the same four steps. The figure follows one task through them.
    a texture near the target, give the correction (b to d).
 4. **Answer from a sharp view.** A locate answer counts only if the target is in view, at least 15 pixels
    across and sharp. The final frame uses a long working distance and the smallest spot, so a residual
-   defocus of a few micrometres does not matter.
+   defocus of a few micrometers does not matter.
 
 **The cone angle** is the exception. The simulator draws a pillar as a height map, so the sidewall angle shows
 only as the width of the ring where the height falls, 31 to 161 nm for 3 to 15 degrees. The script images the
@@ -65,33 +65,33 @@ it with the profiles of 551 practice specimens of known angle. The practice task
 accepts an answer only within 10 % of the truth and a few answers bracket it. On specimens held out of the
 library, 85 % of answers are the true value.
 
-**Reading the task.** The scored runs took their protocol from the task's id. A reader added afterwards takes
+**Reading the task.** The scored runs took their protocol from the task's id. A reader added afterward takes
 it from the description before the run opens, by word rules and then one call to Claude, and refuses a task
 that no protocol answers. On 95 descriptions written by a second model, reworded and in other units and
 languages, it chose correctly on all 81 that a protocol answers and refused the other 14.
 
-## How I checked that it generalises
+## How I checked that it generalizes
 
 - A local rehearsal on unseen seeds after every change (a seed fixes one random specimen). The last one, 150
   seeds on nine tasks: 1350 of 1350 accepted.
 - Stress runs outside the server's parameter ranges, with stronger astigmatism and every defect type present
   at once, exposed four failure modes. Each was fixed and tested on fresh seeds.
 - About 2500 practice runs on the server, and as many again to bracket cone angles.
-- Five protocols for other quantities, added afterwards, became my entry for challenge 3.3.
+- Five protocols for other quantities, added afterward, became my entry for challenge 3.3.
 
 ## Limits
 
 Several things are specific to this simulator and would not carry over to a real SEM. The cone method is tied
 to its renderer and its practice specimens. The rounded answers are the ball diameter (to 0.1 um), the patch
 side (1 um) and the cone angle (0.1 degree). The pad-crack and track answers use regularities of the specimen
-generator: slots have whole-micrometre lengths on the pad's centre line, and track flaws are centred on the
+generator: slots have whole-micrometer lengths on the pad's center line, and track flaws are centered on the
 grating. The edge roughness is a noise field whose formula is in the page's source, and the script finds the
 field's per-specimen offset from the straight edges of a frame and removes the warp before it fits an
 outline.
 
 ## Disclosure
 
-All work was done after the kick-off on 15 December. The organisers serve a standalone copy of the simulator
+All work was done after the kickoff on December 15. The organizers serve a standalone copy of the simulator
 "for practice" (Virtual SEM, by Diogo Aguiam and Joana Santos, INL). Its source was read and a local copy run,
 with ground truth, to develop and rehearse the protocols; it is not redistributed with my code. Every scoring
 answer was measured during its own run: no practice answer or other operator's answer was replayed, and

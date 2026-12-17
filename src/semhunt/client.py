@@ -1,4 +1,4 @@
-"""Thin, typed wrapper over the organisers' starter client (vendored in ``semhunt._vendor.semtwin``).
+"""Thin, typed wrapper over the organizers' starter client (vendored in ``semhunt._vendor.semtwin``).
 
 Safety properties, all enforced below the level that stages and the runner work at:
 
@@ -81,14 +81,14 @@ class GuardedClient(_Client):
             # A direct connection, whatever HTTPS_PROXY says (set SEMHUNT_USE_PROXY=1 to go through it). On the
             # development machine that variable points at a local proxy for other traffic; under load it held each
             # call for 5 to 20 s, cut starts off after 30 s and answered 502, and the server's clock counts all of
-            # that (15 Dec: runs of 4 s counted 40 to 70 s). Direct, a call takes 0.2 to 0.4 s.
+            # that (Dec 15: runs of 4 s counted 40 to 70 s). Direct, a call takes 0.2 to 0.4 s.
             direct = os.environ.get("SEMHUNT_USE_PROXY", "") != "1"
             self.http = httpx.Client(base_url=self.url, headers={"X-API-Key": key}, timeout=timeout, trust_env=not direct,
                                      limits=httpx.Limits(max_keepalive_connections=4, keepalive_expiry=120.0))
         self.allow_scoring = bool(allow_scoring)
         self.min_interval_s = min_interval_s
         self._last = 0.0
-        self.session_challenge: dict[str, str] = {}     # session id -> challenge id, as learnt from replies
+        self.session_challenge: dict[str, str] = {}     # session id -> challenge id, as learned from replies
         self.sandbox_ids: set[str] = set()              # sandbox sessions opened with ``sandbox()``
         self.attempts_left: dict[str, Any] = {}         # session id -> attempts left when the run was opened / last answered
         self.n_requests = 0
@@ -202,7 +202,7 @@ class GuardedClient(_Client):
         """The open session of ``challenge`` that this operator already holds, or None.
 
         For a start whose reply was lost: the server takes 10 to 100 s to open a run when it is busy and the
-        connection is cut after about 30 s, but the session is made all the same (seen on 15 Dec).
+        connection is cut after about 30 s, but the session is made all the same (seen on Dec 15).
         """
         if not self.allow_scoring and not is_practice_id(challenge):
             raise ScoringGuardError(f"refused to adopt a session of '{challenge}': it is a scoring task")

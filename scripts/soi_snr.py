@@ -1,4 +1,4 @@
-"""soimems gap particle: survey-frame detectability of the particle per detector / wd / mag, particle placed off-centre.
+"""soimems gap particle: survey-frame detectability of the particle per detector / wd / mag, particle placed off-center.
 Prints the particle's DoG peak and the strongest other DoG peak anywhere in the frame (both in robust sigmas)."""
 import sys, json, os
 sys.path.insert(0, "scripts")

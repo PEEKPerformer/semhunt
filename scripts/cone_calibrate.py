@@ -232,7 +232,7 @@ def specimens(verbose: bool = False) -> list[dict]:
     # Visits of one specimen: the same try number (any key), or, where the number is not known, the same pitch
     # and fill with fits that agree (repeat visits agree to 0.0 % in the median, 0.2 % at the 90th percentile).
     # A try number is not to be trusted when two processes ran the same practice task on one key at the same time
-    # (16 Dec, 03:58 to 04:20: each start ended the other's run, and the run that went on carried a number one off).
+    # (Dec 16, 03:58 to 04:20: each start ended the other's run, and the run that went on carried a number one off).
     # Visits that share a number but not the lattice are therefore split: the largest set (the earliest on a tie)
     # keeps the number, the others are matched by what they measured.
     by_try: dict = {}
@@ -345,7 +345,7 @@ def one_pass_items(two: bool = False) -> tuple[list[dict], int]:
     of the specimen with the run's try number (pinned by any bracketing run, one- or two-pass); when the measurement
     does not fit that specimen (two processes on one key shift the number by one) the specimen is found by
     measurement, if exactly one truth fits. Returns the items (as ``_conesrv.train`` and ``table`` take them) and
-    the number identified by measurement. ``two``: instead, the specimens whose truth is one of two neighbouring
+    the number identified by measurement. ``two``: instead, the specimens whose truth is one of two neighboring
     grid values (by try number only), with the mean of the two as truth and weight 0.5."""
     import pickle
     c = pickle.loads(ONEPASS_CACHE.read_bytes()) if ONEPASS_CACHE.exists() else {}
@@ -400,7 +400,7 @@ def one_pass_items(two: bool = False) -> tuple[list[dict], int]:
 
 
 def one_pass_main(a) -> None:
-    """Forward test of tables learnt from one-pass runs, and (--write) the tables the solver loads for a run that
+    """Forward test of tables learned from one-pass runs, and (--write) the tables the solver loads for a run that
     made one stigmation pass (``cone.CAL_FILE_1P`` and ``_conesrv.FILE_1P``)."""
     items, off = one_pass_items()
     two_items = [] if a.no_two else one_pass_items(two=True)[0]

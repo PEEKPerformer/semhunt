@@ -3,7 +3,7 @@
 1. Survey: two BSE frames at mag 300 (pixel 0.41 um) over the pad column. Pads are found as gold squares; inside
    each, a line filter (10 um long, along x and along z) looks for a dark straight slot. The score is in standard
    deviations of the filter over crack-free gold: a 0.5 um slot scores -12 or lower, crack-free pads above -5.
-2. Zoom: one frame at pixel 0.1 um on the slot; its ends and centreline give the centre (the answer) and the width.
+2. Zoom: one frame at pixel 0.1 um on the slot; its ends and centerline give the center (the answer) and the width.
    A candidate shorter than MIN_SLOT_LEN there is not a slot: the next candidate is zoomed on (up to three), then
    every pad is looked at on its own at pixel 0.16 um; as a last resort the strongest candidate is answered.
 3. Answer: the slender beam (wd 30 mm, spot 1) at a pixel of at most min(0.5, width) / 15, capped at 0.02 um; the
@@ -30,7 +30,7 @@ SCORE_MIN = -8.0                # weaker than this is not a slot
 MIN_SLOT_LEN = 5.0              # um, measured in the zoom frame (the generator's slots are 15 to 35 um long)
 DWELL = 3e-6
 ENDS = __import__("os").environ.get("SEMHUNT_PAD_ENDS", "1") != "0"   # the answer along the slot from one end and the whole-um length
-END_IN = 3.0                    # um: the fine frames are centred this far in from the end (the frame stays on the pad)
+END_IN = 3.0                    # um: the fine frames are centered this far in from the end (the frame stays on the pad)
 # More of the slot's long edges in the fine frames identifies the roughness field more surely (its score grows with
 # the root of the edge length): the frame is 20.5 um along x and 15.4 um along z, the end needs 3 um of margin.
 END_IN_BY = {"x": float(os.environ.get("SEMHUNT_PAD_END_IN_X", "6.5")), "z": float(os.environ.get("SEMHUNT_PAD_END_IN_Z", "4.5"))}
@@ -39,11 +39,11 @@ LEN_SNAP = 0.25                 # um: the length measured at 0.1 um must be this
 # MIN_SLOT_LEN or more at 0.1 um pixel). Server practice, 144 correct runs: the slot scored -12.4 or lower, the
 # strongest response on a crack-free pad -8.2 at the lowest (two frames of one view, from a wait that overtook its
 # move, apart). 0 switches this off.
-BRIDGE_UM = 3.0          # dark runs on one centreline this close are one slot with something lying on it (see _measure)
+BRIDGE_UM = 3.0          # dark runs on one centerline this close are one slot with something lying on it (see _measure)
 STRONG_SCORE = -10.0     # a slot response this strong is a slot: if the zoom frame shows less than a whole one ...
 FULL_SLOT_LEN = 14.0     # ... (the generator's slots are 15 to 35 um long), the zoom view is stigmated and taken again
 EARLY_SCORE = float(os.environ.get("SEMHUNT_PAD_EARLY", "-10"))
-PAD_SNAP = float(__import__("os").environ.get("SEMHUNT_PAD_SNAP", "0.015"))   # um; 0 = never use the pad's centre line
+PAD_SNAP = float(__import__("os").environ.get("SEMHUNT_PAD_SNAP", "0.015"))   # um; 0 = never use the pad's center line
 
 
 def whole_len(length_um: float) -> bool:
@@ -52,11 +52,11 @@ def whole_len(length_um: float) -> bool:
 
 
 def _measure(f, cand_uv, along, pad_box=None, bridge=False):
-    """Slot centre (x, z), length and width [um] in frame f near pixel cand_uv.
+    """Slot center (x, z), length and width [um] in frame f near pixel cand_uv.
 
     ``bridge`` (the 0.1 um frame): a dust ball lying on the slot cuts it in two for this measurement (local page,
-    seed 1808: pieces of 5.9 and 16.4 um of a 24 um slot, centre off by 3.7 um). Dark runs that follow each other
-    within BRIDGE_UM on the centreline are joined when the joined length is one the generator makes (the length
+    seed 1808: pieces of 5.9 and 16.4 um of a 24 um slot, center off by 3.7 um). Dark runs that follow each other
+    within BRIDGE_UM on the centerline are joined when the joined length is one the generator makes (the length
     of a piece says nothing: half of all lengths are within LEN_SNAP of a whole number)."""
     u, v = cand_uv
     bounds = None
@@ -101,13 +101,13 @@ def _sound_wall(a: np.ndarray, c: np.ndarray, pix: float) -> tuple[np.ndarray, n
     return a[keep], c[keep], res[keep]
 
 
-def _end_view(sc: Scope, frames: list, centre: list, end_guess: float, along: str, sgn: float, w: float, max_len: float = 14.0) -> dict | None:
-    """The slot's end (along coordinate, um) and centreline (across coordinate) from the fine frames taken near that
+def _end_view(sc: Scope, frames: list, center: list, end_guess: float, along: str, sgn: float, w: float, max_len: float = 14.0) -> dict | None:
+    """The slot's end (along coordinate, um) and centerline (across coordinate) from the fine frames taken near that
     end, a third of a pixel apart: the mean over the frames (see ``so.stigmate``, ``dither_px``), with the instrument's
     edge roughness removed when the specimen's field can be identified from the slot's long edges (``ler``).
-    ``centre``: (x, z) on the centreline; ``end_guess``: the end's along coordinate."""
+    ``center``: (x, z) on the centerline; ``end_guess``: the end's along coordinate."""
     ia = 0 if along == "x" else 1
-    p = list(centre)
+    p = list(center)
     p[ia] = end_guess
     outs = [o for o in (so.slot_outline(f, p[0], p[1], along, end_sign=sgn, width_um=w, max_len_um=max_len) for f in frames) if o is not None and o["end"] is not None]
     if not outs:
@@ -187,7 +187,7 @@ def solve(sc: Scope, ch: dict) -> dict:
     stigmated: list[bool] = []                                   # the zoom view was stigmated (once a run at most)
 
     def verify(c):
-        """Zoom on candidate c (pixel 0.1 um): the slot's ends and centreline. A slot is at least MIN_SLOT_LEN long."""
+        """Zoom on candidate c (pixel 0.1 um): the slot's ends and centerline. A slot is at least MIN_SLOT_LEN long."""
         m0 = _measure(frames[c["frame"]], (c["u"], c["v"]), c["along"], c["box"])
         if m0 is not None:
             d_al, d_cr = (abs(m0["x"] - c["x"]), abs(m0["z"] - c["z"])) if c["along"] == "x" else (abs(m0["z"] - c["z"]), abs(m0["x"] - c["x"]))
@@ -208,7 +208,7 @@ def solve(sc: Scope, ch: dict) -> dict:
         if c["score"] <= STRONG_SCORE and (m1 is None or m1["len"] < FULL_SLOT_LEN) and not stigmated:
             # A response this strong is a slot (server: -12.4 or lower, crack-free pads -8.2 at the lowest), and a
             # slot is 15 um or longer; the zoom frame shows less. Seen with a hidden astigmatism of 0.84 on the
-            # local page: the blurred slot came out as a piece of 5.9 um, 9 um from the centre. The stigmators are
+            # local page: the blurred slot came out as a piece of 5.9 um, 9 um from the center. The stigmators are
             # set on this view and the frame is taken again (five more calls, and only in this case).
             stigmated.append(True)
             st0 = so.stigmate(sc, apply=True, why="slot seen in pieces: astigmatism on the zoom view")
@@ -294,8 +294,8 @@ def solve(sc: Scope, ch: dict) -> dict:
     along = c["along"]
     ia = 0 if along == "x" else 1                        # index of the along coordinate in (x, z)
     # Along the slot the 0.1 um frame places each end within its pixel only (the ends are sharper than that): 0.023 um
-    # rms for the centre. The generator's slots are a whole number of um long (15 to 35), so one end seen at 0.02 um
-    # gives the centre: the fine frames are taken END_IN inside one end, and the view moves to the centre with the
+    # rms for the center. The generator's slots are a whole number of um long (15 to 35), so one end seen at 0.02 um
+    # gives the center: the fine frames are taken END_IN inside one end, and the view moves to the center with the
     # write that sets the stigmators.
     L_int = float(round(m1["len"]))
     use_end = ENDS and not m1.get("open", True) and m1["len"] >= 8.0 and abs(m1["len"] - L_int) <= LEN_SNAP
@@ -338,20 +338,20 @@ def solve(sc: Scope, ch: dict) -> dict:
             ans[ia] = e["end"] - sgn * 0.5 * L_int
             if e.get("across") is not None and abs(e["across"] - ans[1 - ia]) < 0.05:
                 ans[1 - ia] = e["across"]
-        # the generator cuts the slot on the pad's centre line (x = PAD_X for a slot along z, z = PAD_Z[i] along x):
-        # when the measurement agrees with a centre line within PAD_SNAP, the line is the better value
+        # the generator cuts the slot on the pad's center line (x = PAD_X for a slot along z, z = PAD_Z[i] along x):
+        # when the measurement agrees with a center line within PAD_SNAP, the line is the better value
         lines = so.PAD_Z if along == "x" else (so.PAD_X,)
         near = min(lines, key=lambda q: abs(q - ans[1 - ia]))
         snapped = PAD_SNAP > 0 and abs(near - ans[1 - ia]) <= PAD_SNAP
         e_across = ans[1 - ia]
         if snapped:
             ans[1 - ia] = float(near)
-        tr.decision("pad-crack", "centre from one end and the whole-um length" if e else "end not found in the fine frame: centre of the 0.1 um frame kept",
+        tr.decision("pad-crack", "center from one end and the whole-um length" if e else "end not found in the fine frame: center of the 0.1 um frame kept",
                     L=L_int, len_zoom=m1["len"], end_zoom=p1[ia] + sgn * 0.5 * m1["len"], zoom=(x1, z1), answer=ans,
-                    across_measured=round(e_across, 4), on_centre_line=bool(snapped),
+                    across_measured=round(e_across, 4), on_center_line=bool(snapped),
                     **({k: (round(v, 4) if isinstance(v, float) else v) for k, v in e.items()} if e else {}))
         xa, za = ans
-        sc.goto(xa, za, why="answer view: the slot's centre, stigmators set", **st["set"])
+        sc.goto(xa, za, why="answer view: the slot's center, stigmators set", **st["set"])
     # the width at this pixel is sharp: if the slot is narrower than 15 px allow (for a size of min(0.5, width)), zoom
     w_f = m2["fwhm_px"] * ff.pix if m2 is not None else None
     w_eff = max(0.1, w_f - blur) if w_f is not None else None       # the slot's width without the astigmatic blur
@@ -375,6 +375,6 @@ def solve(sc: Scope, ch: dict) -> dict:
         ff = f2
     tr.decision("pad-crack", "answer", x=xa, z=za, zoom=(x1, z1), last=m2, w_last=w_f, blur=blur, extra_zoom=n_extra,
                 astig=st.get("A0"), pix=ff.pix)
-    verdict = sc.submit_xz(xa, za, why="centre of the slot")
+    verdict = sc.submit_xz(xa, za, why="center of the slot")
     return {"ok": True, "answer": {"x": xa, "z": za}, "plain": (x1, z1), "verdict": verdict, "w": w_f if w_f is not None else w, "w_zoom": w,
             "len": m1["len"], "score": c["score"]}

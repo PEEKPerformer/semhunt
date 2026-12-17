@@ -1,6 +1,6 @@
 """The instrument protocol, the action and time budget, and the tracked instrument that stages use.
 
-Every backend (the organisers' server, the offline stub, the public simulator page) offers the
+Every backend (the organizers' server, the offline stub, the public simulator page) offers the
 same small surface as ``semtwin.Session``. Stages never talk to a backend directly: they get a
 ``Tracked`` instrument, which counts every write, refuses a write that would break a limit,
 and records every call in the run trace.
@@ -28,7 +28,7 @@ STALL_S = 8.0        # a call that takes longer than this is a stall of the serv
 STREAM_GRACE_S = 0.6  # how long a frame may lag behind its wait on the scan-line stream before image() is used
 OVERLAP_DELAY_S = 0.03  # an overlapped wait leaves this long after the control write before it (see Tracked.overlap)
 MARK_KEY = "brightness"  # every overlapped write moves this control by a multiple of MARK_STEP: its serial number
-MARK_STEP = 1e-7         # far below anything an image shows (the control's unit is a per cent of full scale)
+MARK_STEP = 1e-7         # far below anything an image shows (the control's unit is a percent of full scale)
 
 
 class BudgetError(RuntimeError):

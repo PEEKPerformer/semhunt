@@ -15,7 +15,7 @@ class TaskSpec:
     key: str                 # short name: "particle-find"
     family: str              # detector family
     answer: str              # "locate" or "measure"
-    tolerance: float         # metres for locate, relative for measure
+    tolerance: float         # meters for locate, relative for measure
     what: str
     unit: str
 
@@ -43,7 +43,7 @@ TASKS: dict[str, TaskSpec] = {t.key: t for t in (
 
 # Challenge 3.3, "Universal SEM Metrology" (server competition ``universal-sem-metrology``): sixteen measurements,
 # scoring id ``um-<key>``, one submission per operator, no practice id. Tolerances from the server's task details
-# (16 Dec); start state as for the hunt tasks (far from the centre, tilted, rotated, column misaligned).
+# (Dec 16); start state as for the hunt tasks (far from the center, tilted, rotated, column misaligned).
 METROLOGY: dict[str, TaskSpec] = {t.key: t for t in (
     TaskSpec("lens-diameter", "metrology", "measure", 0.01, "outside diameter of the metalens", "m"),
     TaskSpec("lens-period", "metrology", "measure", 0.015, "row spacing of the square test lattice beside the metalens", "m"),
@@ -56,7 +56,7 @@ METROLOGY: dict[str, TaskSpec] = {t.key: t for t in (
     TaskSpec("pic-grating-duty", "metrology", "measure", 0.03, "duty cycle of the grating coupler (tooth width over pitch)", "1"),
     TaskSpec("pic-spiral-pitch", "metrology", "measure", 0.02, "spacing of adjacent turns of the buried waveguide spiral", "m"),
     TaskSpec("pic-cladding", "metrology", "measure", 0.04, "oxide wall height over waveguide block height in the cladding window", "1"),
-    TaskSpec("asic-pad", "metrology", "measure", 0.015, "full side of a square aluminium bond pad", "m"),
+    TaskSpec("asic-pad", "metrology", "measure", 0.015, "full side of a square aluminum bond pad", "m"),
     TaskSpec("asic-m1-width", "metrology", "measure", 0.04, "width of an M1 track in the stepped passivation window", "m"),
     TaskSpec("asic-m2-width", "metrology", "measure", 0.04, "width of an M2 track in the stepped passivation window", "m"),
     TaskSpec("asic-m3-width", "metrology", "measure", 0.025, "width of an M3 track in the stepped passivation window", "m"),

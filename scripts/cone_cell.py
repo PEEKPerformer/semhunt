@@ -13,7 +13,7 @@ from semhunt import physics as ph
 
 N = 129          # samples across the cell
 def cell_of(frames, pitch_um):
-    """Mean cell on a fixed grid in nm (centre in the middle), from (img, pix_um) frames."""
+    """Mean cell on a fixed grid in nm (center in the middle), from (img, pix_um) frames."""
     acc = np.zeros((N, N)); cnt = np.zeros((N, N))
     half = 0.5 * pitch_um * 1000.0
     for img, pix in frames:
@@ -21,7 +21,7 @@ def cell_of(frames, pitch_um):
         P0 = ml.frame_profile(img.astype(np.float32), pix)["pitch_um"] / pix
         P, ou, ov = ml.lattice_period(img, 0.97 * P0, 1.03 * P0, check_double=False)
         c, _ = ml.fold_cell(img, (P, P), (ou, ov), 1.0)
-        uc, vc = ml.symmetric_centre(c); nc = c.shape[0]
+        uc, vc = ml.symmetric_center(c); nc = c.shape[0]
         ou, ov = ou + (uc - (nc - 1) / 2), ov + (vc - (nc - 1) / 2)
         h, w = img.shape; vv, uu = np.mgrid[:h, :w]
         du = ((uu - ou + 0.5 * P) % P - 0.5 * P) * pix * 1000.0; dv = ((vv - ov + 0.5 * P) % P - 0.5 * P) * pix * 1000.0

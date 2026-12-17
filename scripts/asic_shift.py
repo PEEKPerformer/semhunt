@@ -1,5 +1,5 @@
 """Is the track-crack x error a shift of the whole frame? For each seed: one local run with frames saved, then the M4
-line centres of every frame at mag >= 1600 against the layout (446 + (i + 0.5) * pitch, pitch from the truth).
+line centers of every frame at mag >= 1600 against the layout (446 + (i + 0.5) * pitch, pitch from the truth).
 usage: asic_shift.py SEEDS(A-B) ['{cfg}']"""
 import sys, os, json, glob
 import numpy as np

@@ -7,12 +7,12 @@
    distance, smallest spot: an uncorrected astigmatism then blurs by about 0.1 um only). A ball is a disc with a
    circular outline; anything else is skipped. If the ball does not fill a sensible part of the frame the
    magnification is adapted once.
-3. Answer. particle-find: the centre of the circle through the rim, submitted from this view. particle-size: the
-   astigmatism is first measured on the ball's own rim (three frames) and cancelled, then the rim of a fourth frame
+3. Answer. particle-find: the center of the circle through the rim, submitted from this view. particle-size: the
+   astigmatism is first measured on the ball's own rim (three frames) and canceled, then the rim of a fourth frame
    gives the diameter.
 
 Every frame is taken at the highest voltage that does not charge the specimen (taken as the worst insulator, since
-the task does not name it): charging drifts the image by micrometres.
+the task does not name it): charging drifts the image by micrometers.
 """
 from __future__ import annotations
 
@@ -97,12 +97,12 @@ def survey_shape(img: np.ndarray, u: float, v: float, R: int = 22) -> dict | Non
 
 
 def central_disc(g, max_off_um: float = 12.0) -> dict | None:
-    """The bright round object nearest the centre of frame ``g``: half-level outline fitted with a circle."""
+    """The bright round object nearest the center of frame ``g``: half-level outline fitted with a circle."""
     sm = vi.ndi.gaussian_filter(g.img, 2.0)
     med, sig = vi.robust_stats(sm)                 # statistics of the smoothed frame: the raw one can be noisy
     k = int(max_off_um / g.pix)
     cu, cv = int(round(g.cu)), int(round(g.cv))
-    top = float(sm[max(cv - k, 0):cv + k + 1, max(cu - k, 0):cu + k + 1].max())     # brightest spot near the centre
+    top = float(sm[max(cv - k, 0):cv + k + 1, max(cu - k, 0):cu + k + 1].max())     # brightest spot near the center
     if top < med + 6 * sig:
         return None
     best = None
@@ -167,7 +167,7 @@ def _check(sc: Scope, x: float, z: float, measure: bool):
         if fit is None:
             if mag <= 700:
                 break
-            mag = 600.0                      # nothing recognisable: step back and look at a field of 160 um
+            mag = 600.0                      # nothing recognizable: step back and look at a field of 160 um
             continue
         x, z = fit["x"], fit["z"]
         if fit["cut"] or fit["d"] > FILL_OK[1] * h_um:
@@ -269,13 +269,13 @@ def solve(sc: Scope, ch: dict, measure: bool | None = None) -> dict:
 
     if measure:
         # Cancel the astigmatism on the ball's own rim, then measure the corrected frame. The view that confirmed
-        # the ball serves as the first of the three frames (the slender beam has micrometres of depth of focus, so
-        # the focus height does not matter), and the correction goes out in the same write that centres the ball.
+        # the ball serves as the first of the three frames (the slender beam has micrometers of depth of focus, so
+        # the focus height does not matter), and the correction goes out in the same write that centers the ball.
         g0, u0, v0 = g, best["u"], best["v"]
         views = [(g0, u0, v0)]
         if STIGMATE:
             st = sc.stigmate(h=0.3, why="astigmatism on the ball's rim", first=g0, apply=False)
-            sc.goto(best["x"], best["z"], y=0.5 * best["d"] / 0.9, why="astigmatism cancelled, ball centred", **st["set"])
+            sc.goto(best["x"], best["z"], y=0.5 * best["d"] / 0.9, why="astigmatism canceled, ball centered", **st["set"])
             g = sc.grab("final")
             views.insert(0, (g, g.cu, g.cv))
         # the corrected frame, unless the rim of the frame taken before the correction is the sharper one
@@ -316,9 +316,9 @@ def solve(sc: Scope, ch: dict, measure: bool | None = None) -> dict:
         tr.decision("particle", "diameter on the generator's 0.1 um grid", fitted=d_fit, sent=d, snapped=bool(d != d_fit))
         v = sc.submit_value(d * 1e-6, why="diameter of the fitted outline")
         return {"ok": True, "answer": {"value": d * 1e-6}, "verdict": v, "x": x, "z": z}
-    if abs(x - g.centre[0]) > 0.3 * g.pix * g.img.shape[1] or abs(z - g.centre[1]) > 0.3 * g.pix * g.img.shape[0]:
-        sc.goto(x, z, why="centre the particle before the answer")
-    v = sc.submit_xz(x, z, why="centre of the fitted outline")
+    if abs(x - g.center[0]) > 0.3 * g.pix * g.img.shape[1] or abs(z - g.center[1]) > 0.3 * g.pix * g.img.shape[0]:
+        sc.goto(x, z, why="center the particle before the answer")
+    v = sc.submit_xz(x, z, why="center of the fitted outline")
     return {"ok": True, "answer": {"x": x, "z": z}, "verdict": v, "d": d}
 
 

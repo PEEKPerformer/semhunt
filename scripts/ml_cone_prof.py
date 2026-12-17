@@ -14,7 +14,7 @@ for fn in sorted(glob.glob(f"{D}/{pat}.npy")):
     Pu, ou, _ = ml.lattice_axis(img.mean(0), 0.7 * pitch / pix, 1.3 * pitch / pix)
     Pv, ov, _ = ml.lattice_axis(img.mean(1), 0.7 * pitch / pix, 1.3 * pitch / pix)
     cell, cnt = ml.fold_cell(img, (Pu, Pv), (ou, ov))
-    # pillar centre = intensity-weighted? use symmetry: cell centre is the fitted max of the fundamental
+    # pillar center = intensity-weighted? use symmetry: cell center is the fitted max of the fundamental
     h, w = cell.shape
     r, m, c = ml.radial_profile(cell, (w - 1) / 2, (h - 1) / 2, min(w, h) / 2, step=1.0)
     r_nm = r * 0.25 * pix * 1000

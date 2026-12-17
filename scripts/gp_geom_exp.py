@@ -15,7 +15,7 @@ with PageSim(PAGE) as sim:
         row = []
         for name, kw in (("inlens wd30", dict(detector="inlens", wd=0.03, spot=1)), ("bse wd30", dict(detector="bse", wd=0.03, spot=1)),
                          ("inlens wd8 spot3", dict(detector="inlens", wd=0.008, spot=3)), ("inlens wd30 y=0", dict(detector="inlens", wd=0.03, spot=1, y=0.0)),
-                         ("inlens wd30 off-centre", dict(detector="inlens", wd=0.03, spot=1, off=2.0))):
+                         ("inlens wd30 off-center", dict(detector="inlens", wd=0.03, spot=1, off=2.0))):
             y = kw.pop("y", 0.3); off = kw.pop("off", 0.0)
             mag = 0.127 / (0.0135e-6 * 1024)
             sim.set(**dict(tilt=0.0, rot=0.0, srot=0.0, bsX=0.0, bsY=0.0, stageX=-(at[0] + off) * 1e-6, stageY=-(at[2] + 0.7 * off) * 1e-6, focus=kw["wd"] - (82.0 + y) * 1e-6,
@@ -25,6 +25,6 @@ with PageSim(PAGE) as sim:
             c = sim.get() if hasattr(sim, "get") else None
             f = Frame(img, -(at[0] + off), -(at[2] + 0.7 * off), 0.0135, mag, {})
             u0, v0 = f.uv(at[0], at[2])
-            q = gp.particle_centre(f, float(u0), float(v0))
+            q = gp.particle_center(f, float(u0), float(v0))
             row.append("%s %+.4f %+.4f" % (name, q["x"] - at[0], q["z"] - at[2]) if q else name + " none")
         print(seed, " | ".join(row), flush=True)

@@ -14,7 +14,7 @@ Track widths. One routine for the four levels (``track_width``):
      normal in quarter pixels (``across``);
   3. each track is read between the steepest points of its two edges; the answer is the mean over the tracks of
      both frames.
-Why backscatter: its image of a track is a step in material contrast (aluminium on oxide) with a weak edge signal,
+Why backscatter: its image of a track is a step in material contrast (aluminum on oxide) with a weak edge signal,
 and the steepest point of that step is the wall. Measured minus true width on the local page: mean within 0.1 nm, sd
 0.1 nm, largest 0.3 nm, for every level, with no dependence on width, space, passivation thickness, level or
 magnification (6000 to 14000) that could be seen. So NO offset is applied. (With the secondary-electron detector
@@ -46,7 +46,7 @@ SROT_DEG = float(os.environ.get("SEMHUNT_ASIC_SROT", "2.0"))     # scan rotation
 WD_SLENDER, SPOT = 0.030, 1.0                                    # alpha 0.0011 rad: astigmatism 0.05 blurs by 8 nm
 Z_VIEW = 100.0                                                   # um; away from the window's walls and from both flaws
 
-# level: lines along, band centre x [um], top of the lines above the substrate [um], magnification of the measuring
+# level: lines along, band center x [um], top of the lines above the substrate [um], magnification of the measuring
 # frames, and the generator's range of width [um] (used only to refuse a reading far outside it)
 LEVELS = {
     "m1": dict(along="x", x=A.WIN_X0 + 0.5 * A.BAND_W, y=1.26, mag=10000.0, w=(0.14, 0.30)),
@@ -70,11 +70,11 @@ PAIR_MAX_PX = 0.06            # the two frames' widths may differ by this much [
 
 def across(img: np.ndarray, slope: float, over: int = 4, cols=None) -> tuple[np.ndarray, float]:
     """Mean brightness against the coordinate across lines that run along the rows of ``img`` with ``slope``
-    [rows per column]: every pixel is binned on v - slope * (u - centre) in steps of 1 / ``over`` px. The bins at
+    [rows per column]: every pixel is binned on v - slope * (u - center) in steps of 1 / ``over`` px. The bins at
     both ends that the slanted strip does not fill are left out. Returns the profile and the coordinate [px] of
-    its first bin's centre.
+    its first bin's center.
 
-    The renderer samples the scene at pixel centres, so a frame with the lines along the rows places an edge
+    The renderer samples the scene at pixel centers, so a frame with the lines along the rows places an edge
     within half a pixel only; turned by 2 degrees an edge crosses a row every 29 columns and the bins sample it
     evenly."""
     H, W = img.shape
@@ -228,7 +228,7 @@ def _stigmate(sc: Scope, tr, key: str, sites=STIG_SITES, first: bool = True) -> 
 def width_frame(sc: Scope, level: str, side: float, blur_px: float, stig: dict, mag: float | None = None) -> tuple[dict | None, Frame]:
     """One measuring frame of a level's tracks: backscatter, scan turned by SROT_DEG, out of focus by the distance
     that makes the beam a disc of ``blur_px`` pixels (above the tracks' top for ``side`` +1, below for -1), and
-    beside the band's centre along the tracks on that side (other stretches of the same tracks)."""
+    beside the band's center along the tracks on that side (other stretches of the same tracks)."""
     L = LEVELS[level]
     mag = float(mag or L["mag"])
     pix0 = ph.DISPLAY_W_M / mag / ph.IMG_W * 1e6
@@ -248,10 +248,10 @@ def width_frame(sc: Scope, level: str, side: float, blur_px: float, stig: dict, 
 def track_width(sc: Scope, ch: dict, level: str) -> dict:
     """Width of a track of one metal level of the stepped window.
 
-    Why the frames are taken out of focus. The instrument's image is the scene sampled at pixel centres and then
-    spread by the beam: each pixel is a mean over taps that fall on its own sample or on a neighbour's, and how
+    Why the frames are taken out of focus. The instrument's image is the scene sampled at pixel centers and then
+    spread by the beam: each pixel is a mean over taps that fall on its own sample or on a neighbor's, and how
     they fall depends on the beam's radius AT THAT PIXEL'S HEIGHT; below a third of a pixel the instrument switches
-    to a fixed pattern of four taps. In focus and with the astigmatism nearly cancelled the radius is near that
+    to a fixed pattern of four taps. In focus and with the astigmatism nearly canceled the radius is near that
     switch: the top of a track can be on one side of it and the floor on the other, or the four taps straddle two
     samples, and a wall then shows in the profile across as two steps a pixel apart, differently at the two edges of
     a track (seen at 6000 x in focus: +1 px and -0.4 px on an M1 width, 7 % and 4 %). A known defocus that makes the
@@ -325,8 +325,8 @@ PAD_UM_WIDE = (25.0, 200.0)
 
 
 def find_pads(f: Frame, lim: tuple[float, float] | None = None) -> list[dict]:
-    """Pads in a survey frame: bright squares of 45 to 110 um that lie wholly inside the frame, nearest the centre
-    first (x, z of the centre and the side, um; good to a pixel or two)."""
+    """Pads in a survey frame: bright squares of 45 to 110 um that lie wholly inside the frame, nearest the center
+    first (x, z of the center and the side, um; good to a pixel or two)."""
     img = ndi.gaussian_filter(f.img.astype(np.float32), 2.0)
     bg = float(np.median(img))
     hi = float(np.percentile(img, 99.5))
@@ -352,7 +352,7 @@ def find_pads(f: Frame, lim: tuple[float, float] | None = None) -> list[dict]:
 
 
 def step_balance(x: np.ndarray, y: np.ndarray, e0: float, half: float = PAD_FIT_UM, margin: float = PAD_CORE_UM) -> dict | None:
-    """A step on sloping ground near e0 in profile y(x) (x evenly spaced; the step rises towards larger x). A line
+    """A step on sloping ground near e0 in profile y(x) (x evenly spaced; the step rises toward larger x). A line
     is fitted to each side, ``margin`` to ``half`` from the step; the step is put where it has the same area under
     it, between the two lines and within ``margin``, as the profile. Repeated about each answer until it stays.
     Continuous in the data and in the answer (the profile is interpolated between its samples): no search that could
@@ -421,12 +421,12 @@ def _pad_edge(xi: np.ndarray, prof: np.ndarray, guess: float, step: float) -> di
 
 
 def pad_edges(img: np.ndarray, pix: float, slope_x: float, slope_z: float, cu: float, cv: float, side: float, strips: int = PAD_STRIPS) -> dict:
-    """The four buried edges of a pad centred near pixel (cu, cv) with a side near ``side`` [um], in a frame whose
+    """The four buried edges of a pad centered near pixel (cu, cv) with a side near ``side`` [um], in a frame whose
     scan is turned (slopes of lines along the rows and along the columns as ``slant_of`` gives them).
 
     Each edge is read on ``strips`` stretches of its length separately (pixels binned along the edge's normal in
     quarter pixels, then ``_pad_edge``), and the median of the stretches is kept: a particle, a crack or a probe
-    mark on one stretch does not move it. Positions are in um across, from the pad's centre line."""
+    mark on one stretch does not move it. Positions are in um across, from the pad's center line."""
     out = {}
     h_px = 0.5 * side / pix
     for name, im, slope, c_along, c_across in (("z", img, slope_x, cu, cv), ("x", img.T, slope_z, cv, cu)):
@@ -444,7 +444,7 @@ def pad_edges(img: np.ndarray, pix: float, slope_x: float, slope_z: float, cu: f
                 if len(cols) < 24:
                     continue
                 prof, v0 = across(im, slope, cols=cols)
-                # coordinate across [um] from the pad's centre line (the strip is binned about the frame's centre column)
+                # coordinate across [um] from the pad's center line (the strip is binned about the frame's center column)
                 x = ((v0 + np.arange(len(prof)) / 4.0) - (c_across - slope * (c_along - (W / 2.0 - 0.5)))) * pix * cosine
                 fit = _pad_edge(x * inward, prof, -0.5 * side, step)
                 if fit is None:

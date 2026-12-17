@@ -11,7 +11,7 @@ PIX = 0.1
 
 
 def _frame(length_um, ball_at_um=None, ball_d_um=1.6, along="z", seed=0):
-    """Gold with a dark slot of 1.4 um through the frame's centre; ``ball_at_um``: a bright ball on the slot, this far
+    """Gold with a dark slot of 1.4 um through the frame's center; ``ball_at_um``: a bright ball on the slot, this far
     from the slot's low end."""
     rng = np.random.default_rng(seed)
     img = 30000.0 + rng.normal(0.0, 1500.0, (768, 1024))
@@ -31,7 +31,7 @@ def _frame(length_um, ball_at_um=None, ball_d_um=1.6, along="z", seed=0):
 def test_a_slot_cut_by_a_dust_ball_is_joined(along):
     f = _frame(24.0, ball_at_um=6.5, along=along)
     plain = pc._measure(f, (f.cu, f.cv), along)
-    assert plain["len"] < 17.2                                       # one piece only: its centre is 3.6 um off or more
+    assert plain["len"] < 17.2                                       # one piece only: its center is 3.6 um off or more
     m = pc._measure(f, (f.cu, f.cv), along, bridge=True)
     assert m["pieces"] == 2 and m["len"] == pytest.approx(24.0, abs=0.2)
     assert (m["x"], m["z"]) == (pytest.approx(-520.0, abs=0.08), pytest.approx(150.0, abs=0.08))
@@ -94,9 +94,9 @@ def test_three_blurred_frames_get_a_fourth_at_the_estimated_setting(monkeypatch)
 
 
 def _pad_column(pad_um, slot_at=None, seed=0):
-    """Survey frame (pixel 0.41 um, centred on z = -150) of the pad column at x = -520: gold squares of ``pad_um`` on
+    """Survey frame (pixel 0.41 um, centered on z = -150) of the pad column at x = -520: gold squares of ``pad_um`` on
     the layout's pitch of 100 um over a darker ground; ``slot_at``: (z of the pad, along) puts a 24 x 1 um slot on
-    that pad's centre line."""
+    that pad's center line."""
     pix = 0.41
     rng = np.random.default_rng(seed)
     img = 8000.0 + rng.normal(0.0, 700.0, (768, 1024))
@@ -129,7 +129,7 @@ def test_pads_that_nearly_touch_are_still_separate_pads(pad_um):
 
 
 def test_a_pad_that_fills_most_of_the_frame_is_still_found():
-    """Pad-by-pad frames are 164 x 123 um: a pad of 96 um and the ends of its two neighbours cover more than half of
+    """Pad-by-pad frames are 164 x 123 um: a pad of 96 um and the ends of its two neighbors cover more than half of
     one, and the frame's median is gold."""
     rng = np.random.default_rng(5)
     pix = 0.16

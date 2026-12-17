@@ -16,7 +16,7 @@ def explore(sc, ch):
     print(json.dumps(tp)); print(json.dumps(d))
     sc.prepare(-300, 0, 100, y=5, detector="bse", spot=3, dwell=3e-6, hv=sc.quiet_hv(100, 3, 3e-6))
     f = sc.grab("overview"); preview(f.img, f"{OUT}/s{seed}_m100_bse.png")
-    print("m100 pix", f.pix, "center", f.centre)
+    print("m100 pix", f.pix, "center", f.center)
     return {"ok": False}
 
 with PageSim(PAGE) as sim:

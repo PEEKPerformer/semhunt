@@ -1,6 +1,6 @@
-"""Drive a local copy of the organisers' public standalone simulator page, headless.
+"""Drive a local copy of the organizers' public standalone simulator page, headless.
 
-What this is. The organisers serve a standalone simulator (one HTML file, Virtual SEM by Diogo
+What this is. The organizers serve a standalone simulator (one HTML file, Virtual SEM by Diogo
 Aguiam and Joana Santos, INL) at the root of the competition site and say that it "is for
 practice". Their guide says that the page makes no network requests, and that the challenge
 server itself runs "engine pages". The file carries a machine API (``window.semApi``) and an
@@ -9,7 +9,7 @@ local disk in a headless browser and exposes it through the same ``Instrument`` 
 server, so the alignment, focus, survey and measurement routines can be exercised offline on
 the same optics model that the server uses.
 
-What this is not. It is not the organisers' server: no HTTP layer, no budgets enforced by them,
+What this is not. It is not the organizers' server: no HTTP layer, no budgets enforced by them,
 no scoring service, and above all none of their challenge definitions. Which specimen, which
 seed, which options, which hidden misalignments, which defect size and which start state a
 real task uses is known only to the server. The task set-ups in ``semhunt.pagesim.tasks`` are
@@ -162,7 +162,7 @@ class PageSim:
         return r
 
     def metrics(self) -> dict:
-        """Ground truth of the local page (the server never forwards this). For local practice only."""
+        """Ground truth of the local page (the server never forward this). For local practice only."""
         return self.js("() => semApi.metrics()")
 
     # ---- Instrument protocol ---------------------------------------------------------------------------------
@@ -239,8 +239,8 @@ class PageSim:
 def judge(chal: dict, m: dict, answer: dict) -> dict:
     """Local stand-in for the server's verdict.
 
-    locate: distance between the submitted stage position and the stage position that centres the
-    target (specimen point (x, z) is centred at stage (-x, -z) with the stage untilted and unrotated),
+    locate: distance between the submitted stage position and the stage position that centers the
+    target (specimen point (x, z) is centered at stage (-x, -z) with the stage untilted and unrotated),
     plus the page's own in-view, size and sharpness test of the target at submission.
     measure: relative error against the page's generated truth.
     """

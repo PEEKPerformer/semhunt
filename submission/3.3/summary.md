@@ -15,13 +15,13 @@ header-includes:
 # A scripted operator for SEM metrology
 
 **ML for Microscopy Hackathon 3, challenge 3.3: Universal SEM Metrology Agent.**\
-Brenden Ferland, University of Connecticut (team Brenden). 16 December 2026.
+Brenden Ferland, University of Connecticut (team Brenden). December 16, 2026.
 
 ## What this is
 
 Challenge 3.3 asks an agent to operate a simulated SEM through an API and report one number per task, such
 as a pitch or a layer height. There are sixteen tasks on four specimens: a metalens, a MEMS comb drive, a
-photonic chip and an ASIC. The organisers score on a server and publish the same simulator as a web page,
+photonic chip and an ASIC. The organizers score on a server and publish the same simulator as a web page,
 the public page below. Each operator, meaning one registered API key, gets one scored attempt per task and
 no practice version. The score is `1000 q exp(-t/500)`: `q` falls from 1 to 0.5 as the error reaches the
 tolerance, and `t` is the server's clock in seconds.
@@ -86,14 +86,14 @@ worst answer used a quarter of its tolerance.
 
 ## Limits
 
-The two height answers rest on a rendering artefact and say nothing about heights on a real SEM. The rounding
+The two height answers rest on a rendering artifact and say nothing about heights on a real SEM. The rounding
 and the layout of the test structures are also specific to this simulator, and a seventeenth quantity would
 need a new procedure. These should carry over: alignment from read-outs, the turned scan, astigmatism from
 three frames, and no model in the timed loop.
 
 ## Disclosure
 
-All work was done after the kick-off on 15 December. The source of the organisers' public page (Virtual SEM, by
+All work was done after the kickoff on December 15. The source of the organizers' public page (Virtual SEM, by
 Diogo Aguiam and Joana Santos, INL) was read and the protocols rehearsed on a local copy, which the repository
 does not redistribute. Every scored answer was measured in its own run. Claude (Anthropic) wrote the code and
 ran the experiments as a coding agent under my direction, so "I" in this summary includes that work. The two

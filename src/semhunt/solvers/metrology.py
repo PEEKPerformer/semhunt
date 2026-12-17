@@ -20,7 +20,7 @@ from . import _soimems as so
 # A measurement within the window of one of the generator's steps is sent as that step (step, window; um, or the
 # ratio itself). SEMHUNT_METROLOGY_SNAP=0 sends the fitted value.
 #
-# ON since 16 Dec 15:05, on this evidence from the first four scored runs of challenge 3.3 (operator claude-1): the
+# ON since Dec 16 15:05, on this evidence from the first four scored runs of challenge 3.3 (operator claude-1): the
 # error the server's score implies (q = score / 1000 / exp(-t / 500), error = 2 (1 - q) tolerance) equals the
 # distance of the sent value from the nearest step, in all four: spiral pitch 0.5949 % against 0.5934 % (sent
 # 3.9764, step value 4.00), electrode width 0.0046 % against 0.0036 % (4.30015, 4.30), lens diameter 0.0029 %
@@ -33,7 +33,7 @@ SNAP_UM = {"lens-diameter": (2.0, 0.4), "mems-pitch": (0.025, 0.008), "mems-widt
 
 
 def _send(sc: Scope, key: str, um: float, why: str):
-    """Submit a length measured in um (the server takes metres)."""
+    """Submit a length measured in um (the server takes meters)."""
     if SNAP:
         from .. import vision as vi
         fitted, um = um, vi.snap(um, *SNAP_UM[key])
@@ -207,7 +207,7 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
 
     The overview gives the period to about 0.05 % (its pixel is 0.83 um, and the renderer puts every wall on a pixel
     boundary). A second frame across the fingers, with the scan turned by 2 degrees and two periods in view, gives
-    the edges to a few nanometres (``finger_widths``): the pitch is the distance between like edges of every
+    the edges to a few nanometers (``finger_widths``): the pitch is the distance between like edges of every
     second finger, in which the offset of the steepest point from the wall cancels, so no astigmatism correction
     is needed. The close value is sent when the fingers alternate as they should and it agrees with the overview
     within 2 %; the overview's otherwise."""
@@ -249,7 +249,7 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
         fw, how = finger_widths(f)
         d = [0.5 * ((fw[k + 2]["a"] - fw[k]["a"]) + (fw[k + 2]["b"] - fw[k]["b"])) for k in range(len(fw) - 2)]
         gaps = [fw[k + 1]["a"] - fw[k]["b"] for k in range(len(fw) - 1)]
-        # the two gaps alternate: every second gap is the same, neighbours are not (they differ by half a gap at least)
+        # the two gaps alternate: every second gap is the same, neighbors are not (they differ by half a gap at least)
         alternate = len(gaps) >= 3 and all(abs(gaps[k + 2] - gaps[k]) < 0.15 for k in range(len(gaps) - 2))
         close = float(np.mean(d)) if d else None
         differ = len(gaps) >= 2 and all(abs(gaps[k + 1] - gaps[k]) > 0.15 for k in range(len(gaps) - 1))
@@ -340,7 +340,7 @@ MAG_WIDTH = float(__import__("os").environ.get("SEMHUNT_WIDTH_MAG", "3000"))
 # ``sharp`` is the width of the edge's gradient peak, um):
 #   substrate under the comb:        0.0036 + 0.105 * (sharp - 0.058)   residual sd 0.0016 (88 local runs, 11 sandbox)
 #   wafer's back side opened under:  0.0280, whatever the sharpness     residual sd 0.0019 (141 local runs)
-#     (until 16 Dec: 0.0273 - 0.463 * (sharp - 0.078), fitted on 44 local runs and 9 sandbox runs. On 141 runs in
+#     (until Dec 16: 0.0273 - 0.463 * (sharp - 0.078), fitted on 44 local runs and 9 sandbox runs. On 141 runs in
 #     four conditions, hidden astigmatism 0 to 0.95 with and without dust, the bias does not fall with the
 #     sharpness: correlation +0.04 to +0.66 by set. Fitted on 78 of them and tested on the other 63, the constant
 #     leaves a width error of sd 1.9 nm against 2.6 nm for the slope, and where residual astigmatism had widened
@@ -372,8 +372,8 @@ def finger_widths(f: Frame, blocks: int = 16, over: int = 4) -> tuple[list[dict]
     ua, ub = W // 4, 3 * W // 4
     img = f.img[:, ua:ub].astype(np.float64)
     bw = (ub - ua) // blocks
-    centres = (np.arange(blocks) + 0.5) * bw - 0.5
-    # edges per block; an edge is followed from block to block by its nearest neighbour
+    centers = (np.arange(blocks) + 0.5) * bw - 0.5
+    # edges per block; an edge is followed from block to block by its nearest neighbor
     per = []
     for k in range(blocks):
         prof = ndi.gaussian_filter1d(img[:, k * bw:(k + 1) * bw].mean(axis=1), 1.0)
@@ -382,20 +382,20 @@ def finger_widths(f: Frame, blocks: int = 16, over: int = 4) -> tuple[list[dict]
     slopes = []
     mid = blocks // 2
     for e0, sgn in per[mid]:
-        pts, last = [(centres[mid], e0)], e0
+        pts, last = [(centers[mid], e0)], e0
         for k in list(range(mid + 1, blocks)):
             c = [e for e, s_ in per[k] if s_ == sgn and abs(e - last) < 3.0]
             if not c:
                 break
             last = min(c, key=lambda e: abs(e - last))
-            pts.append((centres[k], last))
+            pts.append((centers[k], last))
         last = e0
         for k in range(mid - 1, -1, -1):
             c = [e for e, s_ in per[k] if s_ == sgn and abs(e - last) < 3.0]
             if not c:
                 break
             last = min(c, key=lambda e: abs(e - last))
-            pts.append((centres[k], last))
+            pts.append((centers[k], last))
         if len(pts) >= 0.75 * blocks:
             x, y = np.array(pts).T
             slopes.append(float(np.polyfit(x, y, 1)[0]))
@@ -471,7 +471,7 @@ def mems_gap(sc: Scope, ch: dict) -> dict:
 
 # How much less far outside their walls the facing edges of a narrow gap sit than the two edges of a finger. Zero:
 # on 384 local runs in four conditions the two biases differ by -0.05 +- 0.17 nm over an opened back side and
-# +0.19 +- 0.13 nm on the substrate. (0.0015 um until 16 Dec, from 30 local seeds 24101 to 24130; with it the gap
+# +0.19 +- 0.13 nm on the substrate. (0.0015 um until Dec 16, from 30 local seeds 24101 to 24130; with it the gap
 # read 1.0 to 1.6 nm low in every set since.)
 GAP_BIAS_LESS_UM = float(__import__("os").environ.get("SEMHUNT_GAP_BIAS_LESS", "0.0"))
 
@@ -507,16 +507,16 @@ def comb_fingers(sc: Scope, ch: dict, key: str) -> dict:
             break
     if key == "mems-gap" and fingers and f is not None and max(sum(q["frame"] == n for q in fingers) for n in ("left", "right")) < 2:
         # A gap needs two whole fingers in one frame, and the frame is 32 um high: a comb of 27 um pitch or more
-        # shows one (specimens drawn from wider ranges, 86101 to 86196: 5 refusals in 96). The frame is centred on
-        # that finger: its nearer neighbour then lies wholly inside (half a width, the narrow gap and a width
+        # shows one (specimens drawn from wider ranges, 86101 to 86196: 5 refusals in 96). The frame is centered on
+        # that finger: its nearer neighbor then lies wholly inside (half a width, the narrow gap and a width
         # come to under 16 um), and the gap between them is the narrow one.
         q = [q for q in fingers if q["frame"] == fingers[-1]["frame"]][-1]
         x_c, z_c = f.xz(0.5 * f.img.shape[1], 0.5 * (q["a"] + q["b"]) / f.pix)
-        sc.goto(float(x_c), float(z_c), why="one whole finger in the frame: centred on it, for the gap beside it")
-        f = sc.grab("fingers, centred on one")
+        sc.goto(float(x_c), float(z_c), why="one whole finger in the frame: centered on it, for the gap beside it")
+        f = sc.grab("fingers, centered on one")
         fw, how = finger_widths(f)
-        tr.decision(key, "fingers, frame centred on one", fingers=fw, roughness=how, pix=round(f.pix, 5))
-        fingers += [{**q, "frame": "centred"} for q in fw]
+        tr.decision(key, "fingers, frame centered on one", fingers=fw, roughness=how, pix=round(f.pix, 5))
+        fingers += [{**q, "frame": "centered"} for q in fw]
     if not fingers:
         return {"ok": False, "reason": "no finger between two edges in the frames"}
     ws = np.array([q["w"] for q in fingers])
@@ -548,7 +548,7 @@ WIDTH_FRAMES = int(__import__("os").environ.get("SEMHUNT_WIDTH_FRAMES", "1" if S
 
 GC_X, GC_Z = -520.0, 0.0           # layout: the input grating coupler starts at x = -520 um on the chip's axis
 GC_TEETH, GC_WIDTH = 22, 14.0
-GC_PITCH_UM = (0.3, 3.0)           # (0.6, 1.5) until 17 Dec, with ``period_of``: a pitch above 1.2 could come out halved
+GC_PITCH_UM = (0.3, 3.0)           # (0.6, 1.5) until Dec 17, with ``period_of``: a pitch above 1.2 could come out halved
 
 
 def grating_profile(f: Frame) -> dict | None:
@@ -750,13 +750,13 @@ def pic_grating_duty(sc: Scope, ch: dict) -> dict:
 # The spiral lies under 1 to 2.2 um of oxide cladding and under a serpentine heater (nine TiN columns along z). It
 # shows only when the electron range reaches it: 30 kV, backscatter detector. At 30 kV the cladding charges unless
 # the dose rate is small: smallest spot and a dwell short enough for the magnification (physics.charge_free_hv).
-SPIRAL_X, SPIRAL_Z = 10.0, -75.0   # layout: the spiral's centre is at x = 10 um; z is -85 to -65 (found from the heater)
+SPIRAL_X, SPIRAL_Z = 10.0, -75.0   # layout: the spiral's center is at x = 10 um; z is -85 to -65 (found from the heater)
 HEATER_COLS = 9
-SPIRAL_UM = (1.4, 9.0)                # (2.5, 5.5) until 17 Dec; see ``spiral_comb``. Under 1.6 um the lines merge (pixel 0.31 um)
+SPIRAL_UM = (1.4, 9.0)                # (2.5, 5.5) until Dec 17; see ``spiral_comb``. Under 1.6 um the lines merge (pixel 0.31 um)
 
 
 def heater_frame(f: Frame, p_max: float = 26.0) -> dict | None:
-    """The serpentine heater over the spiral: its column pitch, its centre and its half extent (the spiral's outer
+    """The serpentine heater over the spiral: its column pitch, its center and its half extent (the spiral's outer
     radius is 4.5 column pitches)."""
     from scipy.optimize import minimize
     img = f.img.astype(np.float64)
@@ -792,7 +792,7 @@ def heater_frame(f: Frame, p_max: float = 26.0) -> dict | None:
         elif len(on) and on[-1] < H - 3:
             high.append(Z[on[-1]])
     if len(ends) < 3:
-        # a large heater that is not centred runs out of the frame at one end: where its centre should be, from the
+        # a large heater that is not centered runs out of the frame at one end: where its center should be, from the
         # end that is in view (the columns are about 1.3 um longer than the spiral's outer radius at each end)
         if len(low) >= 3 or len(high) >= 3:
             cz = float(np.median(low)) + 4.5 * pS + 1.3 if len(low) >= len(high) else float(np.median(high)) - 4.5 * pS - 1.3
@@ -807,14 +807,14 @@ def heater_frame(f: Frame, p_max: float = 26.0) -> dict | None:
 # under the lines is curved, and what is left of it moves the lines' maxima unequally: the pitch read 0.23 % short
 # with 8 um, 0.11 % with 4 um, 0.02 % (within its standard error) with 2.5 um (128 local seeds, three frames).
 LANE_HIGHPASS_UM, LANE_SMOOTH_UM = 2.5, 0.3
-LANE_REACH = 34.0                                    # um inwards from the heater's outer radius
+LANE_REACH = 34.0                                    # um inward from the heater's outer radius
 
 
 def spiral_lanes(f: Frame, h: dict, sp0: float, bin_um: float = 0.2) -> list[dict]:
-    """Unwound radial profiles in the lanes between heater columns, above and below the centre.
+    """Unwound radial profiles in the lanes between heater columns, above and below the center.
 
     The two arms are r = r0 + sp * (theta - phase) / pi with phases 0 and pi, so u = r - sp * theta / pi is constant
-    along every line and neighbouring lines are sp apart in u, at any angle. Row noise runs along x, so a lane's
+    along every line and neighboring lines are sp apart in u, at any angle. Row noise runs along x, so a lane's
     profile is cleaner where the lines are steep: the outer lanes."""
     img = f.img.astype(np.float64)
     H, W = img.shape
@@ -884,7 +884,7 @@ def spiral_comb(lanes: list[dict], bin_um: float = 0.2, teeth: int = 3, half_um:
     # spirals of 1.5 to 7.0 um pitch the score at the true pitch was 0.98 of the best or more, the score at twice
     # the pitch 1.00 on three turns and 0.70 or less on two, and the score anywhere below 0.9 of the pitch 0.60 or
     # less for pitches of 2.5 um and more (up to 0.95 on the slope of the peak for the finest ones, which the climb
-    # to the local maximum passes). Until 17 Dec the comb was tried from 2.5 to 5.5 um only, and a spiral of 2.7 um
+    # to the local maximum passes). Until Dec 17 the comb was tried from 2.5 to 5.5 um only, and a spiral of 2.7 um
     # was read as 5.406 (seed 85010, drawn from a wider range than the generator's).
     kc = np.arange(int(round(SPIRAL_UM[0] / COMB_STEP_UM)), int(round(SPIRAL_UM[1] / COMB_STEP_UM)) + 1, SPIRAL_COARSE)
     _, tc = scores(kc)
@@ -895,7 +895,7 @@ def spiral_comb(lanes: list[dict], bin_um: float = 0.2, teeth: int = 3, half_um:
     sps = ks * COMB_STEP_UM
     S, tot = scores(ks)
     i, hw, sp = int(np.argmax(tot)), int(round(half_um / COMB_STEP_UM)), 0.0
-    for _ in range(2):                                   # parabola through the peak, recentred once
+    for _ in range(2):                                   # parabola through the peak, recentered once
         lo, hi = max(i - hw, 0), min(i + hw + 1, len(sps))
         c = np.polyfit(sps[lo:hi], tot[lo:hi], 2)
         sp = float(np.clip(-c[1] / (2 * c[0]), sps[lo], sps[hi - 1])) if c[0] < 0 else float(sps[i])
@@ -907,7 +907,7 @@ SPIRAL_SHARE, SPIRAL_COARSE = 0.9, 4
 
 
 def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
-    """Pitch of the buried waveguide spiral: the distance between neighbouring lines along the radius."""
+    """Pitch of the buried waveguide spiral: the distance between neighboring lines along the radius."""
     from .. import physics as ph
     tr = sc.t.trace
     mag, spot = 400.0, 1.0
@@ -916,9 +916,9 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
     frames = [sc.grab("spiral under the heater, 30 kV")]
     h = heater_frame(frames[0])
     if h is not None and h.get("cut"):
-        tr.decision("pic-spiral-pitch", "the heater runs out of the frame: centred on it", cx=round(h["cx"], 2), cz=round(h["cz"], 2))
-        sc.goto(h["cx"], h["cz"], why="centre the heater in the frame")
-        frames = [sc.grab("spiral under the heater, centred")]
+        tr.decision("pic-spiral-pitch", "the heater runs out of the frame: centered on it", cx=round(h["cx"], 2), cz=round(h["cz"], 2))
+        sc.goto(h["cx"], h["cz"], why="center the heater in the frame")
+        frames = [sc.grab("spiral under the heater, centered")]
         h = heater_frame(frames[0])
     for mag2 in (280.0, 200.0):
         # A spiral of three turns and 6 um pitch or more is taller than the frame (specimens drawn from a wider
@@ -930,8 +930,8 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
         frames = [sc.grab(f"spiral under the heater, mag {mag2:.0f}")]
         h = heater_frame(frames[0], p_max=45.0)
         if h is not None and h.get("cut"):
-            sc.goto(h["cx"], h["cz"], why="centre the heater in the frame")
-            frames = [sc.grab(f"spiral under the heater, mag {mag2:.0f}, centred")]
+            sc.goto(h["cx"], h["cz"], why="center the heater in the frame")
+            frames = [sc.grab(f"spiral under the heater, mag {mag2:.0f}, centered")]
             h = heater_frame(frames[0], p_max=45.0)
     if h is None or h.get("cut"):
         return {"ok": False, "reason": "heater over the spiral not found"}
@@ -959,7 +959,7 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
 # time budget: set it from those. (An earlier count on the first comb saw no gain past three frames; that was the
 # comb. A closer view of the lanes, mag 800, two frames or twelve, was worse: median 0.70 and 0.37 %.)
 #
-# 16 Dec, now that the tolerance (2 %) and the clock (a frame is two calls, 0.4 s, 0.08 % of the score) are known. On 48 unseen
+# Dec 16, now that the tolerance (2 %) and the clock (a frame is two calls, 0.4 s, 0.08 % of the score) are known. On 48 unseen
 # seeds (62001 to 62048, sent as fitted), frames / sd of the error / mean score: 5 / 0.209 % / 954.0, 8 / 0.165 % /
 # 958.4, 12 / 0.159 % / 962.3, 16 / 0.139 % / 963.1, 24 / 0.116 % / 964.7. Twelve when the fitted value is sent.
 # Five when the value is rounded to the generator's 0.1 um step: five frames land within the 0.035 um window every

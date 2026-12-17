@@ -20,13 +20,13 @@ the radius and the cone and, measured, not on the pitch (gaps down to 0.1 um). A
    on a fresh field (the page darkens dosed fields during the scan, which the bank includes for a first
    frame on a fresh field);
 4. all pillars folded into one radial profile (period from the lattice harmonics, checked against twice
-   that period, which large pillars at a high fill can call for; centre of point symmetry); each frame is
+   that period, which large pillars at a high fill can call for; center of point symmetry); each frame is
    processed as it arrives, 2 to 8 frames for about 120 pillars;
 5. least-squares fit of radius, cone, a Gaussian blur (the stigmation residual), gain and offset against
-   the bank (bilinear in radius and cone, the radius by shifting the neighbouring profiles).
+   the bank (bilinear in radius and cone, the radius by shifting the neighboring profiles).
 
-Limits (local tests): when the sidewall ramp reaches the neighbouring pillar (rad + ht beyond half the
-pitch) the profile is cut by the neighbours and the fit is biased low (-2 % at pitch 0.30, fill 0.6,
+Limits (local tests): when the sidewall ramp reaches the neighboring pillar (rad + ht beyond half the
+pitch) the profile is cut by the neighbors and the fit is biased low (-2 % at pitch 0.30, fill 0.6,
 cone 8 to 10; -11 % at pitch 0.27, fill 0.69, cone 14); when rad - ht < 4 nm the page clamps the pillar
 top and the image depends on rad + ht only, so the cone cannot be measured.
 """
@@ -56,7 +56,7 @@ FIRST_PASS_TRUST = 0.62
 FIRST_PASS_COST = 30.0              # ... and a first fit with a misfit above this is not trusted either (scope.STIG_COST)
 STIG_WEAK_MODES = 120               # fewer Fourier modes than this in a stigmation fit: two more frames (server practice: 137 at least)
 STIG_QUIET_HV = False               # stigmate at the highest charge-free voltage (smaller probe) instead of 1 kV
-# measurement fields: offsets from the lattice centre [um], away from the stigmation fields (<= 10 um half width)
+# measurement fields: offsets from the lattice center [um], away from the stigmation fields (<= 10 um half width)
 FIELDS = [(14.0, 0.0), (-14.0, 0.0), (0.0, 12.5), (0.0, -12.5), (14.0, 12.5), (-14.0, -12.5), (14.0, -12.5), (-14.0, 12.5)]
 
 # Server calibration. On the competition server the fit reads high: in 16 practice sessions whose answers were
@@ -154,7 +154,7 @@ def fit_feats(fit: dict, pitch_um: float) -> dict:
             "fill": 2 * float(fit["rad"]) / float(pitch_um), "pitch": float(pitch_um)}
 
 
-# Server templates (``_conesrv``): the bank plus a correction learnt from pinned practice specimens, fitted to the
+# Server templates (``_conesrv``): the bank plus a correction learned from pinned practice specimens, fitted to the
 # profile directly. Used on the server when the table exists; the kernel calibration above gives its start and stays
 # the answer when the two disagree by more than SRV_MAX_DISAGREE (a fit gone astray) or when there is no table.
 SRV_ON = os.environ.get("SEMHUNT_CONE_SRV", "1") == "1"
@@ -245,13 +245,13 @@ ONEPASS_TOL = 0.07
 
 # Experiment switch: with SEMHUNT_CONE_DITHER=1 each measurement field is moved by a different fraction of a pixel.
 # The pitch is a multiple of 10 nm and the pixel is 4 nm, so within a frame (and across fields that are whole
-# micrometres apart) every pillar sits at the same one or two positions relative to the pixel grid.
+# micrometers apart) every pillar sits at the same one or two positions relative to the pixel grid.
 DITHER = os.environ.get("SEMHUNT_CONE_DITHER", "") == "1"
 DITHER_NM = [(0.0, 0.0), (2.0, 2.0), (1.0, 3.0), (3.0, 1.0), (2.0, 0.0), (0.0, 2.0), (3.0, 3.0), (1.0, 1.0)]
 
 _bank = ml.ConeBank(BANK, interp=os.environ.get("SEMHUNT_CONE_INTERP", "cubic"))     # loaded with the module, not inside a timed run
 _srv = _conesrv.ServerTemplates.load(_conesrv.DEFAULT_FILE, _bank) if SRV_ON else None
-# Tables learnt from runs that made ONE stigmation pass: their frames are sharper than two-pass frames (the second
+# Tables learned from runs that made ONE stigmation pass: their frames are sharper than two-pass frames (the second
 # pass has a bias of its own), and the two-pass tables read them 0.14 % high. Used when the run made one pass.
 _srv1 = _conesrv.ServerTemplates.load(_conesrv.FILE_1P, _bank) if SRV_ON else None
 
@@ -266,7 +266,7 @@ def n_frames(pitch_um: float, target_pillars: float = 120.0) -> int:
 
 
 # Stigmator settings on a ring of 0.7 around zero. With the five probes near zero (0 and +-0.3 on each axis) they put a
-# frame within 0.45 of the cancelling setting wherever the hidden astigmatism lies in the stigmators' range.
+# frame within 0.45 of the canceling setting wherever the hidden astigmatism lies in the stigmators' range.
 RING = ((0.7, 0.0), (0.5, 0.5), (0.0, 0.7), (-0.5, 0.5), (-0.7, 0.0), (-0.5, -0.5), (0.0, -0.7), (0.5, -0.5))
 RING_ON = os.environ.get("SEMHUNT_CONE_RING", "1") != "0"
 
@@ -275,7 +275,7 @@ def ring_rescue(sc: Scope, r: dict) -> dict:
     """Eight more stigmation frames on ``RING`` and one fit of all of them, for a first pass whose frames held no
     lattice at all.
 
-    The probe is 250 nm wide per unit of uncancelled astigmatism. A lattice of 0.30 to 0.37 um pitch under a hidden
+    The probe is 250 nm wide per unit of uncanceled astigmatism. A lattice of 0.30 to 0.37 um pitch under a hidden
     0.9 or more is washed out in all five frames near zero, the fit then works on dust and noise, and the passes
     that follow start from a wrong setting and wander (local specimen 57010, pitch 370 nm, hidden (0.65, -0.67):
     estimates (0.14, -0.16), (0.10, -0.30), (-0.27, 0.05); 16.1 degrees sent for 5.8). One sharp frame is enough
@@ -318,7 +318,7 @@ def solve(sc: Scope, ch: dict) -> dict:
         if lats:
             tr.decision("cone", "lattice found without the lens outline", n=len(lats))
     if not lats and lens is not None:
-        # the generator puts the lattice centre 60 to 80 um right of the lens edge, within 120 um of the lens's z:
+        # the generator puts the lattice center 60 to 80 um right of the lens edge, within 120 um of the lens's z:
         # look there at a higher magnification (less noise per lattice pixel)
         sc.goto(lens["x"] + lens["r"] + 70.0, lens["z"], mag=250.0, dwell=1e-5, hv=sc.quiet_hv(250.0, spot0, 1e-5),
                 why="look for the lattice beside the lens")

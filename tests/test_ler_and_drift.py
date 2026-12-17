@@ -31,7 +31,7 @@ def test_equivalent_offsets_give_the_same_field():
     assert np.allclose(a[0], b[0], atol=1e-12) and np.allclose(a[1], b[1], atol=1e-12)
     assert ler.canonical((5 + 17 * 3, (100 - 17 * 3) % ler.N)) == (5, 100)
     other = ler.warp(x, z, (6, 100), AMP, LAM, PIX)
-    assert np.abs(a[1] - other[1]).max() > 0.005        # a different field is different by nanometres
+    assert np.abs(a[1] - other[1]).max() > 0.005        # a different field is different by nanometers
 
 
 def test_warp_is_bounded_and_switched_by_the_pixel():
@@ -77,10 +77,10 @@ def test_seed_offset_is_canonical():
 
 def test_mirror_point_of_a_grating_with_a_flaw_off_to_one_side():
     v = np.arange(400, dtype=float)
-    centre, pitch = 201.37, 32.0
-    prof = 100.0 + 40.0 * np.cos(2 * np.pi * (v - centre) / pitch) + 8.0 * np.cos(4 * np.pi * (v - centre) / pitch)
+    center, pitch = 201.37, 32.0
+    prof = 100.0 + 40.0 * np.cos(2 * np.pi * (v - center) / pitch) + 8.0 * np.cos(4 * np.pi * (v - center) / pitch)
     m = A.mirror_point(prof, 203.0, 2.25 * pitch)
-    assert m is not None and not m.get("edge") and abs(m["s"] - centre) < 0.02 and m["cost"] < 0.02
+    assert m is not None and not m.get("edge") and abs(m["s"] - center) < 0.02 and m["cost"] < 0.02
     assert A.mirror_point(prof, 203.0, 300.0) is None                                 # the window does not fit
 
 

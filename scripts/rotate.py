@@ -47,7 +47,7 @@ while time.time() < end:
         f.write(json.dumps(row) + "\n")
     print(json.dumps({k: row.get(k) for k in ("time", "task", "correct", "reason", "counted_s", "calls", "lat_median", "lat_max", "drops", "overlapped", "overtaken")}), flush=True)
     if "no restarts left" in str(row.get("reason")):
-        # a practice challenge can be started 1000 times for each key (server, 16 Dec: "409: no restarts left for
+        # a practice challenge can be started 1000 times for each key (server, Dec 16: "409: no restarts left for
         # this challenge" at tries = 1000): that task is over for this key
         TASKS = [t for t in TASKS if t != task]
         print(json.dumps({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "task": task, "note": "no practice starts left for this key: task dropped from the rotation"}), flush=True)

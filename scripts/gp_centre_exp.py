@@ -1,7 +1,7 @@
-"""gap-particle: which estimator of the particle's centre is closest to the truth on the frame the answer is read from?
+"""gap-particle: which estimator of the particle's center is closest to the truth on the frame the answer is read from?
 Saves the final frames (npz) so estimators can be compared offline.
 
-    python scripts/gp_centre_exp.py --seeds 801-824 -j 4 --out <dir>
+    python scripts/gp_center_exp.py --seeds 801-824 -j 4 --out <dir>
 """
 import argparse, json, sys
 from concurrent.futures import ProcessPoolExecutor

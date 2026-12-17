@@ -1,4 +1,4 @@
-"""Experiment: answer errors with the stigmator centre set exactly (page truth -SC0) after prepare, against as-is.
+"""Experiment: answer errors with the stigmator center set exactly (page truth -SC0) after prepare, against as-is.
 usage: asic_sctest.py TASK A-B [exact|asis]"""
 import sys, os, json
 import numpy as np
@@ -14,7 +14,7 @@ orig = S.Scope.prepare
 with PageSim(PAGE) as sim:
     def prepare(self, *a, **k):
         info = orig(self, *a, **k)
-        if mode == "exact":          # re-centre the stigmators from read-outs at mag 100000 (meter step 0.1 px = 0.00017)
+        if mode == "exact":          # re-center the stigmators from read-outs at mag 100000 (meter step 0.1 px = 0.00017)
             t = self.t; c = t.controls; mag0 = float(c["mag"])
             s0 = np.array([float(c.get("scX", 0)), float(c.get("scY", 0))]); a = 0.05; ds = []
             for dd in ((0, 0), (a, 0), (0, a)):
@@ -22,9 +22,9 @@ with PageSim(PAGE) as sim:
                 ro = t.wait(S.PANEL_WAIT_S, why="test")["readouts"]
                 ds.append(S._meter(ro, "scMeta") * float(ro["pixel"]) * 1e6 / S.SC_K)
             e = np.array(S._trilat(ds[0], ds[1], ds[2], a))
-            t.set(why="test: stigmator centre refined", mag=mag0, scX=float(s0[0] - e[0]), scY=float(s0[1] - e[1]))
+            t.set(why="test: stigmator center refined", mag=mag0, scX=float(s0[0] - e[0]), scY=float(s0[1] - e[1]))
             self.info["sc_refine"] = e.tolist()
-            print("   residual stigmator centre after prepare", np.round(e, 4), flush=True)
+            print("   residual stigmator center after prepare", np.round(e, 4), flush=True)
         return info
     S.Scope.prepare = prepare
     d = []

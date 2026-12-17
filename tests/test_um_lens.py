@@ -41,18 +41,18 @@ def test_the_pillar_is_found_when_the_fundamental_peaks_between_the_pillars():
     P = 40.0
     img = _lattice(P, 3.0, 0.45 * P, ring=3.0)
     L = um.lattice2d(img, 12.0, 48.0)
-    assert um.pillar_centre(um.fold_cell(img, L)) == (0.5, 0.5)
+    assert um.pillar_center(um.fold_cell(img, L)) == (0.5, 0.5)
     img = _lattice(P, 3.0, 0.25 * P)
-    assert um.pillar_centre(um.fold_cell(img, um.lattice2d(img, 12.0, 48.0))) == (0.0, 0.0)
+    assert um.pillar_center(um.fold_cell(img, um.lattice2d(img, 12.0, 48.0))) == (0.0, 0.0)
 
 
 def test_the_folded_profile_has_the_edge_of_a_disc_where_it_is():
     pix, P, R = 0.008, 47.37, 13.6                       # 8 nm pixel: period 0.379 um, radius 108.8 nm
     img = _lattice(P, 3.0, R, sigma=0.9)
     L = um.lattice2d(img, um.PITCH_UM[0] / pix, um.PITCH_UM[1] / pix)
-    r, p, n = um.radial_profile(img, L, pix, um.pillar_centre(um.fold_cell(img, L)))
+    r, p, n = um.radial_profile(img, L, pix, um.pillar_center(um.fold_cell(img, L)))
     ft = um.edge_features(r, p)
-    assert ft["x50"] == pytest.approx(R * pix * 1000.0, abs=0.5)                # half a nanometre: a sixteenth of a pixel
+    assert ft["x50"] == pytest.approx(R * pix * 1000.0, abs=0.5)                # half a nanometer: a sixteenth of a pixel
     assert ft["x25"] - ft["x75"] == pytest.approx(1.349 * math.hypot(0.9 * 8.0, 2.0), abs=1.0)     # blur and the 2 nm smoothing
 
 

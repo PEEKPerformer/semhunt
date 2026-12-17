@@ -1,4 +1,4 @@
-"""soimems: image shift of the gap particle with the stigmators (shift = stig * stigmator-centre residual * 3 um)."""
+"""soimems: image shift of the gap particle with the stigmators (shift = stig * stigmator-center residual * 3 um)."""
 import sys, json
 sys.path.insert(0, "scripts")
 import numpy as np
@@ -19,7 +19,7 @@ def explore(sc, ch):
         sc.t.set(why="stig", stigX=st[0], stigY=st[1])
         f = sc.grab("p")
         p = gp.locate_in_final(f, gx, gz)
-        q = gp.particle_centre(f, p["u"], p["v"]) if p else None
+        q = gp.particle_center(f, p["u"], p["v"]) if p else None
         out[str(st)] = (round(q["x"] - gx, 4), round(q["z"] - gz, 4)) if q else None
     print(json.dumps(out), flush=True)
     return {"ok": False}

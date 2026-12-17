@@ -23,7 +23,7 @@ About a point is lost for every second on the server's clock, and a language mod
 
 ## Shot 3: steps (about 28 s in the draft)
 
-Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the centre, for nine hundred and ninety-six points.
+Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the center, for nine hundred and ninety-six points.
 
 *On screen, in order: three meters settle (no image); the three test frames, enlarged; the survey with the particle ringed; the close view and the score*
 
@@ -41,7 +41,7 @@ The sidewall angle of these pillars is the odd one out. From above, a slanted wa
 
 ## Shot 6: reader (about 14 s in the draft)
 
-Afterwards I added a reader that picks the protocol from the task's description. On ninety-five reworded and translated descriptions, it picked the right one for all eighty-one that fit a task, and refused the other fourteen.
+Afterward I added a reader that picks the protocol from the task's description. On ninety-five reworded and translated descriptions, it picked the right one for all eighty-one that fit a task, and refused the other fourteen.
 
 *On screen, in order: one translated description; word rules or one call to Claude before the clock; the protocol; a tally of 95 squares: 81 right, 14 refused, 0 wrong*
 

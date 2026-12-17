@@ -8,7 +8,7 @@
 # the cluster's disk and is not printed. The job is detached: it finishes even if this connection drops; its output
 # is runs/job_<id>.out in the cluster's copy of the package (SEMHUNT_HPC_DIR in scripts/hpc.env, see HANDOFF 9.31).
 # SBATCH_ARGS in the environment adds sbatch options, e.g. '--partition=general --exclude=cn[473-479]' when the
-# debug partition is full (16 Dec, 16:10: a job waited there for a node).
+# debug partition is full (Dec 16, 16:10: a job waited there for a node).
 # OVL=1 in the environment switches on overlapped writes (HANDOFF 9.5 and 9.34: never for cone-angle).
 set -euo pipefail
 . "$(dirname "$0")/hpc.env" 2>/dev/null || { echo "copy scripts/hpc.env.example to scripts/hpc.env and fill it in" >&2; exit 2; }

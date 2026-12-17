@@ -94,7 +94,7 @@ def known_steps(known, fit, g, unit, tries=None, default=()):
     if hi is not None and hi - lo <= 3:
         idx = list(range(lo, hi))                       # a threshold after each candidate but the last
         return [((i + 0.5) * gd / unit, f"<= {i * gd:.1f}") for i in idx], span
-    # still wide: the first-visit thresholds (centred on this run's answer) that fall inside what is open
+    # still wide: the first-visit thresholds (centered on this run's answer) that fall inside what is open
     inside = [(t, label) for label, t in default if row["lo"] + 0.3 * gd < t * unit < (row["hi"] if hi is not None else 1e9) - 0.3 * gd]
     if len(inside) >= 2:
         return inside, span

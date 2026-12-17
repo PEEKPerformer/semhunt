@@ -2,11 +2,11 @@
 
 What the specimen generator of the public page guarantees (``buildMetalens``):
 
-* a lens disc of radius 150 to 220 um, centre within 40 um of the specimen origin, on a glass chip
+* a lens disc of radius 150 to 220 um, center within 40 um of the specimen origin, on a glass chip
   (+-500 um); its pillars are drawn by the shader as a height map, so at low magnification the disc is
-  a smooth area whose brightness follows the local fill factor (Fresnel zone rings near the centre);
-* an optional flaw patch, a square of 30 to 50 um, axis-aligned in the generator, centred within
-  30 + 0.8 (R - 90) um of the lens centre: etched = no pillars (fill 0, darker than the disc),
+  a smooth area whose brightness follows the local fill factor (Fresnel zone rings near the center);
+* an optional flaw patch, a square of 30 to 50 um, axis-aligned in the generator, centered within
+  30 + 0.8 (R - 90) um of the lens center: etched = no pillars (fill 0, darker than the disc),
   unetched = solid film (fill 1, the brightest thing in the disc);
 * a 60 um square test lattice to the right of the lens (x = lens x + R + 60..80 um, z = lens z
   -120..+120 um), a cross mark to the left, four corner crosses at +-460 um, dust, maybe a particle.
@@ -57,14 +57,14 @@ def square_angle(mask: np.ndarray, smooth: float = 1.5) -> float:
 # ---- the lens disc ----------------------------------------------------------------------------------------------------
 
 def block2(img: np.ndarray) -> np.ndarray:
-    """2 x 2 block average (pixel (i, j) of the result is centred on full-resolution (2i + 0.5, 2j + 0.5))."""
+    """2 x 2 block average (pixel (i, j) of the result is centered on full-resolution (2i + 0.5, 2j + 0.5))."""
     h, w = img.shape
     a = img[:h // 2 * 2, :w // 2 * 2].astype(np.float32)
     return 0.25 * (a[0::2, 0::2] + a[1::2, 0::2] + a[0::2, 1::2] + a[1::2, 1::2])
 
 
 def _components(mask: np.ndarray, min_area: float, max_area: float = np.inf):
-    """Labelled components of ``mask`` with min_area <= area <= max_area [px]: yields (label image slice, region
+    """Labeled components of ``mask`` with min_area <= area <= max_area [px]: yields (label image slice, region
     mask with holes filled, slice). One bincount instead of a pass per component."""
     lab, n = ndi.label(mask)
     if n == 0:
@@ -102,7 +102,7 @@ def find_lens(f: Frame) -> dict | None:
     _, u0, v0, r0 = best
     # refine with the half-level outline (dark-glass outside, disc inside); holes (patch) do not matter
     from .. import vision as vi
-    # The refinement is taken only if it stays on the region it refines. With a lens whose centre zone is darker
+    # The refinement is taken only if it stays on the region it refines. With a lens whose center zone is darker
     # than the half level, the outline search starts inside that zone, meets its edge first, and the circle through
     # the mixed points lands elsewhere (local seed 3275: 158 px beside the lens with nearly the same radius, which
     # put the test lattice "inside the lens"; the radius test alone let it through).
@@ -116,10 +116,10 @@ def find_lens(f: Frame) -> dict | None:
 # ---- the patch --------------------------------------------------------------------------------------------------------
 
 def radial_residual(f: Frame, lens: dict, smooth_um: float = 1.0, step_px: float = 0.5) -> tuple[np.ndarray, np.ndarray]:
-    """Frame minus the lens's radial brightness profile (median in rings about the lens centre).
+    """Frame minus the lens's radial brightness profile (median in rings about the lens center).
 
     The disc's brightness at low magnification follows the fill factor, which depends on the distance from
-    the lens centre only (Fresnel zones, darker centre); the patch covers a small part of each ring, so the
+    the lens center only (Fresnel zones, darker center); the patch covers a small part of each ring, so the
     ring median ignores it. Returns (residual image, radius map [px]); outside the disc the residual is 0.
     """
     img = f.img.astype(np.float32)
@@ -179,7 +179,7 @@ def find_patch(f: Frame, lens: dict, dark: bool, side_um=(12.0, 90.0)) -> list[d
         ry, rx = np.nonzero(reg)
         cu, cv = rx.mean() + sl[1].start, ry.mean() + sl[0].start
         ang = square_angle(np.pad(reg, 3))
-        # squareness: fraction of the region inside the square of the same area, centre and angle
+        # squareness: fraction of the region inside the square of the same area, center and angle
         ca, sa = math.cos(ang), math.sin(ang)
         du, dv = rx + sl[1].start - cu, ry + sl[0].start - cv
         a = np.abs(du * ca + dv * sa)
@@ -228,7 +228,7 @@ def fit_square(f: Frame, u0: float, v0: float, side_px: float, ang: float, dark:
     point is the crossing of the half level between the inside and the outside plateau. One line per side,
     fitted with outlier rejection.
 
-    Returns centre (u, v), the two side lengths [px] (distances between opposite lines along their mean
+    Returns center (u, v), the two side lengths [px] (distances between opposite lines along their mean
     normal), the angle and fit statistics.
     """
     half = 0.5 * side_px
@@ -243,7 +243,7 @@ def fit_square(f: Frame, u0: float, v0: float, side_px: float, ang: float, dark:
     h, w = img.shape
     u0, v0 = u0 - u_lo, v0 - v_lo
     t = np.arange(-0.38 * side_px, 0.38 * side_px + 1e-9, 1.0)       # along the edge
-    s = np.arange(-d_in, d_in + 1e-9, 0.25)                           # across the edge (outwards positive)
+    s = np.arange(-d_in, d_in + 1e-9, 0.25)                           # across the edge (outward positive)
     lines = []
     for k in range(4):
         th = ang + k * math.pi / 2
@@ -283,7 +283,7 @@ def fit_square(f: Frame, u0: float, v0: float, side_px: float, ang: float, dark:
             nrm, off = -nrm, -off
         off += float(nrm @ np.array([u_lo, v_lo]))             # back to frame pixels
         lines.append({"n": nrm, "c": off, "rms": rms, "used": int(keep.sum()), "of": len(pts)})
-    # centre p and half sides a (lines 0, 2) and b (lines 1, 3): n_k . p + half_k = c_k, four equations, four unknowns
+    # center p and half sides a (lines 0, 2) and b (lines 1, 3): n_k . p + half_k = c_k, four equations, four unknowns
     A = np.zeros((4, 4))
     for k, l in enumerate(lines):
         A[k, :2] = l["n"]
@@ -299,10 +299,10 @@ def fit_square(f: Frame, u0: float, v0: float, side_px: float, ang: float, dark:
 # ---- the etched patch: the darkest square of the lens ----------------------------------------------------------------
 #
 # Where the film and the pillars are missing the lens shows the bare substrate, and nothing else inside the lens is
-# that dark: the darkest zone rings (lowest fill factor, near the lens centre, where the rings are wide) stay 0.36 of
+# that dark: the darkest zone rings (lowest fill factor, near the lens center, where the rings are wide) stay 0.36 of
 # the way up to the bright level (local page, 16 bit: patch 27 600, darkest ring 29 400 after 2 px of smoothing, lens
 # 32 700; noise 220). The generator draws the patch axis-parallel with a side in whole um (page: 30 to 50; server:
-# 21 to 60 seen), its centre 30 um or more from the lens centre and every corner within 0.8 of the lens radius. So a threshold a fifth of the
+# 21 to 60 seen), its center 30 um or more from the lens center and every corner within 0.8 of the lens radius. So a threshold a fifth of the
 # way up finds the patch whatever the rings do around it, which the radial-residual finder and the half-level edge
 # fit do not: among the wide central rings they merged the patch with ring troughs or lost an edge (1 run in 100
 # without an answer, 1 in 100 off by 0.2 to 0.6 um).
@@ -417,18 +417,18 @@ def _step_edges(Y: np.ndarray, s: np.ndarray, grid: np.ndarray = _STEP_E) -> tup
 
 def fit_dark_square(f: Frame, ang: float, seed_uv: tuple[float, float] | None = None, smooth_px: float = 2.0,
                     seg_px: int = 12, reach_px: float = 10.0, snap_um: float = 0.2) -> dict | None:
-    """Centre of the etched patch in a close-up whose raster is rotated by ``ang`` [rad] against the patch's edges.
+    """Center of the etched patch in a close-up whose raster is rotated by ``ang`` [rad] against the patch's edges.
 
-    1. Seed: the region at the patch's level (see above) nearest ``seed_uv`` (default: the frame centre); its centroid
-       and area give centre and side, the side then taken as the whole number of um it is closest to (within
+    1. Seed: the region at the patch's level (see above) nearest ``seed_uv`` (default: the frame center); its centroid
+       and area give center and side, the side then taken as the whole number of um it is closest to (within
        ``snap_um``; the measured side otherwise).
     2. Edges: across-edge profiles from the unsmoothed frame, averaged over ``seg_px`` along the edge, each crossed at
        the level halfway between ITS OWN inside and outside (3 to 7 px from the edge): a ring boundary beside the
        edge changes the outside level of that segment only. The edge's offset is the median of its crossings, its
        quality their scatter.
-    3. Centre: along each axis the two opposite edges each say where the centre is (edge -+ side / 2); the two are
-       weighted by their quality, so an edge that a dark ring hides does not pull the centre. Without a snapped side
-       the centre is the midpoint.
+    3. Center: along each axis the two opposite edges each say where the center is (edge -+ side / 2); the two are
+       weighted by their quality, so an edge that a dark ring hides does not pull the center. Without a snapped side
+       the center is the midpoint.
 
     Returns u, v (pixels of this frame), side [px], snapped, per-edge offsets, scatter and counts, or None."""
     img = f.img.astype(np.float32)
@@ -436,10 +436,10 @@ def fit_dark_square(f: Frame, ang: float, seed_uv: tuple[float, float] | None = 
     sm = ndi.gaussian_filter(img, smooth_px)
     su, sv = seed_uv if seed_uv is not None else (f.cu, f.cv)
     vv, uu = np.mgrid[0:H, 0:W]
-    centre = np.hypot(uu - su, vv - sv) < 3.0 / f.pix
+    center = np.hypot(uu - su, vv - sv) < 3.0 / f.pix
     sel = np.ones(sm.shape, bool)
     regs, hi, i0 = [], 0.0, 0.0
-    for lvl in (float(np.median(sm[centre])), float(np.percentile(sm, 3.0)), float(np.percentile(sm, 8.0))):
+    for lvl in (float(np.median(sm[center])), float(np.percentile(sm, 3.0)), float(np.percentile(sm, 8.0))):
         mask, hi = _dark_mask(sm, sel, lvl)
         regs = [c for c in _square_regions(ndi.binary_opening(mask, iterations=1), f.pix, ang=ang) if c["squareness"] >= 0.8]
         if regs:
@@ -531,7 +531,7 @@ def fit_dark_square(f: Frame, ang: float, seed_uv: tuple[float, float] | None = 
 
 def lattice_axis(prof: np.ndarray, p_lo: float, p_hi: float) -> tuple[float, float, float]:
     """Period [px] and phase of a periodic 1-D profile: the strongest Fourier peak between periods p_lo and p_hi,
-    refined by maximising the amplitude of the fundamental. Returns (period, offset of a maximum [px], amplitude)."""
+    refined by maximizing the amplitude of the fundamental. Returns (period, offset of a maximum [px], amplitude)."""
     x = np.arange(len(prof), dtype=np.float64)
     y = prof.astype(np.float64) - prof.mean()
     win = np.hanning(len(y))
@@ -544,7 +544,7 @@ def lattice_axis(prof: np.ndarray, p_lo: float, p_hi: float) -> tuple[float, flo
     Ps = np.exp(np.linspace(np.log(p_lo), np.log(p_hi), n_scan))
     yw = y * win
     a = np.empty(len(Ps))
-    for j in range(0, len(Ps), 150):          # vectorised in blocks (150 x len(prof) complex)
+    for j in range(0, len(Ps), 150):          # vectorized in blocks (150 x len(prof) complex)
         a[j:j + 150] = np.abs(np.exp(-2j * np.pi * x[None, :] / Ps[j:j + 150, None]) @ yw)
     i = int(np.argmax(a))
     lo, hi = Ps[max(i - 2, 0)], Ps[min(i + 2, len(Ps) - 1)]
@@ -556,9 +556,9 @@ def lattice_axis(prof: np.ndarray, p_lo: float, p_hi: float) -> tuple[float, flo
 
 
 def fold_cell(img: np.ndarray, P: tuple[float, float], off: tuple[float, float], bin_px: float = 0.25) -> tuple[np.ndarray, np.ndarray]:
-    """Mean unit cell of a rectangular lattice (periods P = (Pu, Pv) px, a cell centre at off = (u0, v0)): every
-    pixel goes to the bin of its position relative to the nearest cell centre. Returns (cell mean, counts),
-    sampled every ``bin_px`` px, centre in the middle of the array."""
+    """Mean unit cell of a rectangular lattice (periods P = (Pu, Pv) px, a cell center at off = (u0, v0)): every
+    pixel goes to the bin of its position relative to the nearest cell center. Returns (cell mean, counts),
+    sampled every ``bin_px`` px, center in the middle of the array."""
     h, w = img.shape
     vv, uu = np.mgrid[:h, :w]
     du = (uu - off[0] + 0.5 * P[0]) % P[0] - 0.5 * P[0]
@@ -587,8 +587,8 @@ def radial_profile(img: np.ndarray, u0: float, v0: float, r_max: float, step: fl
     return (np.arange(n) + 0.5) * step, s / np.maximum(c, 1), c
 
 
-def symmetric_centre(cell: np.ndarray) -> tuple[float, float]:
-    """Centre of point symmetry of a cell image [array index units]: half the peak position of the correlation of the
+def symmetric_center(cell: np.ndarray) -> tuple[float, float]:
+    """Center of point symmetry of a cell image [array index units]: half the peak position of the correlation of the
     cell with its 180-degree rotation (sub-pixel by a parabola)."""
     c = cell - cell.mean()
     F = np.fft.rfft2(c)
@@ -604,7 +604,7 @@ def symmetric_centre(cell: np.ndarray) -> tuple[float, float]:
 
     dy = par(corr[(iy - 1) % h, ix], corr[iy, ix], corr[(iy + 1) % h, ix])
     dx = par(corr[iy, (ix - 1) % w], corr[iy, ix], corr[iy, (ix + 1) % w])
-    # correlation peak at shift s = 2 (centre - array centre); rotation about index (n-1)/2
+    # correlation peak at shift s = 2 (center - array center); rotation about index (n-1)/2
     sy = iy + dy - h // 2
     sx = ix + dx - w // 2
     return (w - 1) / 2 + sx / 2, (h - 1) / 2 + sy / 2
@@ -635,7 +635,7 @@ def period_doubled(img: np.ndarray, P: float) -> float:
 
 def lattice_period(img: np.ndarray, p_lo: float, p_hi: float, harmonics: int = 4, check_double: bool = True) -> tuple[float, float, float]:
     """Common period [px] of a square lattice along both image axes and the phase of each axis: the period that
-    maximises the summed power of the first ``harmonics`` harmonics of the row and column means.
+    maximizes the summed power of the first ``harmonics`` harmonics of the row and column means.
     Returns (period, u offset of the fundamental's maximum, v offset)."""
     pu = img.mean(0).astype(np.float64)
     pv = img.mean(1).astype(np.float64)
@@ -672,9 +672,9 @@ def pillar_profile(imgs: list[np.ndarray], pix_um: float, pitch_um_range=(0.2, 1
                    clip_hi: float = 65000.0, diag: bool = False) -> dict:
     """Mean radial profile of the pillars of a square lattice seen in one or more frames (same magnification).
 
-    For each frame: the common period from the harmonics of the row and column means, the centre of point
-    symmetry of the folded cell, then every pixel binned by its distance to the nearest pillar centre.
-    Saturated pixels are left out. Returns r [nm] (bin centres), profile, counts, pitch [um].
+    For each frame: the common period from the harmonics of the row and column means, the center of point
+    symmetry of the folded cell, then every pixel binned by its distance to the nearest pillar center.
+    Saturated pixels are left out. Returns r [nm] (bin centers), profile, counts, pitch [um].
     """
     return combine_profiles([frame_profile(img, pix_um, pitch_um_range, step_nm, clip_hi, diag) for img in imgs], step_nm)
 
@@ -694,7 +694,7 @@ def frame_profile(img: np.ndarray, pix_um: float, pitch_um_range=(0.2, 1.2), ste
                   clip_hi: float = 65000.0, diag: bool = False, p_hint_um: float | None = None,
                   shift: tuple[np.ndarray, np.ndarray] | None = None) -> dict:
     """One frame's share of ``pillar_profile``: sums and counts per distance bin out to half the period.
-    ``diag``: only the pixels within 22.5 deg of a cell diagonal (the nearest neighbours are farthest that way).
+    ``diag``: only the pixels within 22.5 deg of a cell diagonal (the nearest neighbors are farthest that way).
     ``p_hint_um``: the period of another frame of the same lattice; the search is then kept within 5 % of it.
     ``shift``: per-pixel displacement (du, dv) [px]: the pixel at (u, v) is binned as if it were at (u + du, v + dv)
     (the edge-roughness field taken out, see ``ler``)."""
@@ -706,7 +706,7 @@ def frame_profile(img: np.ndarray, pix_um: float, pitch_um_range=(0.2, 1.2), ste
         lo, hi = pitch_um_range[0] / pix_um, min(pitch_um_range[1] / pix_um, 0.45 * min(img.shape))
     P, ou, ov = lattice_period(img, lo, hi, check_double=not p_hint_um)
     cell, _ = fold_cell(img, (P, P), (ou, ov), 1.0)
-    uc, vc = symmetric_centre(cell)
+    uc, vc = symmetric_center(cell)
     nc = cell.shape[0]
     ou, ov = ou + (uc - (nc - 1) / 2), ov + (vc - (nc - 1) / 2)
     vv, uu = _grid((h, w))
@@ -728,7 +728,7 @@ def frame_profile(img: np.ndarray, pix_um: float, pitch_um_range=(0.2, 1.2), ste
 
 def combine_profiles(parts: list[dict], step_nm: float = 1.0) -> dict:
     """Sum the frames' bins (frames whose period is more than 3 % off the median are left out: a wrong period
-    puts every pixel in the wrong bin). Returns r [nm] (bin centres), profile, counts, pitch [um], all pitches."""
+    puts every pixel in the wrong bin). Returns r [nm] (bin centers), profile, counts, pitch [um], all pitches."""
     pitches = [q["pitch_um"] for q in parts]
     med = float(np.median(pitches))
     use = [q for q in parts if abs(q["pitch_um"] / med - 1.0) <= 0.03] or parts
@@ -786,7 +786,7 @@ class ConeBank:
     angle. ``fit`` finds radius, cone angle, gain and offset that best explain a measured profile."""
 
     def __init__(self, path, interp: str = "cubic"):
-        """``interp``: how a template between two cone nodes is made. "linear" blends the two neighbours; the fit then
+        """``interp``: how a template between two cone nodes is made. "linear" blends the two neighbors; the fit then
         has a kink at every node and, where the model does not match the image well (the competition server), it
         sticks to nodes (4.0, 5.0, 6.0, 7.0 in 7 of 35 bracketed sessions, up to 3.6 % off). "cubic" is a spline
         through all nodes: no kink, no sticking."""
@@ -794,7 +794,7 @@ class ConeBank:
         d = np.load(path)
         self.rads = d["rads"]            # (nr,) um, ascending
         self.cones = d["cones"]          # (nc,) deg, ascending
-        self.r = d["r"]                  # (nb,) nm bin centres
+        self.r = d["r"]                  # (nb,) nm bin centers
         self.T = d["T"].astype(np.float64)   # (nr, nc, nb), NaN beyond each template's range
         self.rmax = d["rmax"]            # (nr,) nm, last valid radius of each row
         # fill the empty bins (no pixel at that distance, or past the template's range) by interpolation along r
@@ -819,7 +819,7 @@ class ConeBank:
 
     def template(self, rad: float, cone: float, r: np.ndarray, blur_nm: float = 0.0) -> np.ndarray:
         """Profile at pillar radius ``rad`` [um] and ``cone`` [deg], sampled at ``r`` [nm]: linear in the cone angle,
-        shift-and-blend in the radius (each neighbour's profile is moved so that its rim falls at ``rad``)."""
+        shift-and-blend in the radius (each neighbor's profile is moved so that its rim falls at ``rad``)."""
         ir = int(np.clip(np.searchsorted(self.rads, rad) - 1, 0, len(self.rads) - 2))
         wr = float(np.clip((rad - self.rads[ir]) / (self.rads[ir + 1] - self.rads[ir]), 0, 1))
         out = np.zeros_like(r, dtype=np.float64)
@@ -852,7 +852,7 @@ class ConeBank:
 
         best = (np.inf, None)
         rad_grid = np.arange(self.rads[0], self.rads[-1] + 1e-9, 0.0025)
-        # coarse grid, vectorised over the cone axis (bank cones and their midpoints)
+        # coarse grid, vectorized over the cone axis (bank cones and their midpoints)
         nc = len(self.cones)
         Wc = np.zeros((2 * nc - 1, nc))
         for i in range(nc):

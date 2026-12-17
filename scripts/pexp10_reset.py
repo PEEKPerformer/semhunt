@@ -1,4 +1,4 @@
-"""Local page: the server fault of 15 Dec replayed. In the middle of a run the alignment controls go back to their
+"""Local page: the server fault of Dec 15 replayed. In the middle of a run the alignment controls go back to their
 start values (as after the server replaced the engine page); the solver must notice and still answer correctly.
 
     python scripts/pexp10_reset.py <task> <seeds a-b> [after_n_frames]

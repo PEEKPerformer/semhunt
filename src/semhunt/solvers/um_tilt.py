@@ -4,10 +4,10 @@ server, whose renderer stripes every tilted face; there the stripes themselves a
 
 How the instrument shows a height (read in the public page's source, then checked against its ground truth):
 
-* The stage tilts about the image's horizontal axis, by 45 degrees at most, towards the top of the image. The axis
+* The stage tilts about the image's horizontal axis, by 45 degrees at most, toward the top of the image. The axis
   passes ``SURFACE_UM`` = 82 um under the specimen's base plane, so the tilt is NOT eucentric for the specimen:
   a point at height y moves up the image by (82 + y) sin(tilt). ``tilted`` gives the stage position and the focus
-  that keep a chosen point in the centre and sharp; with it a feature lands within a few nanometres of the centre.
+  that keep a chosen point in the center and sharp; with it a feature lands within a few nanometers of the center.
 * Seen at a tilt, a wall that faces down the image is a band of width h sin(tilt) between its top edge and its foot;
   distances along the tilt direction shrink by cos(tilt). Walls that face up the image are hidden.
 * A touch alarm (50 points) needs a working distance under 3 mm + 3.8 mm sin(tilt) (+ 1.5 mm with the backscatter
@@ -52,7 +52,7 @@ WIDEN = 2.6                          # a line whose r.m.s. width times this exce
 
 
 def tilted(x: float, z: float, y: float, tilt: float = TILT) -> dict:
-    """``Scope.goto`` arguments that put specimen point (x, z) at height y [um] in the centre of a view tilted by
+    """``Scope.goto`` arguments that put specimen point (x, z) at height y [um] in the center of a view tilted by
     ``tilt`` and in focus: the stage follows the point as it swings about the tilt axis."""
     h = SURFACE_UM + y
     return {"x": x, "z": z - h * math.tan(tilt), "y": h / math.cos(tilt) - SURFACE_UM}
@@ -79,7 +79,7 @@ def normal_profile(f: Frame, srot: float, cols: tuple[int, int] = COLS, over: in
 
 
 def offset_um(f: Frame, n0: float, c: float, srot: float, over: int = OVER) -> float:
-    """Distance [um] of profile position ``c`` (in bins, a bin's centre being its index) from the frame's centre,
+    """Distance [um] of profile position ``c`` (in bins, a bin's center being its index) from the frame's center,
     along the normal to the edges, positive down the image."""
     return (n0 + (c + 0.5) / over - f.cv) * math.cos(srot) * f.pix
 
@@ -89,11 +89,11 @@ def _level(prof: np.ndarray, lo: float, hi: float) -> float:
     return float(prof[lo:hi].mean()) if hi > lo else float("nan")
 
 
-def line_centre(prof: np.ndarray, c0: float, half: float, plat: float, gap: float, iters: int = 8) -> dict:
-    """Centre [bins] of a bright or dark line: the centroid of the profile less its background within ``half`` of the
-    centre, the window following the centre until it rests. The background is a level on each side (the mean of
-    ``plat`` bins, ``gap`` beyond the window), each used up to the centre: a step under the line is taken off, a
-    symmetric line on equal or unequal levels keeps its centre under any symmetric blur."""
+def line_center(prof: np.ndarray, c0: float, half: float, plat: float, gap: float, iters: int = 8) -> dict:
+    """Center [bins] of a bright or dark line: the centroid of the profile less its background within ``half`` of the
+    center, the window following the center until it rests. The background is a level on each side (the mean of
+    ``plat`` bins, ``gap`` beyond the window), each used up to the center: a step under the line is taken off, a
+    symmetric line on equal or unequal levels keeps its center under any symmetric blur."""
     c = float(c0)
     out: dict = {"ok": False}
     for _ in range(iters):
@@ -101,7 +101,7 @@ def line_centre(prof: np.ndarray, c0: float, half: float, plat: float, gap: floa
         la, lb = _level(prof, a - gap - plat, a - gap), _level(prof, b + gap, b + gap + plat)
         i0, i1 = int(math.floor(a)), int(math.ceil(b)) + 1
         if i0 < 0 or i1 > len(prof) or not (np.isfinite(la) and np.isfinite(lb)):
-            return {"ok": False}                       # (``out`` here could be an earlier step's, marked ok and without a centre)
+            return {"ok": False}                       # (``out`` here could be an earlier step's, marked ok and without a center)
         x = np.arange(i0, i1, dtype=np.float64)
         w = np.clip(np.minimum(x - a + 0.5, b - x + 0.5), 0.0, 1.0)              # partial bins at the ends
         d = (prof[i0:i1] - np.where(x < c, la, lb)) * w
@@ -135,11 +135,11 @@ def line_search(prof: np.ndarray, lo: float, hi: float, bright: bool, smooth: fl
 
 
 def line_at(prof: np.ndarray, c0: float, over: int = OVER) -> dict:
-    """``line_centre`` with the window this module uses: HALF_PX to each side (the instrument draws an edge line as two
+    """``line_center`` with the window this module uses: HALF_PX to each side (the instrument draws an edge line as two
     rings, 10 and 30 px in radius, whatever the magnification above 10 000 x), wider when the line is blurred."""
     half, r = HALF_PX * over, {"ok": False}
     for _ in range(3):
-        r = line_centre(prof, c0, half, PLAT_PX * over, GAP_PX * over)
+        r = line_center(prof, c0, half, PLAT_PX * over, GAP_PX * over)
         if not r.get("ok"):
             return r
         want = float(min(WIDEN * r["sigma"], 80 * over))
@@ -160,7 +160,7 @@ def band_um(top: tuple[Frame, float, float], foot: tuple[Frame, float, float], s
 
 def _edge_view(sc: Scope, x: float, z: float, y: float, mag: float, detector: str, stig: dict, why: str, frames: float = 2.0,
                tilt: float = TILT, **extra) -> tuple[Frame, np.ndarray, float]:
-    """One frame at 45 degrees (or ``tilt``) with the scan turned, centred on specimen point (x, z) at height y, and
+    """One frame at 45 degrees (or ``tilt``) with the scan turned, centered on specimen point (x, z) at height y, and
     its profile."""
     hv = sc.quiet_hv(mag, SPOT, DWELL_EDGE)
     sc.goto(**tilted(x, z, y, tilt), mag=mag, hv=hv, tilt=tilt, srot=math.radians(SROT_DEG), detector=detector, wd=WD, spot=SPOT, dwell=DWELL_EDGE,
@@ -175,18 +175,18 @@ def _edge_view(sc: Scope, x: float, z: float, y: float, mag: float, detector: st
 # The server's renderer keeps the depth of the surface along the beam in steps of 1/16 um (the public page, on a
 # desktop GPU or on SwiftShader, keeps it finer and shows none of this). A flat face tilted by t then carries stripes
 # along the tilt axis, Q/tan(t) apart in the image, and from 20 000 x up every edge line drowns in them, so that the
-# line protocol below is unreliable there (16 Dec, sandbox sessions: 3 of 8 within tolerance, none exact). The stripes are fixed in the
+# line protocol below is unreliable there (Dec 16, sandbox sessions: 3 of 8 within tolerance, none exact). The stripes are fixed in the
 # image, not on the specimen (a stage step in the specimen's plane leaves them where they are): they are contours of
 # depth. Two parallel faces a height h apart lie h/cos(t) apart along the beam, so their two stripe patterns are
 # shifted against each other by h/(Q cos t) periods: the height modulo 44.2 nm at 45 degrees, to about 1 nm, with no
-# edge involved. Which multiple it is comes from the edges, which need only be good to a tenth of a micrometre.
+# edge involved. Which multiple it is comes from the edges, which need only be good to a tenth of a micrometer.
 Q_UM = 1.0 / 16.0
 FRINGE_MIN = 0.45                    # amplitude at the stripes' period over the r.m.s. of the window: 0.7 to 1.4 on a striped face, under 0.3 otherwise
 FRINGE_CLEAR_UM = 0.15               # windows keep this far from an edge (and 12 px)
 
 
 def axis_um(f: Frame, n: int, n0: float, srot: float, over: int = OVER) -> np.ndarray:
-    """Position [um from the frame's centre, down the image] of the bins of a profile (``offset_um`` of each)."""
+    """Position [um from the frame's center, down the image] of the bins of a profile (``offset_um`` of each)."""
     return (n0 + (np.arange(n) + 0.5) / over - f.cv) * math.cos(srot) * f.pix
 
 
@@ -208,7 +208,7 @@ FOLD_BINS = 48
 
 def fold(u: np.ndarray, p: np.ndarray, lo: float, hi: float, period: float) -> tuple[np.ndarray, float] | None:
     """One period of the stripes between lo and hi: the profile less its straight line, averaged by phase u/period
-    (``FOLD_BINS`` bins, lightly smoothed round the circle), and the share of the window's r.m.s. that this periodic
+    (``FOLD_BINS`` bins, lightly smoothed around the circle), and the share of the window's r.m.s. that this periodic
     part carries (0.9 and more on a striped face whatever the stripes' shape; noise alone gives sqrt(bins/samples))."""
     m = (u >= lo) & (u <= hi)
     if int(m.sum()) < 4 * FOLD_BINS or hi - lo < 3.0 * period:
@@ -239,7 +239,7 @@ def fold_shift(u: np.ndarray, p: np.ndarray, lo: float, hi: float, period: float
     grid = np.arange(240) / 240.0
     rss = np.empty(len(grid))
     for i, d in enumerate(grid):
-        ph = ((x / period - d) % 1.0) * FOLD_BINS - 0.5            # bin centres sit at (k + 0.5) / FOLD_BINS
+        ph = ((x / period - d) % 1.0) * FOLD_BINS - 0.5            # bin centers sit at (k + 0.5) / FOLD_BINS
         k = np.floor(ph).astype(int)
         w = ph - k
         col = tt[k % FOLD_BINS] * (1.0 - w) + tt[(k + 1) % FOLD_BINS] * w
@@ -256,7 +256,7 @@ FOLD_MIN, FIT_MIN = 0.6, 0.5         # a striped face; a strip matched by the fa
 
 
 def face_step(f: Frame, srot: float, top: tuple[float, float], floor: tuple[float, float], tilt: float = TILT) -> dict:
-    """Shift of the stripes on a lower face (window ``floor``, um from the frame's centre) against those on a higher
+    """Shift of the stripes on a lower face (window ``floor``, um from the frame's center) against those on a higher
     parallel face (window ``top``): the faces' height difference in units of Q cos(tilt), modulo 1. Windows of four
     periods and more: phases of the fundamental; a shorter lower window: ``fold_shift`` of the upper face's period."""
     ps, n0 = block_profiles(f, srot)
@@ -356,8 +356,8 @@ def free_tilts(t_max: float, t_min: float = math.radians(5.0)) -> tuple[float, f
 
 
 def wall_lines(f: Frame, prof: np.ndarray, n0: float, srot: float, y0: float, h_lo: float, h_hi: float, smooth_um: float = 0.06) -> tuple[float, float] | None:
-    """Top edge (bright line) and foot (dark line) of a wall in a frame centred on height y0 of its plane, um from
-    the frame's centre; the profile is smoothed over one stripe period."""
+    """Top edge (bright line) and foot (dark line) of a wall in a frame centered on height y0 of its plane, um from
+    the frame's center; the profile is smoothed over one stripe period."""
     k = f.pix * math.cos(srot) / OVER
     cen = (f.cv - n0) * OVER - 0.5
     b0 = cen + y0 * math.sin(TILT) / k
@@ -420,12 +420,12 @@ def free_wall(sc: Scope, stig: dict, site: tuple[float, float], y0: float, h_lo:
 
 # Layout (the page's ``buildPhotonic``): a test window of 120 x 60 um through the cladding at (250, -400), down to the
 # buried oxide, with a silicon nitride block of 40 x 24 um in its middle. The window's wall at z = -430 and the
-# block's at z = -388 face down the image. The aluminium pad of the heater's return lead always covers (110, -520).
+# block's at z = -388 face down the image. The aluminum pad of the heater's return lead always covers (110, -520).
 PIC_PAD = (110.0, -520.0, 2.4)
 PIC_CLAD = (285.0, -430.0)           # on the window's wall, clear of the block's columns
 PIC_BLOCK = (245.0, -388.0)
 MAG_CLAD = 28000.0                   # the whole wall (0.7 to 1.6 um across) in one frame
-MAG_CLAD_STRIPES = 12000.0           # stripes 6 px apart; 3.9 um of face to each side of the centre
+MAG_CLAD_STRIPES = 12000.0           # stripes 6 px apart; 3.9 um of face to each side of the center
 MAG_BLOCK_STRIPES = 16000.0          # stripes 8 px apart
 MAG_PIC_STIG = 6000.0
 PIC_LEVELS = {"contrast": 15.0, "brightness": 0.0}
@@ -445,7 +445,7 @@ CLAD_LINES_UM = (0.75, 2.75)
 def pic_cladding(sc: Scope, ch: dict) -> dict:
     """Cladding wall height over waveguide block height, both from the buried oxide.
 
-    Column aligned and astigmatism measured on an aluminium pad (three frames, untilted); then at 45 degrees with
+    Column aligned and astigmatism measured on an aluminum pad (three frames, untilted); then at 45 degrees with
     the in-lens detector one frame of the cladding wall (bright line at its top edge, dark line at its foot) and one
     of the block's wall (the same two lines, 0.28 to 0.35 um apart). The ratio of the two distances is the answer:
     tilt angle, pixel size and field scale cancel in it; the foot offset of the block does not."""
@@ -542,7 +542,7 @@ def pic_cladding(sc: Scope, ch: dict) -> dict:
 # in the tilted view) and is rough along its length by some 10 nm: top edge and foot are read in the same columns.
 MAG_MEMS_STIG = 4000.0
 MAG_COARSE = 3000.0
-MEMS_Y0 = 3.0                         # height [um] the coarse view is centred on: every top edge and the foot are in it
+MEMS_Y0 = 3.0                         # height [um] the coarse view is centered on: every top edge and the foot are in it
 COARSE_SMOOTH_UM = 0.21               # Gaussian that takes the scallops out of the coarse profile
 MEMS_LEVELS = {"contrast": 30.0, "brightness": 0.0}
 BLOCKS = 8                            # column blocks of an edge frame
@@ -589,9 +589,9 @@ def block_profiles(f: Frame, srot: float, blocks: int = BLOCKS, cols: tuple[int,
     return np.stack([p[int(round((lo - n0) * over)):][:n] for p, n0 in ps]), lo
 
 
-def sharp_centre(prof: np.ndarray, c0: float, half: float, sigma: float, sign: int = 0, iters: int = 8) -> dict:
-    """Centre [bins] of the sharp change of level nearest ``c0``: the centroid of the squared slope of the profile
-    (smoothed over ``sigma`` bins) within ``half`` of the centre, the window following the centre until it rests.
+def sharp_center(prof: np.ndarray, c0: float, half: float, sigma: float, sign: int = 0, iters: int = 8) -> dict:
+    """Center [bins] of the sharp change of level nearest ``c0``: the centroid of the squared slope of the profile
+    (smoothed over ``sigma`` bins) within ``half`` of the center, the window following the center until it rests.
     ``sign``: -1 counts falling slopes only, +1 rising ones. A symmetric blur leaves it where it is."""
     g = ndi.gaussian_filter1d(prof.astype(np.float64), sigma, order=1, mode="nearest")
     if sign:
@@ -620,11 +620,11 @@ def sharp_centre(prof: np.ndarray, c0: float, half: float, sigma: float, sign: i
 
 
 def coarse_wall(f: Frame, srot: float, y0: float) -> dict | None:
-    """Top edge and foot of a scalloped wall in a coarse tilted view centred on height ``y0`` of the wall's plane.
+    """Top edge and foot of a scalloped wall in a coarse tilted view centered on height ``y0`` of the wall's plane.
     Top edge: coming down from the flat top face, the first bright line that stands half as high over the face as the
     brightest row of the wall (the edge's own line is the brightest, or nearly). Foot: below it, where the foot must
     be, the steepest fall of the profile once the scallops are smoothed out (silicon wall to oxide). Positions in um
-    from the frame's centre; the foot's is early by 0.1 to 0.2 um where a floor follows, which only centres a frame."""
+    from the frame's center; the foot's is early by 0.1 to 0.2 um where a floor follows, which only centers a frame."""
     ps, n0 = block_profiles(f, srot, 6)
     prof = np.median(ps, axis=0)                               # dust on the top face sits in one block or two
     k = f.pix * math.cos(srot) / OVER
@@ -664,7 +664,7 @@ def coarse_wall(f: Frame, srot: float, y0: float) -> dict | None:
 
 def fine_edge(f: Frame, srot: float, kind: str, reach_px: float = 170.0) -> dict:
     """The top edge (``kind`` "top": the first sharp change of level coming down from the flat top face) or the foot
-    ("foot": the sharpest fall) in an edge frame centred on where it should be. Per column block and for all columns."""
+    ("foot": the sharpest fall) in an edge frame centered on where it should be. Per column block and for all columns."""
     ps, n0 = block_profiles(f, srot)
     allp = ps.mean(axis=0)
     cen = (f.cv - n0) * OVER - 0.5
@@ -683,7 +683,7 @@ def fine_edge(f: Frame, srot: float, kind: str, reach_px: float = 170.0) -> dict
         j1 = min(j + 30 * OVER, hi)                              # the edge's own changes of level end within 30 px
         i = j + int(np.argmax(np.abs(g[j:j1])))
         sign, strength = 0, float(abs(g[i]) / max(noise, 1e-9))
-    whole = sharp_centre(allp, i, 16 * OVER, 1.5 * OVER, sign)
+    whole = sharp_center(allp, i, 16 * OVER, 1.5 * OVER, sign)
     if not whole.get("ok"):
         return {"ok": False}
     per = []
@@ -691,9 +691,9 @@ def fine_edge(f: Frame, srot: float, kind: str, reach_px: float = 170.0) -> dict
         gb = ndi.gaussian_filter1d(p, s_find, order=1, mode="nearest")
         a, b = int(i - 26 * OVER), int(i + 26 * OVER)
         ib = a + int(np.argmin(gb[a:b]) if kind == "foot" else np.argmax(np.abs(gb[a:b])))
-        r = sharp_centre(p, ib, 12 * OVER, 1.5 * OVER, sign)
+        r = sharp_center(p, ib, 12 * OVER, 1.5 * OVER, sign)
         per.append(r["c"] if r.get("ok") else float("nan"))
-    return {"ok": True, "c": whole["c"], "blocks": per, "n0": n0, "strength": strength, "from_centre_px": (whole["c"] - cen) / OVER}
+    return {"ok": True, "c": whole["c"], "blocks": per, "n0": n0, "strength": strength, "from_center_px": (whole["c"] - cen) / OVER}
 
 
 def _overview(sc: Scope):
@@ -753,7 +753,7 @@ def trench_view(sc: Scope, stig: dict, t0: float, tilt: float, k: int) -> dict:
     f, _, _ = _edge_view(sc, TRENCH_X + 16.0 * k, TRENCH_Z, 0.0, mag, "inlens", stig, f"lead trench at {math.degrees(tilt):.1f} deg: layer top and oxide floor",
                          frames=1.0, tilt=tilt, **MEMS_LEVELS)
     period = Q_UM / math.tan(tilt)
-    vt = -t0 * math.sin(tilt)                                  # top edge of the wall; its foot is the frame's centre
+    vt = -t0 * math.sin(tilt)                                  # top edge of the wall; its foot is the frame's center
     return face_step(f, srot, (vt - 0.3 - max(1.8, 6.0 * period), vt - 0.3), trench_floor(t0, tilt), tilt)      # the lead's edge hides the floor beyond
 
 
@@ -910,7 +910,7 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
             if not r.get("ok"):
                 return None, kind
             got[kind] = (f, r)
-            tr.decision("tilt-height", f"{kind} frame", from_centre_px=round(r["from_centre_px"], 2), strength=round(r["strength"], 1),
+            tr.decision("tilt-height", f"{kind} frame", from_center_px=round(r["from_center_px"], 2), strength=round(r["strength"], 1),
                         blocks_px=[round((c - r["c"]) / OVER, 2) for c in r["blocks"]], pix=round(f.pix, 7), hv=float(sc.t.controls["hv"]))
         return got, None
 
@@ -926,7 +926,7 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
     doubt = got is not None and abs(h_of(got) - t0) > COARSE_AGREE_UM
     if (got is None or doubt) and st.get("ok"):
         # An edge frame at 120 000 x shows nothing when the stigmators are 0.1 off (local specimen 38018: the three
-        # probe frames all lay 0.6 or more from the cancelling setting and the estimate was 0.11 off). A second fit,
+        # probe frames all lay 0.6 or more from the canceling setting and the estimate was 0.11 off). A second fit,
         # with its probes around the first estimate, starts 0.1 away and ends within a few hundredths.
         h1 = h_of(got) if doubt else None
         tr.decision("tilt-height", (f"fine thickness {h1:.3f} um far from the coarse {t0:.3f}" if doubt else f"{missing} not found")
@@ -960,7 +960,7 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
         return hb_[np.isfinite(hb_)]
 
     def groups_of(v):
-        """Block thicknesses in groups whose neighbours lie within BLOCKS_AGREE_UM of each other, largest first."""
+        """Block thicknesses in groups whose neighbors lie within BLOCKS_AGREE_UM of each other, largest first."""
         v = np.sort(np.asarray(v, dtype=float))
         return sorted(np.split(v, np.nonzero(np.diff(v) > BLOCKS_AGREE_UM)[0] + 1), key=len, reverse=True)
 
@@ -997,7 +997,7 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
     h_med = float(np.median(hb)) if len(hb) >= 4 else h_all
     h = h_all if h_mode is None else h_mode
     diag = {"coarse_um": t0, "all_um": h_all, "agreed_um": h_mode, "blocks_median_um": h_med, "blocks_um": [round(float(v), 4) for v in hb], "floor": cw["floor"],
-            "top_px": rt["from_centre_px"], "foot_px": rb["from_centre_px"], "strength": [rt["strength"], rb["strength"]], "pix": ft.pix}
+            "top_px": rt["from_center_px"], "foot_px": rb["from_center_px"], "strength": [rt["strength"], rb["strength"]], "pix": ft.pix}
     tr.decision("tilt-height", "thickness", **diag)
     if not 1.0 < h < 17.0:
         return {"ok": False, "reason": f"thickness {h:.3f} um out of range"}

@@ -2,8 +2,8 @@
 
 Two kinds of facts live here, and they are kept apart on purpose.
 
-DOCUMENTED: stated in the organisers' guide or API reference (``/guide``, ``/docs``).
-PUBLIC-SIM: read from the source of the standalone simulator that the organisers serve at the
+DOCUMENTED: stated in the organizers' guide or API reference (``/guide``, ``/docs``).
+PUBLIC-SIM: read from the source of the standalone simulator that the organizers serve at the
 site root for practice (Virtual SEM 1.15.0, by Diogo Aguiam and Joana Santos, INL). The guide
 says that the challenge server runs "engine pages", so the same relations are expected to hold
 on the server, but nothing here is guaranteed by the API contract. Every routine that uses a
@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 
 IMG_W, IMG_H = 1024, 768
-CX, CY = 512.0, 384.0                 # DOCUMENTED: "The pixel at the centre is (512, 384)"
+CX, CY = 512.0, 384.0                 # DOCUMENTED: "The pixel at the center is (512, 384)"
 DISPLAY_W_M = 0.127                    # DOCUMENTED: hfw = 0.127 m / mag
 FULL_SCALE = 65535.0
 STAGE_LIMIT_M = 600e-6                 # DOCUMENTED: stageX, stageY within +-0.6 mm
@@ -29,7 +29,7 @@ GUN_K_SHIFT = 0.10
 # PUBLIC-SIM: focal-line separation = |A0 + stig| * 150 um; the x/y best-focus split is twice that
 ASTIG_UM_PER_UNIT = 150.0
 # PUBLIC-SIM: nominal height of the specimen surface above the stage reference plane; the
-# starter randomizer centres its focus offsets on wd - 85 um
+# starter randomizer centers its focus offsets on wd - 85 um
 NOMINAL_SURFACE_H_M = 85e-6
 # PUBLIC-SIM: scan pivot ~40 mm above the focal plane: field scale = 1 + (wd - focus) / 40 mm
 SCAN_PIVOT_M = 0.040

@@ -29,7 +29,7 @@ Widths, gaps and pitches on four chips are all read that way. Structures buried 
 
 ## Shot 4: stripes (about 31 s in the draft)
 
-Two tasks need a height, seen at a tilt, and here the server differs from the public simulator page. On the page a tilted wall is smooth. On the server the same wall is striped, because depth is stored in steps of a sixteenth of a micron. The stripes are contours of depth. So two parallel faces carry the same stripes, shifted by their height difference, and that shift is a ruler. In practice sessions it matched the true height to about two nanometres.
+Two tasks need a height, seen at a tilt, and here the server differs from the public simulator page. On the page a tilted wall is smooth. On the server the same wall is striped, because depth is stored in steps of a sixteenth of a micron. The stripes are contours of depth. So two parallel faces carry the same stripes, shifted by their height difference, and that shift is a ruler. In practice sessions it matched the true height to about two nanometers.
 
 *On screen, in order: a step and a tilted view; the wall on the public page; the same wall on the server; a staircase of depth steps; then a trench: top face, wall, floor; the stripes of the two faces side by side; the shift*
 

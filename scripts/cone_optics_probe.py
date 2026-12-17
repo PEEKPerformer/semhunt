@@ -22,11 +22,11 @@ def probing(solve, rows):
             if why == "measurement field" and "first" not in seen:
                 seen["first"] = (x, z, mag)
             if why.startswith("lattice, stigmation"):
-                seen["centre"] = (x, z)
+                seen["center"] = (x, z)
             return og(x, z, mag=mag, y=y, why=why, **extra)
 
         def submit(value, why=""):
-            lx, lz = seen["centre"]
+            lx, lz = seen["center"]
             mag = seen["first"][2]
             sx, sy = sc.t.controls["stigX"], sc.t.controls["stigY"]
             snap = min(A_CAND, key=lambda a: math.hypot(sx + a[0], sy + a[1]))

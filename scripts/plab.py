@@ -1,4 +1,4 @@
-"""Local test bed helpers: the organisers' public simulator page, driven headless (no server contact)."""
+"""Local test bed helpers: the organizers' public simulator page, driven headless (no server contact)."""
 import math, os, random
 from pathlib import Path
 import numpy as np

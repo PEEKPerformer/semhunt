@@ -3,9 +3,9 @@
     python scripts/tilt_collect.py soimems|photonic <seed a>-<seed b> <out folder>
 
 Why: at 45 degrees the server's renderer differs from the public page above about 10 000 x (stripes 15.6 nm apart
-near every wall, 16 Dec), so estimators for the two height tasks are fitted on the server's own frames. Nothing is
+near every wall, Dec 16), so estimators for the two height tasks are fitted on the server's own frames. Nothing is
 submitted. One .npz per seed: for every frame the eight column-block profiles across the edges (um_tilt.
-block_profiles), their origin, the frame's pixel, centre row and stage position, and what the frame was aimed at."""
+block_profiles), their origin, the frame's pixel, center row and stage position, and what the frame was aimed at."""
 import sys, os, math, json, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np

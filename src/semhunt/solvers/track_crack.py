@@ -6,9 +6,9 @@ cover the whole band across and z -156..56 um along the lines, which holds the g
 For every line the mean of its inner columns, minus a running median, is a profile along the line; a break is a short
 dark dip in it (matched filter over gap widths of 1 px to 1.2 um, in units of the profile's own noise). A 0.3 um
 break scores 10 to 18 (0.2 um: 12 to 14), the strongest dip elsewhere about 5. Candidates are visited at mag 10000 with
-a slender beam (wd 30 mm): the break must cut the whole width of one line, its neighbours and the spaces beside it
+a slender beam (wd 30 mm): the break must cut the whole width of one line, its neighbors and the spaces beside it
 must be unchanged at the same rows (a scratch crosses several lines), and its length must be 0.12 to 1.8 um. The
-answer is the mean of the gap's centre in that frame and in one more, centred on it (mag 10000: any target size of
+answer is the mean of the gap's center in that frame and in one more, centered on it (mag 10000: any target size of
 0.19 um or more is 15 px; higher when the gap is shorter than 0.22 um, to make it 18 px).
 
 Settings. ETD at 10 us dwell, spot 5 and the highest voltage that does not charge the specimen (about 1.3 kV at mag
@@ -24,7 +24,7 @@ from . import _asic as A
 STIG_MAG = 1000.0                                 # the stigmator fit is calibrated on the M4 lines at this magnification
 SURVEY_MAG = 1600.0
 SURVEY = dict(detector="etd", spot=5.0, dwell=1e-5, contrast=16.0, brightness=-6.0)
-X_SURVEY = 468.0                                  # centre of the M4 band; the field (79 um) holds all of it
+X_SURVEY = 468.0                                  # center of the M4 band; the field (79 um) holds all of it
 Z_MAIN = (-126.5, -75.5, -24.5, 26.5)             # four frames: z -156.4 .. 56.4, 9 um overlaps
 Z_OUTER = (-222.0, -180.0, 82.0, 124.0)           # the rest of the window, if the main region has nothing
 MIN_SCORE = 7.0                                   # the noise maximum over a frame's lines is about 5
@@ -50,11 +50,11 @@ def _merge(cands: list[dict], tol: float = 1.0) -> list[dict]:
 
 def _survey(sc: Scope, zs, tr, first: dict | None = None, pitches: list | None = None, early: float = 0.0,
             done: list | None = None) -> list[dict]:
-    """Frames of the M4 band at z centres ``zs``; ``first`` holds control changes to ride on the first move.
+    """Frames of the M4 band at z centers ``zs``; ``first`` holds control changes to ride on the first move.
     ``pitches`` collects the M4 pitch [um] of each frame. Once two frames agree on it (within 3 %), the later frames
     search the pitch only within +-6 % of it (the full search is most of a frame's computing time). With ``early``
     the survey stops after the first frame that holds a candidate of that score or more (not a scratch); ``done``
-    collects the z centres that were imaged."""
+    collects the z centers that were imaged."""
     cands = []
     pitches = pitches if pitches is not None else []
     for i, zc in enumerate(zs):
@@ -85,7 +85,7 @@ def _pitch(pitches: list) -> float:
 
 
 def _scratch_like(c: dict) -> bool:
-    """A dip that its neighbours share is a mark across several lines, not a break of one line."""
+    """A dip that its neighbors share is a mark across several lines, not a break of one line."""
     return bool(c["nb"]) and max(c["nb"]) >= max(6.0, 0.5 * c["score"])
 
 
@@ -151,7 +151,7 @@ def solve(sc: Scope, ch: dict) -> dict:
         best = max(seen, key=lambda q: q[:4])[4] if seen else {"x": first["x"], "z": first["z"]}
         tr.decision("track-crack", "no candidate passed every check: answering the best of those seen",
                     answer={k: best.get(k) for k in ("x", "z", "why")})
-    # centre on the break and measure it again (the mean of the two halves the scatter along the line: answer error
+    # center on the break and measure it again (the mean of the two halves the scatter along the line: answer error
     # mean 0.0069 um against 0.0088 from the first frame alone, seeds 1-16), magnified so that the gap (0.3 um at
     # most counted) spans 18 px or more
     length = float(best.get("length") or 0.3)
@@ -163,20 +163,20 @@ def solve(sc: Scope, ch: dict) -> dict:
         # to change them back. The answer frame was then taken at mag 1600, where the break spans 4 to 6 px: the
         # position was right (4 and 7 nm off) and the page refused it as "too small in the image" (local
         # specimens 112077 and 112128: the only strong dip is the break, and a hairline crack on the line beside
-        # it fails the neighbours check).
+        # it fails the neighbors check).
         more = {**fine, **more}
-    g2, f2 = _look(sc, best["x"], best["z"], "centred on the break", p_um=p_um, **more)
+    g2, f2 = _look(sc, best["x"], best["z"], "centered on the break", p_um=p_um, **more)
     pts = [(best["x"], best["z"])]
     if "x" in g2 and np.hypot(g2["x"] - best["x"], g2["z"] - best["z"]) < 0.3:
         pts.append((g2["x"], g2["z"]))
     x, z = (float(q) for q in np.mean(pts, axis=0))
     plain = (x, z)
-    # across the line the break's centre is the line's centre: read from the grating of M4 lines above and below
+    # across the line the break's center is the line's center: read from the grating of M4 lines above and below
     # the break (the outline of the line beside the break alone gives sd 0.004 um)
     gp = A.grating_point(f2, x, z, "z", p_um if np.isfinite(p_um[0]) else (0.8, 4.0), 0.5 * length + 0.6) if GRATING else None
     if gp is not None:
         x = gp["value"]
     tr.decision("track-crack", "answer", x=x, z=z, n=len(pts), last={k: g2.get(k) for k in ("x", "z", "length", "ok", "why")}, plain=plain,
                 grating=gp and {k: round(v, 4) for k, v in gp.items()})
-    v = sc.submit_xz(x, z, why="centre of the break")
+    v = sc.submit_xz(x, z, why="center of the break")
     return {"ok": True, "answer": {"x": x, "z": z}, "plain": plain, "verdict": v, "length_um": g2.get("length", best.get("length"))}

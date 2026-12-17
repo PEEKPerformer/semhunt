@@ -1,4 +1,4 @@
-"""Source alignment on a local copy of the organisers' public simulator page (optional; skipped without it)."""
+"""Source alignment on a local copy of the organizers' public simulator page (optional; skipped without it)."""
 import os
 
 import pytest

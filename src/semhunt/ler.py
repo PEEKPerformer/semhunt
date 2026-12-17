@@ -11,7 +11,7 @@ integer offset per axis, ``off = (ox, oz)`` in 0..288, drawn with the specimen. 
 of specimen (``EDGE``); ``wk`` fades an octave out when its wavelength falls under three pixels, and nothing is
 displaced at all when the pixel is coarser than 7.3 * amp.
 
-The field moves a 0.5 um particle by 10 to 20 nm as a whole, so the outline's centre is that far from the true centre
+The field moves a 0.5 um particle by 10 to 20 nm as a whole, so the outline's center is that far from the true center
 whatever the estimator. It is the same field that bends every straight wall in the frame, and those walls are long:
 ``find_offset`` reads ``off`` from them (a matched filter over all 289 x 289 offsets, one FFT), ``warp`` then gives the
 displacement at any point, and a point seen at q belongs at q + warp(q).
@@ -276,7 +276,7 @@ def outline_points(img: np.ndarray, u0: float, v0: float, pix: float, d_um: floa
 
 
 def outline_circle(img: np.ndarray, u0: float, v0: float, pix: float, d_um: float, iters: int = 3) -> np.ndarray:
-    """``outline_points`` with the rays' origin moved to the fitted centre ``iters`` times. Empty when it fails."""
+    """``outline_points`` with the rays' origin moved to the fitted center ``iters`` times. Empty when it fails."""
     u, v = u0, v0
     pts = np.zeros((0, 2))
     for _ in range(iters):
@@ -320,8 +320,8 @@ def clear(fo: dict | None, z_max: float = -5.8, margin: float = 1.2, gain: float
     return parts is None or ("z_parts" in fo and max(fo["z_parts"]) < parts)
 
 
-def particle_centre(f, u0: float, v0: float, d_um: float, off, kind: str) -> dict | None:
-    """Centre [um] of the round particle seen near pixel (u0, v0) of frame ``f``, with the roughness taken out of its
+def particle_center(f, u0: float, v0: float, d_um: float, off, kind: str) -> dict | None:
+    """Center [um] of the round particle seen near pixel (u0, v0) of frame ``f``, with the roughness taken out of its
     outline: outline points -> specimen -> + warp -> circle. None when the outline is not found."""
     amp, lam = EDGE[kind]
     pts = outline_circle(f.img, u0, v0, f.pix, d_um)

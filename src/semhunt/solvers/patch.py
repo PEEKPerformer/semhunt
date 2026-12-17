@@ -5,22 +5,22 @@ pillar fill factor (the shader blends the pillars into a fill brightness when th
 
 1. survey at mag 100 (the whole chip): the lens is the largest bright disc;
 2. the whole lens (field height 2.15 R): the patch is the most extreme square after the lens's radial
-   brightness profile (dark centre, Fresnel zone rings) is subtracted;
+   brightness profile (dark center, Fresnel zone rings) is subtracted;
 3. the patch filling ~40 % of the field width, magnification <= 1030 (no resolved pillars, so the patch
    boundary is a pure step in brightness). For the side length the scan is rotated so that the edges lie
    at 22.5 degrees to the pixel grid: the step is not anti-aliased, and an edge parallel to the grid
-   carries a constant quantisation error of up to half a pixel, which a tilted edge averages out
+   carries a constant quantization error of up to half a pixel, which a tilted edge averages out
    (measured: 0.3 % with the edges on the grid, 1e-4 at 10 to 35 degrees).
 
 The square is fitted with an arbitrary rotation: four lines from sub-pixel half-level crossings of edge
-profiles, with outlier rejection (started from the median offset), solved for centre and both side lengths.
-The fit is seeded with the survey's square, on which the close-up is centred; only if that fit disagrees with
+profiles, with outlier rejection (started from the median offset), solved for center and both side lengths.
+The fit is seeded with the survey's square, on which the close-up is centered; only if that fit disagrees with
 the survey (size off by more than 15 %, sides differing by more than 5 %, or edge rms >= 2.5 px) is a second
-seed tried, the extreme connected region nearest the centre. Near the lens centre the zone rings are wide and
+seed tried, the extreme connected region nearest the center. Near the lens center the zone rings are wide and
 about as dark as an etched patch, so that region can merge with ring segments (seeds 210 to 212 of
 {"dust": 1, "astig": [0.2, 0.7]} failed that way when it was the only seed).
 
-Locate answer: the fitted centre, submitted from a magnification and beam that pass the acceptance rule
+Locate answer: the fitted center, submitted from a magnification and beam that pass the acceptance rule
 for any target size of 0.75 um or more: pixel 0.049 um, wd 30 mm and spot 1 (alpha 1.1 mrad, so an
 uncorrected astigmatism of |A0| = 0.8 blurs by 0.14 um = 2.8 px).
 """
@@ -40,8 +40,8 @@ SURVEY_MAG = 100.0
 MAG_UNRESOLVED = 1030.0             # pixel >= 0.12 um: pillars blend into fill brightness
 SUBMIT_MAG = 2600.0                 # pixel 0.0477 um
 SUBMIT_WD = 0.030
-# The centre of the etched patch has the same trouble as the side of the solid one: with the edges on the pixel grid
-# each edge is off by a constant of up to half a pixel (0.06 um at the close-up's 0.12 um pixel), and so is the centre.
+# The center of the etched patch has the same trouble as the side of the solid one: with the edges on the pixel grid
+# each edge is off by a constant of up to half a pixel (0.06 um at the close-up's 0.12 um pixel), and so is the center.
 LOCATE_SROT = __import__("os").environ.get("SEMHUNT_PATCH_LOCATE_SROT", "1") == "1"
 CLOSE_SLENDER = __import__("os").environ.get("SEMHUNT_PATCH_SLENDER", "1") == "1"
 DARK_FIT = __import__("os").environ.get("SEMHUNT_PATCH_DARK_FIT", "1") == "1"
@@ -68,8 +68,8 @@ def _measure_frame(sc: Scope, x: float, z: float, side: float, ang: float, dark:
             return f, {"u": fd["u"], "v": fd["v"], "sides": [fd["side_px"], fd["side_px"]], "side": fd["side_px"], "angle": ang,
                        "rms": [q if q is not None else 99.0 for q in fd["sd"]], "used": fd["n"], "of": fd["of"], "how": "darkest", "snapped": fd["snapped"]}
         sc.t.trace.decision("patch", "no region at the substrate's level in the close-up: half-level fit")
-    # seeds for the edge fit: (1) the survey's square, which the frame is centred on; (2) the extreme connected
-    # region nearest the centre. Near the lens centre the zone rings are wide and as dark (or bright) as the patch,
+    # seeds for the edge fit: (1) the survey's square, which the frame is centered on; (2) the extreme connected
+    # region nearest the center. Near the lens center the zone rings are wide and as dark (or bright) as the patch,
     # so the region can merge with ring segments; the survey seed does not depend on that.
     def bad(ft):
         sd = ft["side"] * f.pix
@@ -81,7 +81,7 @@ def _measure_frame(sc: Scope, x: float, z: float, side: float, ang: float, dark:
         fits.append(ft)
         if bad(ft) == 0 and max(ft["rms"]) < 2.5:
             return f, ft
-    # second seed: the extreme connected region nearest the centre (half resolution)
+    # second seed: the extreme connected region nearest the center (half resolution)
     b2 = ndi.gaussian_filter(ml.block2(f.img), 1.0)
     thr = ml.otsu(b2)
     m = ndi.binary_opening((b2 < thr) if dark else (b2 > thr), iterations=1)
@@ -174,7 +174,7 @@ def solve(sc: Scope, ch: dict) -> dict:
                 du, dv = fit["u"] - f2.cu, fit["v"] - f2.cv
                 ca, sa = math.cos(math.radians(srot)), math.sin(math.radians(srot))
                 du, dv = ca * du + sa * dv, -sa * du + ca * dv
-                x, z = f2.centre[0] + du * f2.pix, f2.centre[1] + dv * f2.pix
+                x, z = f2.center[0] + du * f2.pix, f2.center[1] + dv * f2.pix
             else:
                 x, z = (float(q) for q in f2.xz(fit["u"], fit["v"]))
             best = dict(x=float(x), z=float(z), side=float(np.mean(sides)), sides=sides, srot=srot)
@@ -193,10 +193,10 @@ def solve(sc: Scope, ch: dict) -> dict:
             return {"ok": False, "reason": why_not}
     if locate:
         sc.goto(best["x"], best["z"], mag=SUBMIT_MAG, y=Y_PATCH, wd=SUBMIT_WD, spot=1.0, srot=0.0,
-                hv=sc.quiet_hv(SUBMIT_MAG, 1.0, 1e-5), why="slender beam on the patch centre for the answer")
-        v = sc.submit_xz(best["x"], best["z"], why="centre of the fitted square")
+                hv=sc.quiet_hv(SUBMIT_MAG, 1.0, 1e-5), why="slender beam on the patch center for the answer")
+        v = sc.submit_xz(best["x"], best["z"], why="center of the fitted square")
         return {"ok": True, "answer": {"x": best["x"], "z": best["z"]}, "verdict": v, "side": best["side"]}
-    side = vi.snap(best["side"], 1.0, 0.15)      # the generator draws the side in whole micrometres
+    side = vi.snap(best["side"], 1.0, 0.15)      # the generator draws the side in whole micrometers
     sc.t.trace.decision("patch", "side on the generator's 1 um grid", fitted=best["side"], sent=side)
     best = dict(best, side_fit=best["side"], side=side)
     v = sc.submit_value(best["side"] * 1e-6, why="side of the fitted square")

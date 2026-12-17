@@ -28,7 +28,7 @@
   },
   {
    "id": "steps",
-   "narration": "Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the centre, for nine hundred and ninety-six points.",
+   "narration": "Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the center, for nine hundred and ninety-six points.",
    "cues": {
     "one": "First the script",
     "noimage": "no image",
@@ -36,7 +36,7 @@
     "three": "A low-voltage survey",
     "particle": "shows the particle",
     "four": "The script moves there",
-    "reports": "reports the centre",
+    "reports": "reports the center",
     "score": "nine hundred and ninety-six"
    },
    "screen": "three meters settle (no image); the three test frames, enlarged; the survey with the particle ringed; the close view and the score"
@@ -61,7 +61,7 @@
   },
   {
    "id": "reader",
-   "narration": "Afterwards I added a reader that picks the protocol from the task's description. On ninety-five reworded and translated descriptions, it picked the right one for all eighty-one that fit a task, and refused the other fourteen.",
+   "narration": "Afterward I added a reader that picks the protocol from the task's description. On ninety-five reworded and translated descriptions, it picked the right one for all eighty-one that fit a task, and refused the other fourteen.",
    "cues": {
     "reader": "I added a reader",
     "right": "it picked the right",

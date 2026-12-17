@@ -315,7 +315,7 @@ def preflight(c, spec, n: int = 20, task: str | None = None) -> dict:
             "latency_max_s": round(max(lat), 3), "load1": round(load1, 1), "cpus": cpus}
 
 
-# A good moment, measured: 20 cheap calls have a median of 0.15 to 0.18 s and a 90th percentile below 0.3 s. On 16 Dec
+# A good moment, measured: 20 cheap calls have a median of 0.15 to 0.18 s and a 90th percentile below 0.3 s. On Dec 16
 # from 07:56 to 08:15 the line (or this machine, swapping) was bad without being down: single calls of 1 to 34 s, and
 # the practice runs of those minutes counted 12 to 65 s a task against 2 to 4 s (sum of eight tasks 220 s against
 # 25 s: about 200 points). The median of five calls, limit 0.7 s, would have let most of those starts through.

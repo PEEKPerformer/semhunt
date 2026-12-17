@@ -3,15 +3,15 @@
 Layout (public simulator page, ``buildASIC``; fixed, not drawn from the seed or the options):
 the window spans x 300..540 um, z -250..150 um and is cut into five bands of 48 um. From the left: M1 (x 300..348,
 lines along x), M2 (348..396, along z), M3 (396..444, along x), M4 (444..492, along z), then bare dielectric.
-Line i of a level along z (M2, M4) is centred at x = band_start + 2 + (i + 0.5) * pitch and runs z -250..150; line i
-of a level along x (M1, M3) is centred at z = -249 + (i + 0.5) * pitch and runs from 1 um inside the band's left edge
+Line i of a level along z (M2, M4) is centered at x = band_start + 2 + (i + 0.5) * pitch and runs z -250..150; line i
+of a level along x (M1, M3) is centered at z = -249 + (i + 0.5) * pitch and runs from 1 um inside the band's left edge
 to 1 um inside its right edge. Heights above the substrate: M3 2.4..3.25 um, M4 4.0..4.85 um.
 
 Drawn per seed (and overridable by the task's options): line widths and spaces (M3 0.30..0.60 / 0.30..0.60 um,
 M4 0.60..1.20 / 0.60..1.20 um), the crack width (0.3..0.6 um), the short particle's diameter (1.2..2.2 um).
 
 Where the flaws go (generator, flaw stream): the M4 crack is on line floor(n * (0.3 .. 0.7)) of the n M4 lines, with
-its centre in z -150..50 um; the short particle sits on the M3 band, centred on the space after M3 line i = 2..21,
+its center in z -150..50 um; the short particle sits on the M3 band, centered on the space after M3 line i = 2..21,
 x 404..436 um. The solvers search those regions first and widen the search if they come up empty.
 """
 from __future__ import annotations
@@ -41,7 +41,7 @@ def stig_setting(sc, st: dict, tr=None, edge: float = 0.7, max_cost: float = 13.
     scenes), or near the edge. Then the same three frames are fitted again over |A0| <= a_max: no new frames, about
     0.7 s more client time, and only in that case.
 
-    ``max_cost`` was 20 until 16 Dec: false minima with a misfit of 16 to 19 slipped under it (hidden 0.85 to 1.0,
+    ``max_cost`` was 20 until Dec 16: false minima with a misfit of 16 to 19 slipped under it (hidden 0.85 to 1.0,
     estimates 0.23 to 0.56; track-short seeds 4130 and 4168 and track-crack 4026 ended "not sharp" or 83 nm off).
     Good fits: 5.4 to 9.2 locally, median 6.4 on the server, where 7 of 389 practice fits lie above 13.
     """
@@ -105,11 +105,11 @@ def pitch_px(prof: np.ndarray, p_min: float, p_max: float, nb: int = 10) -> floa
 
 
 def grating_lines(prof: np.ndarray, lo: int, hi: int, pix: float, p_um: tuple[float, float] = (0.8, 4.0)) -> dict:
-    """Lines of a grating seen in a 1-D profile across them (indices lo..hi): centres [px], widths [px], pitch [px].
+    """Lines of a grating seen in a 1-D profile across them (indices lo..hi): centers [px], widths [px], pitch [px].
 
     The pitch comes from the autocorrelation; the profile is then smoothed with a sixth of the pitch, which merges a
     line's bright edges (secondary-electron edge effect) with its top, and each line is a local maximum. Its width is
-    measured at the level halfway between its maximum and the darker of the two neighbouring minima. The bright
+    measured at the level halfway between its maximum and the darker of the two neighboring minima. The bright
     edges are clipped first (at the 75th percentile), so that the profile is a plain line / space wave whose half
     period does not fold onto itself.
     """
@@ -172,7 +172,7 @@ def detrend(p: np.ndarray, win: int) -> np.ndarray:
 
 def box_mean(z: np.ndarray, k: int) -> np.ndarray:
     """Running mean of width k (k >= 1), edges padded with the nearest value. For an even k the window of
-    sample i is centred at i - 0.5 (scipy's convention)."""
+    sample i is centered at i - 0.5 (scipy's convention)."""
     k = int(max(1, k))
     return z.copy() if k == 1 else ndi.uniform_filter1d(z, size=k, mode="nearest")
 
@@ -180,7 +180,7 @@ def box_mean(z: np.ndarray, k: int) -> np.ndarray:
 # ---- M4: a gap in one line ------------------------------------------------------------------------------------------------
 
 def m4_lines(f, x_lo: float = M4_X0 + 1.0, x_hi: float = M4_X1 - 1.0, p_um: tuple[float, float] = (0.8, 4.0)) -> dict:
-    """M4 lines (they run along z, image columns) in frame ``f``: centres and widths [px], pitch [px].
+    """M4 lines (they run along z, image columns) in frame ``f``: centers and widths [px], pitch [px].
     ``p_um``: the range of the pitch search [um] (narrow it when the pitch is known: the search is most of the time)."""
     img = f.img
     w = img.shape[1]
@@ -196,7 +196,7 @@ def m4_lines(f, x_lo: float = M4_X0 + 1.0, x_hi: float = M4_X1 - 1.0, p_um: tupl
 
 
 def line_profile(img: np.ndarray, c: float, w: float, axis: int = 0) -> np.ndarray:
-    """Mean along a line over its inner part (centre +- a quarter of its width, at least the nearest column or two),
+    """Mean along a line over its inner part (center +- a quarter of its width, at least the nearest column or two),
     which leaves out the bright edges. ``axis=0``: the line runs down the image (columns c); 1: across (rows c)."""
     half = max(0.5, 0.25 * w)
     a, b = int(np.floor(c - half + 0.5)), int(np.ceil(c + half - 0.5))
@@ -228,7 +228,7 @@ def gap_scores(prof: np.ndarray, pix: float, w_lo: float = 0.12, w_hi: float = 1
 
 def crack_candidates(f, z_lo: float = -1e9, z_hi: float = 1e9, x_lo: float = M4_X0 + 1.0, x_hi: float = M4_X1 - 1.0,
                      edge_px: int = 6, per_line: int = 2, p_um: tuple[float, float] = (0.8, 4.0)) -> tuple[list[dict], dict]:
-    """Dark dips along the M4 lines of frame ``f``, strongest first. Each: x, z [um], score, line index, neighbours."""
+    """Dark dips along the M4 lines of frame ``f``, strongest first. Each: x, z [um], score, line index, neighbors."""
     L = m4_lines(f, x_lo, x_hi, p_um)
     runs = list(zip(L["c"], L["w"]))
     img = f.img
@@ -250,7 +250,7 @@ def crack_candidates(f, z_lo: float = -1e9, z_hi: float = 1e9, x_lo: float = M4_
             if ss[v] <= 0:
                 break
             kk = int(k[v])
-            # neighbours' dip at the same rows (a scratch crosses several lines)
+            # neighbors' dip at the same rows (a scratch crosses several lines)
             nb = []
             for j in (i - 1, i + 1):
                 if 0 <= j < len(runs):
@@ -280,9 +280,9 @@ def _cross(p: np.ndarray, i: int, j: int, level: float) -> float:
 def gap_at(f, x0: float, z0: float, search_um: float = 2.0, p_um: tuple[float, float] = (0.8, 4.0)) -> dict:
     """Measure a break in the vertical M4 line nearest (x0, z0) in a high-magnification frame ``f``.
 
-    Returns the break's centre (x, z) [um], its length along the line [um], and the checks that make it a complete
+    Returns the break's center (x, z) [um], its length along the line [um], and the checks that make it a complete
     break of one line: the whole width of the line is dark over the gap, darker than the open spaces (a trench), and
-    the neighbouring lines and the spaces beside it are unchanged at the same rows. ``ok``: every check passed;
+    the neighboring lines and the spaces beside it are unchanged at the same rows. ``ok``: every check passed;
     ``hard`` and ``n_soft`` rank candidates when none passes them all.
     """
     img = f.img.astype(np.float64)
@@ -353,11 +353,11 @@ def gap_at(f, x0: float, z0: float, search_um: float = 2.0, p_um: tuple[float, f
     out.update(x=x, z=z, u=c, v=vc, length=length, width=w * f.pix, pitch=P * f.pix, depth_full=depth_full,
                nb=nb, sp_dev=sp_dev, edge_dev=edge_dev_max, edge_devs=edge_dev, top=top, floor=floor)
     # hard: a gap of plausible length through the whole width of the line (the upper bound catches a measurement
-    # without contrast). soft: the neighbours and the spaces beside are unchanged at those rows (a scratch crosses
+    # without contrast). soft: the neighbors and the spaces beside are unchanged at those rows (a scratch crosses
     # them), and the gap is darker than the open spaces: the floor of a narrow trench is shaded by its walls
     # (real breaks of 0.2 to 0.8 um: 1.36 to 1.99; dark marks lying on the line: 1.11 at most).
     hard = {"length": 0.12 <= length <= 1.8, "through": 0.55 <= depth_full <= 3.0}
-    soft = {"neighbours": all(q < 0.6 for q in nb), "spaces": sp_dev < 0.35, "deep": depth_full >= 1.25}
+    soft = {"neighbors": all(q < 0.6 for q in nb), "spaces": sp_dev < 0.35, "deep": depth_full >= 1.25}
     out["checks"] = {**hard, **soft}
     out["hard"] = all(hard.values())
     out["n_soft"] = int(sum(soft.values()))
@@ -484,8 +484,8 @@ def mirror_point(prof: np.ndarray, v0: float, half_px: float, search_px: float =
     """The point of mirror symmetry of ``prof`` nearest to index ``v0``: where prof(s + t) = prof(s - t) holds best
     for t up to ``half_px``. Returns ``s`` (sub-sample, parabola through the cost's minimum), ``cost`` (rms of the
     odd part over the rms of the profile's variation: 0 = symmetric) and ``edge`` (the minimum is at the end of the
-    search: not found). A line grating is symmetric about every line centre and every space centre, and a flaw that
-    the generator centres on one of them is found there to a nanometre, whatever its own outline looks like."""
+    search: not found). A line grating is symmetric about every line center and every space center, and a flaw that
+    the generator centers on one of them is found there to a nanometer, whatever its own outline looks like."""
     p = np.asarray(prof, np.float64)
     n = len(p)
     T = int(half_px)
@@ -507,7 +507,7 @@ def mirror_point(prof: np.ndarray, v0: float, half_px: float, search_px: float =
 
 
 def grating_point(f, x: float, z: float, along: str, p_um: tuple[float, float], keep_out_um: float, max_move: float = 0.03) -> dict | None:
-    """The line centre or space centre of the grating in frame ``f`` nearest to (x, z), across lines that run along
+    """The line center or space center of the grating in frame ``f`` nearest to (x, z), across lines that run along
     ``along`` ("x": the M3 lines, the point's z is returned; "z": the M4 lines, its x). The profile across the lines
     is the median along them, without the stretch within ``keep_out_um`` of the point (the flaw itself); the pitch is
     looked for in ``p_um`` [um] and symmetry is asked for over 2.25 pitches either side. None when the frame does not

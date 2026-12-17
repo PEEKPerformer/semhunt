@@ -31,7 +31,7 @@ Y_MID = 8.0                                     # focus plane for scenes on the 
 
 def open_square(mask: np.ndarray, k: int) -> np.ndarray:
     """Binary opening with a k x k square (separable min / max filters: fast for large k). k is made odd so that
-    the two filters share a centred window and the opening does not shift the mask."""
+    the two filters share a centered window and the opening does not shift the mask."""
     k = int(k) | 1
     return ndi.maximum_filter(ndi.minimum_filter(mask, size=k), size=k)
 
@@ -43,7 +43,7 @@ def mag_for_pix(pix_um: float) -> float:
 def levels(img: np.ndarray, smooth: float = 2.0, gold_may_fill: bool = False) -> tuple[np.ndarray, float, float, float]:
     """Smoothed image, 'gold' level, 'base' level and the threshold half way between them.
 
-    Gold is the brightest material of the specimen; it covers a few per cent of a sensor frame and up to half of a
+    Gold is the brightest material of the specimen; it covers a few percent of a sensor frame and up to half of a
     pad frame."""
     g = ndi.gaussian_filter(img.astype(np.float32), smooth)
     base = float(np.median(g))
@@ -61,7 +61,7 @@ def levels(img: np.ndarray, smooth: float = 2.0, gold_may_fill: bool = False) ->
 
 
 def noise_sigma(img: np.ndarray) -> float:
-    """Per-pixel noise from horizontal neighbour differences (structure-insensitive)."""
+    """Per-pixel noise from horizontal neighbor differences (structure-insensitive)."""
     d = np.diff(img.astype(np.float32), axis=1)
     return float(1.4826 * np.median(np.abs(d - np.median(d))) / math.sqrt(2.0))
 
@@ -69,13 +69,13 @@ def noise_sigma(img: np.ndarray) -> float:
 # ---- bond pads and the crack ------------------------------------------------------------------------------------------
 
 def find_pads(f: Frame, size_um: tuple[float, float] = (40.0, 130.0)) -> tuple[list[dict], np.ndarray, float, float]:
-    """Gold squares of the pad size in frame ``f``: centre (x, z) [um], side, and the interior mask."""
+    """Gold squares of the pad size in frame ``f``: center (x, z) [um], side, and the interior mask."""
     g, au, base, thr = levels(f.img, gold_may_fill=True)
     mask = ndi.binary_fill_holes(g > thr)
     # The pads sit on a pitch of 100 um (PAD_Z). Pads of 98 um and more leave a gap of under 2 um, which the survey
     # pixel (0.41 um) closes or shows as a dark line the length of a pad: two pads then come out as one piece of
     # gold, not a square, or as a square with the gap inside it, and the gap is the strongest "slot" of the frame
-    # (seeds 5114, 5130, 5170 with pads of 99 to 100 um, 16 Dec). The gold is cut along the cell boundaries of the
+    # (seeds 5114, 5130, 5170 with pads of 99 to 100 um, Dec 16). The gold is cut along the cell boundaries of the
     # layout, 2.5 um either side. A slot lies 8 um or more inside its pad, and pads up to 95 um are not touched.
     if PAD_CUT_UM > 0:
         for zb in (0.5 * (PAD_Z[i] + PAD_Z[i + 1]) for i in range(len(PAD_Z) - 1)):
@@ -143,7 +143,7 @@ def find_crack_in_pads(f: Frame, pads: list[dict], lab: np.ndarray, min_len_um: 
     for along in (1, 0):
         r = _line_response(img, along, Lpx, wpx, side)
         e = (int(round(side)) + 2, Lpx // 2 + 2) if along == 1 else (Lpx // 2 + 2, int(round(side)) + 2)
-        ok = ndi.minimum_filter(inner, size=(2 * e[0] + 1, 2 * e[1] + 1))   # odd sizes: centred
+        ok = ndi.minimum_filter(inner, size=(2 * e[0] + 1, 2 * e[1] + 1))   # odd sizes: centered
         resp[along] = (r, ok)
     vals = np.concatenate([resp[a][0][resp[a][1]] for a in (0, 1)])
     if vals.size < 100:
@@ -169,11 +169,11 @@ def find_crack_in_pads(f: Frame, pads: list[dict], lab: np.ndarray, min_len_um: 
 def crack_extent(img: np.ndarray, pix: float, u: float, v: float, along: str, half_len_um: float = 30.0,
                  width_um: float = 3.0, bounds: tuple[float, float, float, float] | None = None,
                  bridge_um: float = 0.0, piece_um: float = 1.5) -> dict | None:
-    """Ends and centreline of a dark slot near pixel (u, v). Returns the slot centre (u, v) in pixels, its length and
+    """Ends and centerline of a dark slot near pixel (u, v). Returns the slot center (u, v) in pixels, its length and
     width [px] and the depth of the trough.
 
-    Across: the trough centre of the profile averaged along the slot. Along: the half-depth crossings of the
-    trough depth, taken in a band of the slot's width around the centreline.
+    Across: the trough center of the profile averaged along the slot. Along: the half-depth crossings of the
+    trough depth, taken in a band of the slot's width around the centerline.
 
     ``bridge_um``: a slot interrupted by something bright lying on it (a dust ball as wide as the slot) is seen as
     two dark runs. With ``bridge_um`` > 0 a run of ``piece_um`` or more that follows within ``bridge_um`` is taken
@@ -255,10 +255,10 @@ def crack_extent(img: np.ndarray, pix: float, u: float, v: float, along: str, ha
         lm = cross(a_main - 1, a_main) if a_main > 0 else float(a_main)
         rm = cross(b_main, b_main + 1) if b_main < len(dark) - 1 else float(b_main)
         len_main = rm - lm
-        a_in, b_in = a_main, b_main                   # the centreline comes from the main run (nothing lies on it)
+        a_in, b_in = a_main, b_main                   # the centerline comes from the main run (nothing lies on it)
     else:
         a_in, b_in = a, b
-    # across: trough centre from the profile averaged over the inner part of the run
+    # across: trough center from the profile averaged over the inner part of the run
     i0, i1 = int(math.ceil(a_in + 0.15 * (b_in - a_in))), int(math.floor(b_in - 0.15 * (b_in - a_in)))
     if i1 <= i0:
         i0, i1 = a_in, b_in + 1
@@ -282,8 +282,8 @@ def crack_extent(img: np.ndarray, pix: float, u: float, v: float, along: str, ha
 
 def slot_cross(img: np.ndarray, pix: float, u: float, v: float, along: str, half_len_um: float = 5.0,
                search_um: float = 1.5) -> dict | None:
-    """Centreline of a dark slot crossing the frame near pixel (u, v): the trough of the profile across the slot,
-    averaged over +- ``half_len_um`` along it. Returns the centreline in pixels (u or v), the trough depth relative
+    """Centerline of a dark slot crossing the frame near pixel (u, v): the trough of the profile across the slot,
+    averaged over +- ``half_len_um`` along it. Returns the centerline in pixels (u or v), the trough depth relative
     to the gold on both sides and the equivalent width [px]."""
     g = img.astype(np.float32)
     if along == "z":
@@ -426,7 +426,7 @@ def find_sensor(f: Frame) -> dict | None:
     # the mass between the backbones (mass half-height >= n*pitch/2 + 15, gold half-length n*pitch/2 + 8): wide fingers
     # with narrow gaps merge with the mass in the blob above at this pixel size
     band = _mass_edges_in_bands(f, g, bl["x"], br["x"], z0, z1)
-    cxm = 0.5 * (bl["x"] + br["x"])                     # the generator centres the mass between the backbones
+    cxm = 0.5 * (bl["x"] + br["x"])                     # the generator centers the mass between the backbones
     if band is not None:
         xl, xr = band
         how = "bands"
@@ -495,7 +495,7 @@ def _mass_edges_in_bands(f: Frame, g: np.ndarray, xbl: float, xbr: float, z0: fl
 def astig_fit_fast(frames: list[np.ndarray], stigs, c_px: float, spot_px: float = 0.0, a_max: float = 1.0,
                    n_modes: int = 2000, k_max: float = 0.45, sel: float = 18.0) -> dict:
     """The probe-transfer-function fit of ``vision.astig_fit`` (identical cost), searched more cheaply: a 0.1 grid,
-    a 0.025 grid around its best point, then a parabola through the fine grid's neighbours. About 10x faster."""
+    a 0.025 grid around its best point, then a parabola through the fine grid's neighbors. About 10x faster."""
     from .. import vision as vi
     n = len(frames)
     h, w = frames[0].shape
@@ -588,7 +588,7 @@ def stigmate(sc: Scope, h: float = 0.3, apply: bool = True, why: str = "", dithe
     within a sixth. The stage is NOT moved back: the caller's next move does that.
 
     ``verify``: when every one of the three frames is blurred by STIG_VERIFY_PX or more according to the estimate
-    (the steps happened to lead away from the cancelling setting) AND the fit rests on little structure (fewer than
+    (the steps happened to lead away from the canceling setting) AND the fit rests on little structure (fewer than
     STIG_VERIFY_MODES modes: gold grain in a backscatter frame gives 120 to 200), one more frame is taken AT the
     estimated setting and all four are fitted. Local page, backscatter frames of gold, 149 runs: with three blurred
     frames the estimate is 0.06 to 0.09 off in the median and up to 0.2 (0.3 in one more run, whose answer view was
@@ -651,7 +651,7 @@ def stigmate(sc: Scope, h: float = 0.3, apply: bool = True, why: str = "", dithe
                          first=[float(a[0]), float(a[1])], moved=round(float(np.hypot(*(a2 - a))), 3), **r2)
         r = r2
     if apply:
-        t.set(why="astigmatism cancelled", **r["set"])
+        t.set(why="astigmatism canceled", **r["set"])
     sc.astig = dict(r)
     r["frames"] = imgs
     return r
@@ -687,7 +687,7 @@ def slot_outline(f: Frame, x0: float, z0: float, along: str, end_sign: float | N
     """Edge points of a dark slot in gold, in a frame fine enough to show them (pixel 0.02 um): half-level crossings
     between the gold and the slot's floor.
 
-    ``(x0, z0)``: a point on the slot's centreline; with ``end_sign`` (-1 or +1) it is where the slot's end on that
+    ``(x0, z0)``: a point on the slot's centerline; with ``end_sign`` (-1 or +1) it is where the slot's end on that
     side is expected, and the end is traced too. Returns specimen coordinates [um]:
     ``lo``, ``hi``: (along, across) of the two long edges, one point for every second pixel along the slot (from the
     end, 0.6 um in from it, when an end is asked for), ``end``: (along, across) of the end, one point per row over the
@@ -704,7 +704,7 @@ def slot_outline(f: Frame, x0: float, z0: float, along: str, end_sign: float | N
     hl = int(max_len_um / f.pix)
     if end_sign is None:
         A0, A1 = max(2, int(a0) - hl), min(W - 2, int(a0) + hl + 1)
-    elif end_sign < 0:                       # the slot runs from the end towards larger indices
+    elif end_sign < 0:                       # the slot runs from the end toward larger indices
         A0, A1 = max(2, int(a0 + 0.6 / f.pix)), min(W - 2, int(a0) + hl + 1)
     else:
         A0, A1 = max(2, int(a0) - hl), min(W - 2, int(a0 - 0.6 / f.pix) + 1)

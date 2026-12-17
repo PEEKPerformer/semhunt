@@ -3,7 +3,7 @@ and the lead trench whose two parallel faces carry the stripes shifted by their 
 
     python scripts/fig_stripes.py            # writes submission/3.3/fig_stripes.png and .pdf
 
-Frames: sandbox sessions on the server and the public page, 16 Dec 2026 (seed 11601: window wall of the MEMS
+Frames: sandbox sessions on the server and the public page, Dec 16, 2026 (seed 11601: window wall of the MEMS
 specimen at 45 degrees, 20 000 x, backscatter; seed 12002: trench at 20 degrees, 12 000 x, in-lens, device layer
 2.9 um)."""
 import math
@@ -103,7 +103,7 @@ for ext in ("png", "pdf"):
     fig.savefig(os.path.join(HERE, f"fig_stripes.{ext}"), dpi=200)
 print("phase of the top face %.3f, predicted shift %.3f" % (ph % 1, shift))
 
-# ---- the compact row used in the two-page summary: the three frames only, with the trench labelled ---------------
+# ---- the compact row used in the two-page summary: the three frames only, with the trench labeled ---------------
 fig = plt.figure(figsize=(6.5, 1.56))                                   # panels cut to 8:5 to save height on the page
 gs = fig.add_gridspec(1, 3, wspace=0.05, left=0.004, right=0.996, top=0.855, bottom=0.01)
 crop = (slice(284, 584), slice(280, 760))
@@ -112,7 +112,7 @@ show(fig.add_subplot(gs[0, 1]), D["server"][crop].astype(float), pix20k, 0.5, "b
 ax = fig.add_subplot(gs[0, 2])
 r0, c0 = 164, 200
 show(ax, tr[r0:554, c0:824], pix12k, 1.0, "c  server, trench at 20 degrees")
-cy = (h - 1) / 2 + 0.5 - r0                                             # row of the wall's foot (the frame's centre)
+cy = (h - 1) / 2 + 0.5 - r0                                             # row of the wall's foot (the frame's center)
 for v0, v1, name, col in ((top[0], top[1], "top face", A), (floor[0], floor[1], "trench floor", B)):
     y0_, y1_ = cy + v0 / pix12k, cy + v1 / pix12k
     y0_, y1_ = max(y0_, 8), min(y1_, 554 - r0 - 8)

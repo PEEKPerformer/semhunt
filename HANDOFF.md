@@ -1,7 +1,7 @@
 # HANDOFF: semhunt (challenge 3.2, Universal SEM Defect Hunt)
 
-Written 15 December 2026 by the agent that started this folder, for the session that takes it over.
-Submissions close Thursday 17 December 2026, 11:59 PM EST.
+Written December 15, 2026 by the agent that started this folder, for the session that takes it over.
+Submissions close Thursday December 17, 2026, 11:59 PM EST.
 
 ## In one paragraph
 
@@ -10,7 +10,7 @@ the source-alignment stage are written and tested. There is no focus stage, no s
 no answer stage, no offline stub, no runner and no PLAN.md. **No practice run was made and no keyed
 request was ever sent**: the only request to the competition server from this folder was one
 `GET /v1/info` (no key). No session is open on the server on my account and no sub-agent is running.
-Most of the time went into reading the organisers' public material, which paid off: the optics
+Most of the time went into reading the organizers' public material, which paid off: the optics
 model, the acceptance rule and the specimen layouts are now known precisely (section 4), and that
 changes the design.
 
@@ -25,7 +25,7 @@ simulator page). Nothing is marked xfail; nothing is broken.
 | `src/semhunt/instrument.py` | `Instrument` protocol; `Tracked`: counts writes, keeps one action for the answer, per-stage allowances, time limit, adopts the server's `run` block, two-call `frame()` (wait + image) | `tests/test_budget_and_beam.py` |
 | `src/semhunt/trace.py` | Run folder: `trace.jsonl`, every frame as 16-bit PNG plus its controls and read-outs, `run.json`; drops credential-like fields | same file (scrub test) |
 | `src/semhunt/stages/beam.py` | Source alignment from `gunTransmission`: 4 probe writes, exact linear solve, 1 final write; other controls ride on the first and last write; model-free parabola fallback | same file (fake instrument, including a wrong-model case) and `tests/test_pagesim_beam.py` (public page: 5 writes, transmission 0.05 to above 0.999, both cases) |
-| `src/semhunt/physics.py` | Constants and formulas, each labelled DOCUMENTED or PUBLIC-SIM | used by the above; no test of its own |
+| `src/semhunt/physics.py` | Constants and formulas, each labeled DOCUMENTED or PUBLIC-SIM | used by the above; no test of its own |
 | `src/semhunt/tasks.py` | The nine tasks, id resolution, a re-implementation of the starter's `random_settings` | not tested |
 | `src/semhunt/pagesim/page.py`, `pagesim/tasks.py` | Headless driver for a local copy of the public simulator page, with a local `judge()` | `tests/test_pagesim_beam.py`; `judge()` itself is untested |
 | `src/semhunt/_vendor/semtwin/` | Starter client, unmodified, commit `312fc7edfb21b2cc2cda5d28559620b34bf6c2ba` | |
@@ -40,12 +40,12 @@ simulator page). Nothing is marked xfail; nothing is broken.
   `beam.align_source`.
 - **No PLAN.md.** Section 6 below is its content.
 - `instrument.py`, `Tracked.time_used()`: written for both clocks, never run against the server.
-- `pagesim/page.py`, `judge()`: assumes the target at specimen point (x, z) is centred at stage
+- `pagesim/page.py`, `judge()`: assumes the target at specimen point (x, z) is centered at stage
   (-x, -z). Read from the page's camera code, not checked by experiment.
 - `pagesim/tasks.py`: the client-side random start is applied on top of `configure`; the real tasks
   get their start from the server (section 3).
 
-## 3. What was learnt from the real server
+## 3. What was learned from the real server
 
 Not much first hand: one keyless request. The rest is from the files the coordinator saved
 (`scratch/sem/challenges.json`, `ch_*.json`).
@@ -81,7 +81,7 @@ Contradictions with the brief I was given:
 Source: the page served at the site root, saved by the scout at
 `scratch/sem/root.html` (line numbers refer to it).
 
-**A judgement call for you and the user.** I read this page's source and drove a local copy in its
+**A judgment call for you and the user.** I read this page's source and drove a local copy in its
 engine mode. The page is public, is offered "for practice", runs with no request to the server, and
 its header permits study. The rules forbid looking for "the challenge files or the engine on the
 server"; I read that as the server's own instances and did not touch them. But the page's `configure`
@@ -109,7 +109,7 @@ Optics (`optics()`, line 1326; `renderSEM`, line 4958):
 - Charging: grows with kV, current, dwell and magnification on insulating specimens (metalens 1.0,
   asic 0.5, soimems 0.25) and makes the whole image drift. Near 1 kV it vanishes. `readouts.charging`
   and the `stageMeta` panel text ("charge drift") report it for free.
-- Image shifts: `defocus * 0.015 * aperture residual`, and `stig * stigmator-centre residual * 3 um`.
+- Image shifts: `defocus * 0.015 * aperture residual`, and `stig * stigmator-center residual * 3 um`.
   Both are small when focused and when stig stays small; they matter for the 0.45 and 0.6 um tasks.
 - Touch alarm: only when `wd` goes below about 3 to 4 mm. Never lower `wd` and it cannot happen.
 
@@ -124,7 +124,7 @@ Acceptance of a locate answer (`checkDefect`, line 4068), judged from settings, 
 Specimens (builders at lines 2504, 2727, 2830; particle at 2497):
 - Particle: bright sphere, 5 to 10 um, on any of the three specimens.
 - Pad crack (soimems): slot 15 to 35 um long, 0.5 to 1.5 um wide, in one of six gold pads at the
-  left edge; target is the slot centre.
+  left edge; target is the slot center.
 - Gap particle (soimems): sphere 0.3 to 0.7 um on the floor of the narrow gap between comb fingers,
   5 to 15 um below the finger tops. Focus on the finger tops is not focus on the target.
 - Track crack (asic): gap 0.3 to 0.6 um in one M4 line, lines 0.6 to 1.2 um wide, in the stepped
@@ -151,11 +151,11 @@ None. No task was started, restarted or submitted, on any key. `runs/` does not 
    bsX:0, bsY:0, focus: wd-85e-6, contrast:25, brightness:0, detector, hv, spot, dwell, res, mag:100})`.
    Five writes, about 4 s.
 4. **Survey and zoom** for the particle: one or two frames at mag 100 cover the die; bright compact
-   blob; re-centre while zooming to about mag 1500.
+   blob; re-center while zooming to about mag 1500.
 5. **Focus**: coarse sweep at mag about 500, fine sweep at the working magnification, reduced area,
    parabola on gradient energy; take the x/y split from the same frames and correct stig only if the
    split exceeds about 15 um.
-6. **Answer**: centre at dwell 3 us or more, apply the field-scale correction, check size and blur
+6. **Answer**: center at dwell 3 us or more, apply the field-scale correction, check size and blur
    with `physics.blur_px`, then submit from the position the stage is at.
 7. Get particle-find accepted, then particle-size (calibrate the diameter bias of the faceted sphere),
    then patch-etched, patch-unetched, pad-crack, track-short, track-crack, gap-particle, cone-angle.
@@ -181,7 +181,7 @@ export SEMTWIN_API_KEY="$(cat ~/.semtwin_keys/claude-1.key)"            # agent 
 
 There is no command for a practice run yet: the runner is not written.
 
-## 6. Solver framework (15 Dec, afternoon)
+## 6. Solver framework (Dec 15, afternoon)
 
 Read this before writing a task solver. Everything below was measured on the local copy of the public
 page (`third_party_page/index.html`, ground truth through `metrics()`) and, where noted, on the server.
@@ -191,7 +191,7 @@ page (`third_party_page/index.html`, ground truth through `metrics()`) and, wher
 - A solver is `solve(sc: Scope, ch: dict) -> dict` in `src/semhunt/solvers/<module>.py`; the task → module map
   is `harness.SOLVERS`. Return `{"ok", "answer", "verdict"}`; the verdict is what `sc.submit_xz` / `sc.submit_value` returns.
   `solvers/particle.py` is the worked example (particle-find, particle-size).
-- `Scope` (`src/semhunt/scope.py`) works in specimen coordinates, micrometres: x to the right of the image,
+- `Scope` (`src/semhunt/scope.py`) works in specimen coordinates, micrometers: x to the right of the image,
   z down the image, y up out of the surface. `prepare(x, z, mag, y=..)` undoes the start geometry and aligns
   the column from read-outs in 3 writes with no image. `goto(x, z, mag, y, **controls)` is one write.
   `grab()` returns a `Frame` with `xz(u, v)` / `uv(x, z)` maps. A locate answer is `submit_xz(x, z)`.
@@ -200,7 +200,7 @@ page (`third_party_page/index.html`, ground truth through `metrics()`) and, wher
   `opts` {page parameter overrides such as `crack_w`}, `size`). One run with saved frames:
   `harness.local_run(sim, key, seed, root=<folder>)`. Keep `-j` at 2: several agents share this machine.
 - Practice on the server: `SEMTWIN_API_KEY="$(cat ~/.semtwin_keys/<key file>)" python -m semhunt.run <task> --practice -n 1`.
-  Practice ids only; never a scoring id; never print a key. On 15 Dec from about 15:10 the server's `start`
+  Practice ids only; never a scoring id; never print a key. On Dec 15 from about 15:10 the server's `start`
   calls were failing (connection closed after 30 s): if that happens, do not retry in a loop, keep working locally.
 
 ### Facts that decide the score
@@ -213,7 +213,7 @@ page (`third_party_page/index.html`, ground truth through `metrics()`) and, wher
   margin (q is worth up to 50 %); spend frames where they buy accuracy; keep client computation short (well under a
   second per step), never idle between calls, and stay within 150 writes.
 - **Charging ruins positions.** An insulating specimen charges when `physics.charge_dose(...)` exceeds about 0.5:
-  lines tear and the whole image drifts by micrometres. `sc.quiet_hv(mag, spot, dwell)` gives the highest voltage
+  lines tear and the whole image drifts by micrometers. `sc.quiet_hv(mag, spot, dwell)` gives the highest voltage
   that stays below the threshold (`sc.insulation`: metalens 1.0, photonic 0.8, asic 0.5, soimems 0.25). Pass it
   with every change of magnification: `sc.goto(..., mag=m, hv=sc.quiet_hv(m))`. With it, locate errors are below 0.1 um.
 - **Focus is known from geometry**: `focus = wd - (82 um + y)`; `prepare` and `goto(y=..)` set it. No focus search.
@@ -239,7 +239,7 @@ page (`third_party_page/index.html`, ground truth through `metrics()`) and, wher
   side), which biases outline fits; `bse` is symmetric. Raw frames at 1 to 2 kV are noisy: take statistics on a
   smoothed image, and use `dwell=1e-5` (simulated time is free).
 - Combining the two astigmatism tools is the strongest: one `stigmate()` pass, then the slender beam for the frame that
-  is measured, leaves a blur of a few nanometres.
+  is measured, leaves a blur of a few nanometers.
 
 ### The server's briefs, verbatim (scoring ids; practice briefs are the same tasks)
 
@@ -267,7 +267,7 @@ simulated seconds and 150 actions including your one answer. No restart."
 - The client repeats a call inside a session after a dropped connection (up to three times); a dropped `submit` is checked
   against the task's state before it is sent again; `start` / `restart` are never repeated automatically.
 
-## 7. What the server's clock counts, and what was done about it (15 Dec, evening)
+## 7. What the server's clock counts, and what was done about it (Dec 15, evening)
 
 Measured on practice runs, reading `run.wall_used` from every `wait` and `state` reply (`Tracked.clock_log`):
 
@@ -317,18 +317,18 @@ Measured on practice runs, reading `run.wall_used` from every `wait` and `state`
   to `runs/health.jsonl`. This is the evidence for "does it still pass on the server".
 - `scripts/scoreboard.py --seeds a-b [-j n] [--tasks ...] [--cfg ...]`: local pass rate, error over tolerance, calls,
   frames and expected score for every task. Own-compute numbers are honest only with `-j 1` on a quiet machine.
-- `Scope.prepare` now solves the stigmator centre from the two readings taken at the probe magnification (`_bilat`); the
+- `Scope.prepare` now solves the stigmator center from the two readings taken at the probe magnification (`_bilat`); the
   start reading only chooses between the two solutions. Residual: median 0.0005, was up to 0.02 (which moved every
   stigmated frame by stig x residual x 3 um).
 
 
-## 8. Server accuracy, grids and the cone calibration (15 Dec, night)
+## 8. Server accuracy, grids and the cone calibration (Dec 15, night)
 
 ### How accuracy is measured on the server: `scripts/probe.py`
 
 A practice session takes three answers and says only accepted / refused, so the solver's answer is preceded by answers
 that can be accepted only if the truth lies on one side of a threshold (rows in `runs/probe.jsonl`; the ledger marks
-these runs `probe`, they do not count towards the practice streak).
+these runs `probe`, they do not count toward the practice streak).
 
 - Locate tasks: `probe.py <task> n --axis alt` (answer moved by tolerance + eps along x or z). With eps = 5 % of the
   tolerance: gap-particle, track-crack, track-short, pad-crack, particle-find and patch-etched were "within" in 36 of
@@ -353,10 +353,10 @@ these runs `probe`, they do not count towards the practice streak).
   fit. Probe rows and every run's `run.json` now carry the try number.
 - Two probes of the same task under different keys run at the same time: each row of `runs/probe.jsonl` now carries
   the folder of its own run (it used to take the newest folder, which could be the other process's). Two processes
-  that started a run of one task in the same second used to share a run folder (four cone folders of 15 Dec, 23:01
+  that started a run of one task in the same second used to share a run folder (four cone folders of Dec 15, 23:01
   to 23:03, hold two runs each); `harness._folder` now makes the folder exclusively and the later run takes a letter.
 - Hidden misalignments: each practice task has its own fixed magnitudes with one of eight orientations (signs and axis
-  swap). cone-angle: astigmatism (0.500, 0.2048), aperture (0.30, 0.48), stigmator centre (0.21, 0.43), source tilt
+  swap). cone-angle: astigmatism (0.500, 0.2048), aperture (0.30, 0.48), stigmator center (0.21, 0.43), source tilt
   (0.03, 0.34), source shift (0.12, 0.27). Whether the scoring ids use the same values is not known; the solvers do
   not rely on them (the switch `SEMHUNT_CONE_A0SNAP=1` exists for experiments only and did not improve the fit).
 
@@ -380,7 +380,7 @@ these runs `probe`, they do not count towards the practice streak).
   (`cone.BLUR_FIT_MAX`; the server needs 15 to 19 nm above 11 degrees).
 - **Server templates (`solvers/_conesrv.py`, table `solvers/data/cone_server_templates.npz`): the estimator that
   answers on the server.** The practice task gives specimens whose true angle is known exactly (bracketing, 0.1 degree
-  grid), so the server's own pillar profile is learnt from them: server profile = gain x [bank(rad, cone, blur) +
+  grid), so the server's own pillar profile is learned from them: server profile = gain x [bank(rad, cone, blur) +
   D(r - rad, cone) + (rad - R0(cone)) x D1(r - rad, cone)] + offset. D and D1 are kernel local-linear means (Gaussian
   in the TRUE angle, 0.4 degrees; ridge 0.3 on the radius slope) of the residuals the known specimens leave against
   the bank at their true angle. A new profile is fitted with radius, cone and blur free (53 ms), then rounded to the
@@ -470,7 +470,7 @@ write's reply: 0.15 s per pair.
 
 `scoring_run` now compares the public description of the scoring task with its practice twin before it starts
 anything (answer format and tolerance, timing, clock, specimen, locked controls and actions, scoring notes, kind of
-start state) and refuses if they differ (`--force` overrides). On 15 Dec all nine were the same task: same locked
+start state) and refuses if they differ (`--force` overrides). On Dec 15 all nine were the same task: same locked
 list, same answer formats, start states drawn from the same ranges (512x384 or 1024x768, etd or bse, alignment coils
 at zero). The scoring parameters, read from the descriptions: base 1000, t_ref 900 s, no dose term (`dose_ref` null),
 **50 points per touch alarm**, 100 per extra attempt (there is one attempt). No touch alarm in 627 practice runs.
@@ -491,11 +491,11 @@ claude-3 and the user's own). So every scoring task can be run once on each agen
   operator's answer.
 
 Rules in section 8 of the guide: only the API (REST, WebSocket, client, MCP, viewer); one person or agent per key,
-no key sharing between teams; 20 requests/s per key; the organisers replay each run on the simulated clock; "The
+no key sharing between teams; 20 requests/s per key; the organizers replay each run on the simulated clock; "The
 public simulator (index.html) is for practice."
 
 
-## 9. Edge roughness, pixel-boundary edges and charge drift (16 Dec, 00:00 to 03:00)
+## 9. Edge roughness, pixel-boundary edges and charge drift (Dec 16, 00:00 to 03:00)
 
 Three properties of the instrument that the earlier solvers did not use, each found in the public page's shaders or
 state update and then confirmed on the server in practice runs (zero points).
@@ -514,7 +514,7 @@ same amount: that was the 14 nm rms error of gap-particle.
   field (`canonical`).
 - gap-particle: the finger-wall rims in the answer frame give the offset (48 of 48 local seeds; in all 37 saved
   server frames one offset stands out, median z-score -9.7 against -4.7 for the next, and the particle outline gets
-  rounder in 36 of 37). The outline is de-warped before the circle fit (`particle_centre`): local error 14.4 -> 2.5 nm
+  rounder in 36 of 37). The outline is de-warped before the circle fit (`particle_center`): local error 14.4 -> 2.5 nm
   (48 fresh seeds, 48 of 48 right). **Server probe at 8 nm: 20 of 20 within, against 12 of 20 without the
   correction.** Switch: `SEMHUNT_LER=0`.
 - pad-crack: the slot's two long edges give the offset; each wall must agree on its own
@@ -522,7 +522,7 @@ same amount: that was the 14 nm rms error of gap-particle.
 
 ### 9.2 An edge along the pixel rows or columns is drawn on a pixel boundary
 
-The geometry pass is sampled at pixel centres and not antialiased, so a straight edge parallel to the scan sits on a
+The geometry pass is sampled at pixel centers and not antialiased, so a straight edge parallel to the scan sits on a
 pixel boundary in the frame: one frame places it within +-half a pixel only (+-10 nm at 0.02 um), however well the
 edge is fitted. This was the unexplained +-7 nm "rigid shift" of the pad slot. Round outlines and oblique edges
 average it out; axis-parallel ones (slot, track lines, gap ends) do not.
@@ -534,23 +534,23 @@ average it out; axis-parallel ones (slot, track lines, gap ends) do not.
 - Not done: track-crack's gap ends come from one frame at 12.4 nm pixels (2.9 nm sd along the line). A scan
   rotation of a degree or two would make every such edge oblique at no cost in calls.
 
-### 9.3 pad-crack: one end at the fine pixel, whole-um length, centre line (`pad_crack.py`)
+### 9.3 pad-crack: one end at the fine pixel, whole-um length, center line (`pad_crack.py`)
 
 The generator's slots are 15 to 35 um long **in whole um** (server: zoom length minus nearest integer has rms
-0.07 um over 42 practice runs) and sit **on the pad's centre line** (server: across coordinate minus the design line,
+0.07 um over 42 practice runs) and sit **on the pad's center line** (server: across coordinate minus the design line,
 mean -0.3, sd 5.5 nm). The 0.1 um zoom frame sees each end within its pixel only. New protocol
 (`SEMHUNT_PAD_ENDS`, on): the three fine frames are taken inside the low end (6.5 um for a slot along x, 4.5 um along z:
 `SEMHUNT_PAD_END_IN_X`, `_Z`; see 9.7); the end is measured there
 (`so.slot_outline`: edge level halfway between the gold rim's maximum and the wall's minimum), de-warped with the
-field found from the long edges, and the answer is `end + L/2` with L the whole-um length; across, the centre line
+field found from the long edges, and the answer is `end + L/2` with L the whole-um length; across, the center line
 when the measurement agrees with it within 15 nm (`SEMHUNT_PAD_SNAP`, um; 0 = off). Then the view moves to the
-centre with the write that sets the stigmators and the answer is sent (no frame: the judge needs the target in view
+center with the write that sets the stigmators and the answer is sent (no frame: the judge needs the target in view
 at submission, not a frame; 32 of 32 local, and every server practice run since).
 Local, 80 seeds (601-632, 701-748): all correct, mean error 20 nm (old protocol) -> 3.2 to 3.6 nm.
 
 ### 9.4 Track tasks: the grating's point of symmetry (`_asic.mirror_point`, `grating_point`)
 
-The generator centres the M3 short on a space and the M4 break on a line, so across the lines the answer is a point
+The generator centers the M3 short on a space and the M4 break on a line, so across the lines the answer is a point
 of mirror symmetry of the grating. The profile across the lines (without the flaw's stretch) is folded about trial
 points over 2.25 pitches: sd 1.4 nm (track-crack x) and 1.3 nm (track-short z), from 4.4 and 3.8 (and a 3.4 nm bias
 gone). Mean error 4.6 -> 2.7 and 2.6 nm on 32 local seeds each. Switch: `SEMHUNT_GRATING=0`.
@@ -565,7 +565,7 @@ field of view). The panel says so under Stage ("charge drift 10.3 um"), and the 
 
 - With `SEMHUNT_OVERLAP=1` a wait can reach the instrument before the write it follows (10 to 18 % of pairs). When
   that pair was the alignment's last write and the survey's frame wait, the instrument sat 2.5 s in the probe state.
-  **Overlap rotation of 16 Dec, 00:07 to 01:37: 21 of 224 runs with drift (0.05 to 19 um), 4 answers judged wrong
+  **Overlap rotation of Dec 16, 00:07 to 01:37: 21 of 224 runs with drift (0.05 to 19 um), 4 answers judged wrong
   (particle-find 3, patch-etched 1), and track runs "correct" with 0.3 um of drift (half the tolerance).** In all
   runs with one-after-the-other writes before that (about 400): no drift.
 - Reproduced on the local page (2.75 s in the probe state: 2.9 um on the ASIC, 11 on the lens, 7.9 on the photonic
@@ -581,11 +581,11 @@ field of view). The panel says so under Stage ("charge drift 10.3 um"), and the 
   probe state before the third write lands): particle-find and patch-etched 6 of 6 wrong without the guard, 6 of 6
   right with it (errors 1 to 4 nm and 30 nm). The run's result carries `drift: {seen_um, cleared, limit_um}`.
 - `SEMHUNT_OVERLAP` stays off by default. With both fixes it is again an option for the second and third key,
-  **but not for the cone, and only for a task on which another key already holds a good score.** Tally of 16 Dec
+  **but not for the cone, and only for a task on which another key already holds a good score.** Tally of Dec 16
   after the fixes (02:00 to 03:22): 12 of 175 overlapped cone runs ended with "test lattice not found" (the overview
   frame that came back after "waiting again" was still not the lattice's), none of 442 plain ones. Over the whole
   day every practice run that failed for a reason of ours was an overlapped one (cone 35 of 400, particle-find 3 of
-  55, patch-etched 1 of 53); the plain protocol had none in about 2600 runs (pad-crack's one, 15 Dec: section 9.19).
+  55, patch-etched 1 of 53); the plain protocol had none in about 2600 runs (pad-crack's one, Dec 15: section 9.19).
 
 ### 9.6 What the clock counts, once more
 
@@ -595,10 +595,10 @@ calls over the eight non-cone tasks. No call sets controls and waits in one requ
 WebSocket only streams. A machine in Europe would cut the round trip to about 0.02 s: roughly 15 to 20 points per
 operator, more than everything else that is left. Not done (the keys would have to be copied there).
 
-### 9.7 pad-crack: more wall in view, dust off the wall, and how the three frames are combined (16 Dec, 01:30)
+### 9.7 pad-crack: more wall in view, dust off the wall, and how the three frames are combined (Dec 16, 01:30)
 
-- **View**: the fine frames were centred 3 um inside the end, which leaves 13 um (x) or 10 um (z) of the long
-  edges for the roughness field's matched filter. Centred 6.5 um (x) / 4.5 um (z) inside, the end is still in view
+- **View**: the fine frames were centered 3 um inside the end, which leaves 13 um (x) or 10 um (z) of the long
+  edges for the roughness field's matched filter. Centered 6.5 um (x) / 4.5 um (z) inside, the end is still in view
   and the walls are longer; slots along z had the weaker field scores and gain most.
 - **Dust on a wall** (`_sound_wall`): wall stretches more than 0.1 um from the fitted line, and 0.3 um to either
   side, are dropped before the field is looked for (3 passes; all points kept if fewer than 20 remain). A dust
@@ -610,10 +610,10 @@ operator, more than everything else that is left. Not done (the keys would have 
 - Server (practice probes, 24 runs at 6 nm): across 12 of 12 within; along 9 within, 3 high, 0 low: sd about
   4.5 nm with a bias of about +2.5 nm. Worth 0.2 points; left alone.
 
-### 9.8 patch-etched: the darkest square of the lens (16 Dec, 02:00 to 03:00)
+### 9.8 patch-etched: the darkest square of the lens (Dec 16, 02:00 to 03:00)
 
 What the generator does (page, `par(RF, 'patch', 30, 50, 1)`): the patch is **axis-parallel**, its side a **whole
-number of um**, its centre 30 um or more from the lens centre. A quarter of the patches sit among the wide central
+number of um**, its center 30 um or more from the lens center. A quarter of the patches sit among the wide central
 rings. **The side's range on the server is not the page's 30 to 50**: 254 practice runs show every whole um from
 21 to 60 (see 9.11). The first version of the new fit had the page's range built in (28 to 52) and sent four runs
 in ten to the fallback fit on the server; all were still correct, and the probes showed it (sd 13 nm per axis
@@ -638,12 +638,12 @@ What it is now (`_metalens.find_dark_square`, `fit_dark_square`, `_step_edges`; 
   finder's candidates stay behind them.
 - **Close-up with the answer's beam** (`SEMHUNT_PATCH_SLENDER`, on): wd 30 mm, spot 1, in the same write as the
   move. Edge blur 1 px. Dwell 1e-5 s (3e-5 and 6e-5 are no better).
-- **Fit**: region nearest the frame centre gives centre and side; each of the four edges is then cut into 12 px
+- **Fit**: region nearest the frame center gives center and side; each of the four edges is then cut into 12 px
   segments, and each segment's across-edge profile is fitted with a blurred step onto a **sloping** outside
   (`(a + b (s - e)) Phi((s - e) / sig)`; one blur per edge, closed-form least squares over a grid of e). The side
   is taken from the edges and snapped to whole um when it is within 0.2 um of one; with the side known each
-  edge gives the centre on its own, and the two opposite edges are weighted by their scatter, so an edge that dust
-  or a ring spoils does not pull the centre. Own compute 0.13 s.
+  edge gives the center on its own, and the two opposite edges are weighted by their scatter, so an edge that dust
+  or a ring spoils does not pull the center. Own compute 0.13 s.
 - Local, 120 unseen seeds (1001-1120, dust 1, astigmatism 0.2 to 0.7): no failure, median 5.8 nm, mean 7.8, p90
   14, max 34 nm (before: 1 no answer, 1 at 0.18 um, median 21.8, mean 26.9, p90 53). Easy configuration (dust 0,
   astigmatism 0 to 0.2), seeds 901-960, which include the seed that failed before: median 6.2, max 16 nm.
@@ -669,7 +669,7 @@ overlapped), but 48 practice runs with it against 59 without showed the same ali
 2.58 s, quartiles overlapping): the short panel waits are overtaken more often, and each one overtaken costs a
 call. Default off.
 
-### 9.10 State of the server and of the field (16 Dec, 02:20)
+### 9.10 State of the server and of the field (Dec 16, 02:20)
 
 - `GET /v1/leaderboard`: 11 teams, 19 operators, **every score 0**: nobody has made a scoring run. Other teams run
   agent operators too.
@@ -681,7 +681,7 @@ call. Default off.
 - Rotations 01:38 to 02:38: sequential 169 of 169 correct, overlap 171 of 171, **no drift record in any run** since
   the guard.
 
-### 9.11 The server's generator ranges are not the page's (found 16 Dec, 03:00)
+### 9.11 The server's generator ranges are not the page's (found Dec 16, 03:00)
 
 `par(R, name, lo, hi, q)` in the page takes its range from the options `name_min`, `name_max` when the task sets
 them, and the server's tasks do. Ranges read from correct practice runs (`runs/*/run.json`):
@@ -702,7 +702,7 @@ So: **a limit read off the page is not a fact about the server.** Local runs tak
 all 120 of 120, 7956 of 8000. Whether the scoring tasks use the practice ranges cannot be checked without a
 scoring run; the solvers' limits are therefore wide where it costs nothing.
 
-### 9.12 Cone angle: what the remaining error is and is not (16 Dec, 03:00 to 03:30)
+### 9.12 Cone angle: what the remaining error is and is not (Dec 16, 03:00 to 03:30)
 
 Forward test with 627 specimens: the server templates still lose 13 points of 1000 (0.41 % unsnapped, 75 % of
 answers on the right grid value), the same with 210, 306 or 401 training specimens. Looked for the cause in the
@@ -729,16 +729,16 @@ in 73 % of runs, the one on the other side of the estimate in 21 %. If a second 
 team loses 2.5 points on this task in place of 13. For the user to decide with the scoring plan; a first run
 always sends the nearest.
 
-### 9.13 track-short: the two outline fits are no longer averaged blindly (16 Dec, 03:30)
+### 9.13 track-short: the two outline fits are no longer averaged blindly (Dec 16, 03:30)
 
-The solver fits the particle's outline twice (candidate frame at 25 nm pixel, centred frame at 12 nm), averaged the
-two centres when they were within 0.3 um, and then took z from the grating's point of symmetry
+The solver fits the particle's outline twice (candidate frame at 25 nm pixel, centered frame at 12 nm), averaged the
+two centers when they were within 0.3 um, and then took z from the grating's point of symmetry
 (`_asic.grating_point`, accepted only within 0.03 um of the outline's z). In either frame the outline search can
 take the bright rim of an M3 line for part of the particle's rim (wide lines, a particle that only just bridges
 two): that fit is 50 to 190 nm off across the lines with a residual of 4 to 15 px, while the other frame's is right
 within 5 nm with a residual of 1 px. The mean of the two was then too far from the grating's point for that to be
 accepted, and the mean went out: 4 local runs in 120 (errors 39 to 92 nm, 1.7 points on average over all runs) and
-3 server practice runs in 82 since 01:00 (there the candidate frame was the bad one, locally the centred one).
+3 server practice runs in 82 since 01:00 (there the candidate frame was the bad one, locally the centered one).
 
 `track_short.combine` now compares the two fits' residuals in um (rms x pixel of their own frame): when one is more
 than twice the other (floor 5 nm) the sounder fit is used alone, otherwise the mean as before; the "answer" decision
@@ -748,7 +748,7 @@ the change (`probe.py track-short`, eps 20 nm): see `runs/probe.jsonl` from 03:3
 
 track-crack has the same averaging but not the failure (81 of 81 server runs since 01:00 with a grating point).
 
-### 9.14 Surveys that stop at the defect: track-crack and gap-particle (16 Dec, 03:50)
+### 9.14 Surveys that stop at the defect: track-crack and gap-particle (Dec 16, 03:50)
 
 Both tasks imaged four survey tiles and then went to the best candidate. In the survey the defect stands far above
 everything else, on the server and locally alike:
@@ -786,7 +786,7 @@ practice task's value is, but a refusal in a scoring run costs the whole task); 
 (locally 994.3 against 994.4: what the calls save, the error takes back). particle-size without its stigmation
 loses exact answers (982 against 996 locally): it stays.
 
-### 9.15 Cone: the second stigmation pass does harm, and one pass is being collected (16 Dec, 03:45 onwards)
+### 9.15 Cone: the second stigmation pass does harm, and one pass is being collected (Dec 16, 03:45 onwards)
 
 - Over 1609 server practice runs the FIRST stigmation pass (20 nm pixel) lands 0.010 from the true hidden
   astigmatism in the median (0.042 at the 99th percentile; the truth being the nearest of the eight known values),
@@ -794,13 +794,13 @@ loses exact answers (982 against 996 locally): it stays.
   larger than the first pass's scatter. Locally the same: 48 seeds on the server's ranges, residual 0.012 with one
   pass against 0.028 with two, fit / truth sd 0.59 % both ways, paired difference 0.15 % sd.
 - `SEMHUNT_CONE_PASSES=1` leaves the second pass out (six calls; counted time on the server 5.5 -> 4.0 s in the
-  first runs, about 1.6 points). **Default 1 since 16 Dec, 05:27 (see 9.23)**; it stayed 2 until tables learnt from
-  one-pass frames existed, because the server templates were learnt from two-pass
+  first runs, about 1.6 points). **Default 1 since Dec 16, 05:27 (see 9.23)**; it stayed 2 until tables learned from
+  one-pass frames existed, because the server templates were learned from two-pass
   frames: with one pass the frames are sharper (fitted blur 8.2 nm against 10.1) and the templates then read
   0.14 % high on average and 0.39 % high at 12 to 16 degrees, which is more than half a grid step there (45
   bracketed runs on new specimens: 31 exact, 9 with the truth one step below, 2 two steps below, 3 above).
   The spread itself is smaller with one pass (0.38 % against 0.51 % on specimens of known truth).
-- So templates are being learnt from one-pass frames: the second key revisits the specimens whose truth is known by
+- So templates are being learned from one-pass frames: the second key revisits the specimens whose truth is known by
   try number (two sessions), the third pins new ones with one-pass bracketing runs. The trainer and forward test
   are in the session scratchpad (`conelab/onepass_train.py`: train on the earlier one-pass specimens, test on the
   later; it also prints what the two-pass tables sent for the same test runs). To adopt: forward test at 300
@@ -823,12 +823,12 @@ loses exact answers (982 against 996 locally): it stays.
 - The pillar frames are now binned in a worker thread while the next frame is on its way (0.1 s of our own computing
   per frame used to sit between two calls; results identical to the digit).
 
-### 9.16 Stigmation with too little structure: two more frames (`Scope.stigmate(weak_modes=...)`, 16 Dec, 04:15)
+### 9.16 Stigmation with too little structure: two more frames (`Scope.stigmate(weak_modes=...)`, Dec 16, 04:15)
 
 A local rehearsal on the PAGE's own lattice range (pitch 0.30 to 0.80 um; the server's practice task draws 0.60 to
 0.80) gave one cone answer out of tolerance in 120 (seed 1661: pitch 0.32 um, hidden astigmatism 0.64). Cause: the
 stigmation takes three frames, at the present setting and with X and then Y moved by +0.3. When those steps lead
-away from the cancelling setting, a lattice finer than the blurred probe is wiped out in all three frames (disc of
+away from the canceling setting, a lattice finer than the blurred probe is wiped out in all three frames (disc of
 140 to 200 nm radius against a 320 nm pitch); the fit found 40 Fourier modes (365 is usual), returned an estimate
 0.52 off, and the measurement frames were flat (bank fit: gain 0.11).
 
@@ -844,7 +844,7 @@ the half-width of the flank: diameter under 0.16 um at 13 to 15 degrees). The pa
 different angles; 4 of 60 local runs on pitch 0.30 to 0.50 with cone up to 16 degrees were out of tolerance for
 that reason. The server's practice ranges (diameter 0.30 um or more) never get there.
 
-### 9.17 A hidden astigmatism beyond 0.75: the fit stopped at the edge of its range (16 Dec, 04:25)
+### 9.17 A hidden astigmatism beyond 0.75: the fit stopped at the edge of its range (Dec 16, 04:25)
 
 Stress rehearsal, all nine tasks on the local page with a hidden astigmatism of 0.6 to 1.0 (the server's practice
 tasks have 0.54; the stigmators reach 1.0 on each axis): cone 37 of 40 and degraded from 0.8 on, pad-crack and
@@ -877,23 +877,23 @@ all practice runs, cone (0.50, 0.21), track-crack (0.54, 0.33), track-short (0.4
 (0.56, 0.16), gap-particle about (0.54, 0.08), each with signs and axes varying from try to try; magnitudes 0.54
 to 0.63. The scoring tasks are other task files and will have their own values, so the margin above 0.63 matters.
 
-### 9.19 pad-crack: a dust ball lying on the slot (16 Dec, 04:30)
+### 9.19 pad-crack: a dust ball lying on the slot (Dec 16, 04:30)
 
-Found in the stress rehearsal (seed 1808) and then in one of 151 server practice runs (15 Dec, 16:27, the only
+Found in the stress rehearsal (seed 1808) and then in one of 151 server practice runs (Dec 15, 16:27, the only
 pad-crack run ever judged "not at the target"): a dust ball as wide as the slot lies on it, the zoom frame's
 measurement takes one piece for the slot (5.9 and 16.4 um of a 24 um slot locally; 29.3 of 35 um on the server)
-and the centre is 2.6 to 9 um off against a tolerance of 1.5.
+and the center is 2.6 to 9 um off against a tolerance of 1.5.
 
-`_soimems.crack_extent(bridge_um=...)` joins dark runs on one centreline that follow each other within the given
+`_soimems.crack_extent(bridge_um=...)` joins dark runs on one centerline that follow each other within the given
 distance (a piece must be 1.5 um or longer); `pad_crack._measure(bridge=True)` (the 0.1 um frame only) takes the
 joined extent when its length is one the generator makes (`whole_len`: a whole number from 15 to 35 um within
-0.25), whatever the length of the piece. The centreline still comes from the main run. Stored zoom frames of 82
-server practice runs measured again: one changes, the failed one (29.25 -> 34.76 um, centre moved by 2.75 um to
+0.25), whatever the length of the piece. The centerline still comes from the main run. Stored zoom frames of 82
+server practice runs measured again: one changes, the failed one (29.25 -> 34.76 um, center moved by 2.75 um to
 where the survey frame had it). Local seed 1808: 6 nm. Tests: `tests/test_pad_slot.py`.
 Also new, as a second line: a response of -10 or stronger whose zoom frame shows less than 14 um has the zoom view
 stigmated and taken again (once a run; never in 151 server runs except the failed one).
 
-### 9.18 One process for each key and practice task (16 Dec, 04:20)
+### 9.18 One process for each key and practice task (Dec 16, 04:20)
 
 Two rotations of the same practice task on one key do not run side by side: each start ends the other's run
 ("404 session not found"), about half the runs are lost, and the run that goes on records a try number one
@@ -904,7 +904,7 @@ try number but not the lattice (the larger set keeps the number, the others are 
 For scoring: a scoring id cannot be restarted, so this cannot end a scoring run, but nothing else should run on
 a key while it scores.
 
-### 9.20 Checks of 16 Dec, 04:35 to 04:55, and the disk
+### 9.20 Checks of Dec 16, 04:35 to 04:55, and the disk
 
 - Local rehearsal on 80 fresh seeds (1901-1980), all nine tasks, heavy dust, the server's ranges, hidden
   astigmatism 0.2 to 0.7, with every change of today: 720 of 720 correct, expected 8933 of 9000
@@ -913,8 +913,8 @@ a key while it scores.
   on x and 12 of 12 on z (tolerance 2 um: 5 points at most); particle-size on the true 0.1 um value in 16 of 16;
   patch-unetched on the true 1 um value in 16 of 16. Rotation over the eight non-cone tasks from 04:10: all correct.
 - The column alignment under hidden misalignments far outside those of the practice tasks (aperture and stigmator
-  centre up to 0.95, source tilt and shift up to 0.85; `dense/align.py` in the scratch folder): source values exact,
-  aperture within 0.01, stigmator centre within 0.002, every run correct.
+  center up to 0.95, source tilt and shift up to 0.85; `dense/align.py` in the scratch folder): source values exact,
+  aperture within 0.01, stigmator center within 0.002, every run correct.
 - **Disk.** At 04:50 the Mac had 5 GB free: `runs/` holds 47 GB of practice-run frames (36 GB of them cone runs,
   18 MB each) and three collecting sessions add 5 GB an hour. Freed 15 GB by deleting local test renders from the
   scratch folder (seed-numbered, reproducible). `scripts/prune_cone_frames.py --since <time> --loop 180` now runs
@@ -924,9 +924,9 @@ a key while it scores.
   frames are still there: `--since 20261215-000000` would remove them (their profiles are cached), which is the
   user's call.
 
-### 9.21 The cone's server corrections outside the lattices they were trained on (16 Dec, 05:10)
+### 9.21 The cone's server corrections outside the lattices they were trained on (Dec 16, 05:10)
 
-The scoring specimen is one lattice nobody has seen, so the question is whether what was learnt from the practice
+The scoring specimen is one lattice nobody has seen, so the question is whether what was learned from the practice
 specimens carries over. `conelab/extrap.py` (scratch folder) splits the 654 pinned two-pass practice specimens by
 pitch, fill factor or pillar diameter, trains on one side and tests on the other (points of 1000 lost, answers on
 the 0.1 degree grid):
@@ -946,7 +946,7 @@ calibration, their fallback, drifts by up to 0.6 % in the mean across fill and d
 the server's pillar image, not the practice set, within the practice ranges (pitch 0.60 to 0.80, fill 0.48 to 0.61,
 diameter 0.29 to 0.49 um, 3 to 15 degrees). Outside those ranges nothing is known.
 
-### 9.22 gap-particle: the stigmation frames held almost no structure (16 Dec, 05:00 to 05:25)
+### 9.22 gap-particle: the stigmation frames held almost no structure (Dec 16, 05:00 to 05:25)
 
 **The failure.** Local seed 2680 (hidden astigmatism 0.63, nothing unusual): right place to 23 nm, verdict "target
 not sharp". The stigmation estimate was 0.30 off. gap-particle is the task that cannot afford that: its answer view
@@ -955,13 +955,13 @@ allows `max(3, 0.15 x size_px)` px and the task author's `size` is not known, so
 
 **Why.** The three frames are taken on the gold of the comb's backbone, and in the backscatter image the gold grain
 barely rises above the noise: the fit finds 120 to 200 Fourier modes (the track tasks' frames: 1300 to 4000). When
-the +0.3 steps happen to lead away from the cancelling setting, all three frames are blurred as well, and the
+the +0.3 steps happen to lead away from the canceling setting, all three frames are blurred as well, and the
 estimate is 0.06 to 0.09 off in the median, up to 0.2 (149 local runs), 0.30 in that one.
 
 **Two remedies, both in:**
 
 1. *The detector.* The same three frames taken with a secondary-electron detector (`gap_particle.DET_STIG`,
-   default `etd`; `SEMHUNT_GAP_STIG_DET=` for the old behaviour) hold 800 to 2000 modes. Estimate error, local page:
+   default `etd`; `SEMHUNT_GAP_STIG_DET=` for the old behavior) hold 800 to 2000 modes. Estimate error, local page:
 
    | stigmation frames | modes | median | 90th pct | max | runs |
    |---|---|---|---|---|---|
@@ -987,7 +987,7 @@ estimate is 0.06 to 0.09 off in the median, up to 0.2 (149 local runs), 0.30 in 
 
 **The same on the server, measured.** The practice task's hidden astigmatism has one size and eight orientations
 (signs and axis swap), so every estimate folded to (larger, smaller component) should be the same point, and the
-scatter about it is the estimate's error (`dense/srv_fold.py` in the scratch folder, practice runs since 15 Dec):
+scatter about it is the estimate's error (`dense/srv_fold.py` in the scratch folder, practice runs since Dec 15):
 
 | stigmation frames | runs | folded median | distance: median | 90th pct | max |
 |---|---|---|---|---|---|
@@ -1000,10 +1000,10 @@ repeat the same frames), and its tail reached 0.17 of the 0.24 that a 3 px limit
 judged "not sharp" (168 of 168 before today); a scoring specimen has its own hidden astigmatism, and half of all
 directions blur all three frames.
 
-Also checked here: the edge-roughness step of gap-particle on 140 fresh local seeds: centre error 2.3 nm in the mean
-after it against 14.7 nm before (2.5 points of 1000 lost against 16); it made one centre worse by more than 3 nm.
+Also checked here: the edge-roughness step of gap-particle on 140 fresh local seeds: center error 2.3 nm in the mean
+after it against 14.7 nm before (2.5 points of 1000 lost against 16); it made one center worse by more than 3 nm.
 
-### 9.23 Cone: one stigmation pass is the default, with its own tables (16 Dec, 05:15 to 05:30)
+### 9.23 Cone: one stigmation pass is the default, with its own tables (Dec 16, 05:15 to 05:30)
 
 - **Tables from one-pass runs.** `cone_calibrate.py --passes 1 [--write]` gathers the specimens of known truth as
   one-pass practice runs saw them (a run whose trace has exactly one "stigmation pass" decision; truth by try number,
@@ -1046,7 +1046,7 @@ after it against 14.7 nm before (2.5 points of 1000 lost against 16); it made on
   of accuracy" expected above was the price of answering one-pass frames with two-pass tables (17.2 against 12.1
   here; 18.1 against 13.5, paired difference -4.7 with standard error 2.9, on 44 revisits answered with both sets:
   `conelab/both_tables.py`), which is what the runs between 03:46 and 05:20 did.
-- **Tables rebuilt at 05:45** from 347 specimens of known truth and 134 whose truth is one of two neighbouring grid
+- **Tables rebuilt at 05:45** from 347 specimens of known truth and 134 whose truth is one of two neighboring grid
   values (weight 0.5 at the mean of the two; `one_pass_items(two=True)`, off with `--no-two`). Forward test (first
   232 against the last 115): as sent then 12.0, kernel calibration 25.6, templates 8.4, templates with the
   two-candidate specimens met before the test set 7.9. The forward-test loss has fallen as the training set grew
@@ -1056,7 +1056,7 @@ after it against 14.7 nm before (2.5 points of 1000 lost against 16); it made on
   the two-candidate ones. The second key's probe does that from try 583 (`conelab/probe_onepass_d.log`, 300 runs
   from 05:42, `--known`); rebuild with `cone_calibrate.py --passes 1 --write` when it ends.
 
-### 9.25 A practice task can be started 1000 times for each key (found 16 Dec, 05:39)
+### 9.25 A practice task can be started 1000 times for each key (found Dec 16, 05:39)
 
 The third key's cone probe ended with "409: no restarts left for this challenge" at `tries` = 1000 (470 refused
 starts in seven minutes before I looked: `probe.py` now stops at that answer and waits 20 s after any run that did
@@ -1067,22 +1067,22 @@ starts on each of the first two keys for the checks before a scoring run (`scori
 practice runs in the ledger; the ledger is by task, not by key, so the third key can still make its cone scoring run:
 the scoring id has its own count, `tries` 0 and one attempt on every key).
 
-### 9.26 The lens outline could land beside the lens (local seed 3275, found 16 Dec, 05:46)
+### 9.26 The lens outline could land beside the lens (local seed 3275, found Dec 16, 05:46)
 
 The 100-seed rehearsal with the final code (3201 to 3300: 899 of 900, 8923 of 9000; stress 0.6 to 1.0, 3301 to
 3340: 360 of 360, 8929) lost one cone run to "test lattice not found". `find_lens` takes the largest round bright
-region and refines it with the half-level outline (`vision.disc`); with a lens whose centre zone is darker than the
+region and refines it with the half-level outline (`vision.disc`); with a lens whose center zone is darker than the
 half level the outline search starts inside that zone and the circle through the mixed points came out 158 px
 beside the lens with nearly the lens's radius, so the test that guarded the refinement (radius within 10 %) passed
-and the lattice was thrown out as "inside the lens". Now the refinement must also keep the centre within 10 % of
+and the lattice was thrown out as "inside the lens". Now the refinement must also keep the center within 10 % of
 the radius, and the cone's lattice search falls back to a search without the lens (the lens is far too large to be
 taken for the lattice). Seed 3275: correct. The same outline serves both patch tasks. The 35 "test lattice not
 found" of the server ledger are not this: all are overlapped runs of 00:00 to 03:22 (section 9.5; the survey frame
 shows the whole chip striped and bright).
 
-### 9.24 The one failed track-crack practice run of 15 Dec was an overlapped write (found 16 Dec, 05:26)
+### 9.24 The one failed track-crack practice run of Dec 15 was an overlapped write (found Dec 16, 05:26)
 
-The check of 9.22 (estimates folded to the task's one hidden size) on the other tasks, practice runs since 15 Dec:
+The check of 9.22 (estimates folded to the task's one hidden size) on the other tasks, practice runs since Dec 15:
 pad-crack 0.037 from the common point in the median, 0.112 at most (161 runs; its view allows 0.35); track-short
 0.007, 0.059 at most (163; allows 0.18); track-crack 0.007 and 0.053 but for ONE run at 0.371: 20261215-235426, try
 11, the only track-crack run ever judged wrong ("not at the target"). Its estimate was (-0.194, -0.194), the point
@@ -1094,7 +1094,7 @@ failures of 9.5, and the plain protocol has no stigmation failure on the tracks 
 estimates are 0.17 from their common point in the median (the ball's rim, as known; the sizes come out exact).
 `vision.astig_fit(at=[...])` returns the misfit at given trial vectors (used for this diagnosis).
 
-### 9.27 A hidden astigmatism of 0.75 to 1.0: four false minima and a size gate (16 Dec, 06:20 to 06:50)
+### 9.27 A hidden astigmatism of 0.75 to 1.0: four false minima and a size gate (Dec 16, 06:20 to 06:50)
 
 A rehearsal at 0.7 to 1.1 with the final code (seeds 4021 to 4080; beyond anything the practice tasks have, 0.54
 to 0.68, but the scoring tasks are other task files) lost particle-size 3 of 57, track-crack 1, and had the cone 8.5 %
@@ -1135,7 +1135,7 @@ off twice (tolerance 10 %). A study at 0.8 to 1.0 (`dense/conecost.py`, `gpst.py
   own generator ranges 3901 to 3960 540 of 540 at 8932; the three tasks that use the lens outline 3401 to 3600 600
   of 600.
 
-### 9.28 Every flaw switched on at once: patch-unetched found no patch (16 Dec, 07:10)
+### 9.28 Every flaw switched on at once: patch-unetched found no patch (Dec 16, 07:10)
 
 A rehearsal with all eight flaw names in the configuration (100 seeds, 4831 to 4930, astigmatism 0.3 to 0.75,
 dust): eight tasks 100 of 100, patch-unetched 0 of 100 ("no patch candidate"). With both patch flaws on, the page
@@ -1147,13 +1147,13 @@ and the other one only when that ends without a confirmed square: no extra frame
 where the first search succeeds. After the change: both patch tasks 100 of 100 with all flaws on, and 150 of 150
 at nominal settings (seeds 4931 to 5080; 1991 of 2000).
 
-### 9.29 Every generator range widened: a 70 um patch, and pads of 99 um (16 Dec, 07:15 to 07:30)
+### 9.29 Every generator range widened: a 70 um patch, and pads of 99 um (Dec 16, 07:15 to 07:30)
 
 The page takes at most 16 option overrides, so two rehearsals (80 seeds each, 5101 to 5180, astigmatism 0.2 to
 0.75, dust):
 
 - **Lens side** (patch 15 to 70 um, loose particle 3 to 12 um, lattice pitch 0.5 to 0.9, cone 2 to 18 deg, lens
-  radius 125 to 250, lens centre within 80 um, lattice fill 0.3 to 0.7): particle-find, particle-size,
+  radius 125 to 250, lens center within 80 um, lattice fill 0.3 to 0.7): particle-find, particle-size,
   patch-etched and the cone 80 of 80 (cone 978, with tables trained on 3 to 15 deg and 0.6 to 0.8 um);
   patch-unetched 79 of 80. The one: a 70 um patch on a lens of radius 157. The lens frame gave 55 um (its outline
   merged with zone rings), the close-up 70.0 with 0.4 px of scatter, and the close-up was rejected for differing
@@ -1164,11 +1164,11 @@ The page takes at most 16 option overrides, so two rehearsals (80 seeds each, 51
   (`strict`): on this seed it had taken a ring segment with 20 px of scatter.
 - **Chip and sensor side** (M4 width and space 0.5 to 1.4 um, comb gap 0.6 to 3.5, finger width 2 to 6 and length
   40 to 140, pad 50 to 100 um): particle tasks, gap-particle, track-crack and track-short 80 of 80; pad-crack 77 of
-  80. All three have pads of 99 to 100 um: neighbouring pads then nearly touch, the gold is no longer three
+  80. All three have pads of 99 to 100 um: neighboring pads then nearly touch, the gold is no longer three
   squares and the gap between two pads is taken for a slot. **Not fixed**: the server's pads are 59.7 to 80.4 um in
   213 practice runs (the page's default range exactly), and pads up to 98 um passed.
 
-### 9.30 A bad line without an outage, and the check before a scoring run (16 Dec, 07:56 to 08:20)
+### 9.30 A bad line without an outage, and the check before a scoring run (Dec 16, 07:56 to 08:20)
 
 From 07:56 the practice runs of the first key counted 12 to 65 s a task against 2 to 4 s (sum of the eight
 non-cone tasks about 220 s against 24 to 27 s in the three hours before: about 200 points), all still correct.
@@ -1183,7 +1183,7 @@ after a three-fold template training ran beside a rehearsal).
 - For a scoring session: nothing else on this machine (no training, no rehearsal, no practice loop), a wired line
   if there is one, and one task at a time so that the check runs before each.
 
-### 9.31 The Mac is on a phone hotspot; the university cluster is the better place to run from (16 Dec, 08:20 to 08:50)
+### 9.31 The Mac is on a phone hotspot; the university cluster is the better place to run from (Dec 16, 08:20 to 08:50)
 
 The Mac's default route is a phone hotspot, which is what went bad in 9.30. From the UConn
 Storrs cluster the server's public status page answers in 0.105 to 0.136 s a call on one connection (Cloudflare
@@ -1224,7 +1224,7 @@ internet); the Mac's best was 0.144 s.
 - A scoring run from there is `... sbatch --export=ALL scripts/hpc_job.sh <task> --scoring --i-understand-one-attempt`,
   one task at a time, **only on the user's go**.
 
-### 9.32 Cone one-pass tables rebuilt from 551 specimens; readiness report (16 Dec, 07:55 to 08:50)
+### 9.32 Cone one-pass tables rebuilt from 551 specimens; readiness report (Dec 16, 07:55 to 08:50)
 
 - `cone_server_cal_1p.json` and `cone_server_templates_1p.npz` were rebuilt at 07:55 with
   `scripts/cone_calibrate.py --passes 1 --no-two --write` from **551 specimens of known angle** (the second key's
@@ -1251,16 +1251,16 @@ internet); the Mac's best was 0.144 s.
   file by file (41 files; fingerprint of the sorted `path sha256` list: `7bdb67d4f0bd9774`). **The code is frozen at
   this state for the scoring runs**: a change after it needs a rehearsal and a server soak again.
 
-### 9.33 The first scores are on the public leaderboard (16 Dec, 09:10)
+### 9.33 The first scores are on the public leaderboard (Dec 16, 09:10)
 
 `GET /v1/leaderboard` (public): 12 teams; one has scored, 4595.75 over five tasks (particle-find 979.4, pad-crack
 977.3, particle-size 942.8, patch-etched 858.9, patch-unetched 837.4), and its team score is the sum over tasks of
 its best operator, as the guide says (3652.96 from one operator + 942.79 from another). Two of that team's three
 particle-size runs are `failed`. Our rehearsed values for those five tasks are 992 to 997 each. The competition's
-state is `open` with no end time in the reply; the event's deadline is 17 Dec, 23:59 EST. Expect the server to be
+state is `open` with no end time in the reply; the event's deadline is Dec 17, 23:59 EST. Expect the server to be
 busiest on the last evening: the scoring runs are better made before it.
 
-### 9.34 Overlapped writes measured from the cluster (16 Dec, 08:48 to 09:28, jobs still running to about 10:55)
+### 9.34 Overlapped writes measured from the cluster (Dec 16, 08:48 to 09:28, jobs still running to about 10:55)
 
 Two detached practice jobs side by side on `general` nodes (Zen 3, four cores each), eight non-cone tasks: third key
 plain (`runs/soak_35386424.out` on the cluster), second key with `SEMHUNT_OVERLAP=1` (`runs/ovl_35386517.out`).
@@ -1271,11 +1271,11 @@ After 40 minutes: plain 126 of 126 correct, overlapped 123 of 123; 53 of 520 ove
 only for a second or third key on a task where another key already holds a good score, and never for the cone (9.5).
 `early/soak_cmp.py` in the scratch folder prints the comparison when run in the cluster's copy.
 
-### 9.35 THE SCORING RUNS ARE DONE: 27 of 27 correct, team score 8965.15 of 9000 (16 Dec, 09:45 to 10:05)
+### 9.35 THE SCORING RUNS ARE DONE: 27 of 27 correct, team score 8965.15 of 9000 (Dec 16, 09:45 to 10:05)
 
-On the user's go (16 Dec about 09:43) all three agent keys ran all nine scoring tasks from the cluster
+On the user's go (Dec 16 about 09:43) all three agent keys ran all nine scoring tasks from the cluster
 (node `cn466`, debug partition, `scripts/hpc_job.sh`, one task at a time, each result read before the next). The two
-practice jobs of 9.34 were cancelled first (final tallies: plain 179 of 179, overlapped 176 of 176). First and
+practice jobs of 9.34 were canceled first (final tallies: plain 179 of 179, overlapped 176 of 176). First and
 second key: plain protocol. Third key: `SEMHUNT_OVERLAP=1` on the eight non-cone tasks (both other keys already held
 a good score on each), plain for the cone. No cone hedge (the first key's cone answer was exact).
 
@@ -1304,13 +1304,13 @@ a good score on each), plain for the cone. No cone hedge (the first key's cone a
 - The run folders, the job outputs and the ledger rows are in `runs/hpc_scoring/` on the Mac (211 MB, no key in
   them) and in `runs/` of the cluster's copy (practice folders removed there; scratch is purged after 60 days).
 
-### 9.36 After the scoring runs: submission drafts, and what a fourth run could and could not do (16 Dec, 10:10 to 10:45)
+### 9.36 After the scoring runs: submission drafts, and what a fourth run could and could not do (Dec 16, 10:10 to 10:45)
 
 - `submission/` (not ignored by git; the video is 31 MB): `leaderboard-20261216-1012-teams.png` (the team table of the public
   leaderboard page); `summary.md` and `summary.pdf` (two pages,
   draft); `video_draft.mp4` (129 s, silent, captions only), built by `scripts/make_video.py` from the
   frames and traces of the best scoring run of each task in `runs/hpc_scoring/`. `README.md` was rewritten to the
-  finished state (result table, method, how to run, how generalisation was checked).
+  finished state (result table, method, how to run, how generalization was checked).
 - `scripts/score_from_cluster.sh <key file> <task> ...`: one run from the cluster with any operator's key file,
   the key passed through the connection only (tested with two practice runs).
 - **The only unused scoring attempts are on the user's own key, which is registered as kind "human"** (the
@@ -1325,14 +1325,14 @@ a good score on each), plain for the cone. No cone hedge (the first key's cone a
 - The server hosts a second competition, "Universal SEM Metrology" (`um-...` tasks); the team's keys do not list
   its tasks. Not part of this entry.
 
-### 9.37 After the scoring runs: what is left in the solver, one idea refuted, one gap closed (16 Dec, 10:15 to 10:30)
+### 9.37 After the scoring runs: what is left in the solver, one idea refuted, one gap closed (Dec 16, 10:15 to 10:30)
 
 The scoring runs were made with the code of fingerprint `7bdb67d4f0bd9774` (9.32). The changes below came after.
 
 - **Where the calls go.** Every scoring run was 6 + 2 x frames calls: one state read, five calls of alignment
   (three writes, two panel waits), a wait and the next write for every frame, the answer. Frames: particle-find 2,
   patch tasks 3, particle-size 5, pad-crack 6, track-short 6, track-crack 7, cone 8, gap-particle 11; 160 calls in
-  all. The alignment cannot lose a probe (the aperture and the stigmator centre are points in a plane, found from
+  all. The alignment cannot lose a probe (the aperture and the stigmator center are points in a plane, found from
   three distances). So a shorter run means fewer frames.
 - **Refuted: track-short without the astigmatism correction** (`SEMHUNT_TS_STIG=0`, three frames and six calls
   fewer; the answer's view would still pass the judge's sharpness rule). 120 fresh seeds (7001 to 7120): all
@@ -1359,10 +1359,10 @@ The scoring runs were made with the code of fingerprint `7bdb67d4f0bd9774` (9.32
   551 specimens (three folds; 7.69 lost, 84.8 % exact; error sd 0.021 deg at 3 to 5 deg rising to 0.059 at 13 to
   15) corrected by a ridge regression on the estimate, radius, blur, pitch, fill and the two other estimates, 40
   random five-fold splits: 6.0 to 6.4 lost, a gain of 1.3 to 1.7 with a standard error of 0.6. Nearly all of it is a
-  bias of +0.24 % at 5 to 7 deg; the error's spread does not shrink, the gain needs weak regularisation and it
+  bias of +0.24 % at 5 to 7 deg; the error's spread does not shrink, the gain needs weak regularization and it
   vanishes with fewer covariates. Scripts `stack.py`, `stack3.py` in the scratch folder `conelab/`.
 
-### 9.38 The protocol is chosen from the task's description (16 Dec, 11:00 to 11:40)
+### 9.38 The protocol is chosen from the task's description (Dec 16, 11:00 to 11:40)
 
 The user asked whether a version driven by an agent makes sense (a hybrid of agent and script). What was built is the
 part that costs no counted time: `src/semhunt/planner.py`.
@@ -1404,7 +1404,7 @@ part that costs no counted time: `src/semhunt/planner.py`.
 - The smallest model (`SEMHUNT_PLANNER_MODEL=haiku`) as the reader, text only: the same 79 right, 2 abstained,
   0 wrong, 14 refused.
 
-### 9.39 Five measurements beyond the nine tasks, and an estimator that was flattered by the generator (16 Dec, 11:45 to 13:10)
+### 9.39 Five measurements beyond the nine tasks, and an estimator that was flattered by the generator (Dec 16, 11:45 to 13:10)
 
 Why: the scored result is locked, and the open question is whether the approach (a toolbox of scripted protocols,
 chosen by a reader) carries to quantities it was not built for. The server's second competition (challenge 3.3,
@@ -1438,14 +1438,14 @@ spiral). They have been run on the server's renderer in unscored sandbox session
     astigmatism of 0.6 to 1 washed the teeth out and 9 of 40 runs read a noise peak. 1 frame.
   - *pic-spiral-pitch*: the spiral is buried under 1 to 2.2 um of cladding and under a nine-column heater: BSE at
     30 kV, spot 1, the longest dwell that does not charge, mag 400, three frames averaged. The heater's columns
-    give the centre and the outer radius; in the lanes between columns the image is unwound with
-    `u = r - sp * theta / pi`, in which every line of both arms is straight and neighbours are one pitch apart; a
-    three-tooth comb is fitted over all lanes. If the heater runs out of the frame, the stage is centred on it
+    give the center and the outer radius; in the lanes between columns the image is unwound with
+    `u = r - sp * theta / pi`, in which every line of both arms is straight and neighbors are one pitch apart; a
+    three-tooth comb is fitted over all lanes. If the heater runs out of the frame, the stage is centered on it
     first (1 of 60 seeds). 3 frames.
 - **The spiral estimator was snapping to the generator's grid without my knowing.** The first comb tried positions
   0.1 um apart on 0.2 um bins with linear interpolation. Its score has a ridge at every pitch that is a multiple
   of 0.1 um, and the page draws the spiral pitch in steps of 0.1 um. On the page it read median 0.055 % error with
-  an occasional 2.5 to 3 % miss (the neighbouring step). Test that exposed it: give each stored frame a made-up
+  an occasional 2.5 to 3 % miss (the neighboring step). Test that exposed it: give each stored frame a made-up
   scale k in 0.955 to 1.065 (stage position and pixel size times k), so the true pitch is k times the page's and
   off the grid: the same estimator then had median error 0.56 %, 15 of 80 over 1 %. The replacement (cubic spline
   resampled to 0.01 um, comb tried at every position, parabola over +-0.06 um) reads the same on and off the grid:
@@ -1496,7 +1496,7 @@ spiral). They have been run on the server's renderer in unscored sandbox session
   and one beam; a different edge signal would need it measured again.
 - Tests: 100 passed, 2 skipped.
 
-### 9.40 Width and comb pitch from a slanted scan (16 Dec, 12:40 to 13:50)
+### 9.40 Width and comb pitch from a slanted scan (Dec 16, 12:40 to 13:50)
 
 Why: the width was the weakest of the five (median 0.18 %, max 0.67 % on the server) and nothing tried in 9.39 moved
 it. The cause was not the estimator.
@@ -1562,14 +1562,14 @@ it. The cause was not the estimator.
   `scratchpad/um/metrology_before_repair.py`.
 - Tests: 100 passed, 2 skipped (102 pass with `SEMHUNT_PAGE` set).
 
-### 9.41 Challenge 3.3 opened: sixteen tasks, one shot each (16 Dec, 13:55 to 15:00)
+### 9.41 Challenge 3.3 opened: sixteen tasks, one shot each (Dec 16, 13:55 to 15:00)
 
-- **Access.** Challenge 3.3 needs its own invitation, which the organisers sent on request at 13:57.
+- **Access.** Challenge 3.3 needs its own invitation, which the organizers sent on request at 13:57.
   Team "Brenden" is registered in the competition `universal-sem-metrology` with
   three agent operators (claude-1 created the team, claude-2 and claude-3 joined). Keys:
   `~/.semtwin_keys_um/claude-{1,2,3}.key`; team code `~/.semtwin_um_team_code` (a fourth operator can join with
   it). The 3.2 keys do not open these tasks. `client.py` still refuses `/v1/register`: the registration was made
-  with the organisers' client directly, once.
+  with the organizers' client directly, once.
 - **The tasks** (`tasks.METROLOGY`, sixteen keys; server id `um-<key>`; tolerances relative):
   mems-width 2 %, mems-pitch 1 %, mems-gap 3 %, tilt-height 3 %, lens-diameter 1 %, lens-period 1.5 %,
   lens-pillar-diameter 3 %, pic-grating-pitch 1 %, pic-grating-duty 3 %, pic-spiral-pitch 2 %, pic-cladding 4 %,
@@ -1578,7 +1578,7 @@ it. The cause was not the estimator.
 - **Rules of a task** (from `GET /v1/challenges/um-...`): ONE submission per operator, no restart, **no practice
   id**; budget 600 s and 180 actions; score `1000 q exp(-t / 500)` (t_ref 500, against 900 in 3.2: 2 points a
   second), q = 1 - 0.5 error / tolerance; alarm 50. Locked: the automatic procedures, `misalign`, `seed`,
-  `specimen`, `load`, `unload`. The record also gives the start controls: stage 0.38 to 0.41 mm from the centre,
+  `specimen`, `load`, `unload`. The record also gives the start controls: stage 0.38 to 0.41 mm from the center,
   rot, tilt 0.39 to 0.59 rad, srot, beam shift, defocus, mag 840 to 1160, detector etd or bse, 512x384 or
   1024x768. **That is the start of the hunt tasks** (`tasks.practice_start`), which `Scope.prepare` undoes and
   from which every local run of these protocols has started all along. (I first told the user the five
@@ -1616,7 +1616,7 @@ it. The cause was not the estimator.
 - **No `um-*` run has been started. Each is the user's decision.**
 - Tests: 102 passed, 2 skipped.
 
-### 9.42 First scored runs of 3.3, and what their scores gave away (16 Dec, 14:50 to 15:25)
+### 9.42 First scored runs of 3.3, and what their scores gave away (Dec 16, 14:50 to 15:25)
 
 The user's go at 14:50, and again at 15:05 for the spiral
 redo, the remaining protocols once rehearsed, and the write-up. All runs from a cluster node
@@ -1653,7 +1653,7 @@ Team 6968.25 on seven tasks at 15:22 (leaderboard: five teams, one other with a 
 - The scored sandbox printout shows the duty cycle as "um" times 1e6; it is a ratio (cosmetic, in
   `scripts/sandbox_metrology.py`).
 
-### 9.43 The other nine protocols, a cluster simulator, and the sandbox's stale panel (16 Dec, 15:25 to 17:00)
+### 9.43 The other nine protocols, a cluster simulator, and the sandbox's stale panel (Dec 16, 15:25 to 17:00)
 
 - **Modules written by three agents** (briefs in `scratchpad/um/AGENT_BRIEF.md`; two of the three were cut off by an
   API quota at 15:40 with their modules complete, the third reported):
@@ -1674,7 +1674,7 @@ Team 6968.25 on seven tasks at 15:22 (leaderboard: five teams, one other with a 
   320 runs in 35 minutes. `scripts/sandbox_from_cluster.sh` runs sandbox sessions from there (the Mac's line dropped
   two batches); `score_from_cluster.sh` takes `SBATCH_ARGS` (the debug partition had no node at 16:10).
 - **A sandbox session's panel meters are stale when it opens** (wobble swing 0.9 px at open and 9.5 px after 0.2 s;
-  stigmator shift 58 px, then 0.5 px). `Scope.prepare` aligns the aperture and the stigmator centre from the start
+  stigmator shift 58 px, then 0.5 px). `Scope.prepare` aligns the aperture and the stigmator center from the start
   read-outs, so every sandbox run so far was aligned badly (residual swing 1 to 18 px against 0.1 to 0.5 px in every
   scored run). Most protocols did not care; the pillar diameter did (3 to 7 % off, two nonsense values in 6
   sessions). With `s.wait(0.3)` before the run (`sandbox_metrology.py`): 8 of 8 exact. A task's start read-outs
@@ -1688,7 +1688,7 @@ Team 6968.25 on seven tasks at 15:22 (leaderboard: five teams, one other with a 
   asic-m1-width 993.17, asic-m2-width 993.79, lens-pillar-diameter 993.28, asic-m3-width 994.25. Thirteen tasks
   solved; team 12934.85 at 16:52.
 
-### 9.44 The last two tasks: the server's depth steps as a ruler (16 Dec, 17:00 to 18:00)
+### 9.44 The last two tasks: the server's depth steps as a ruler (Dec 16, 17:00 to 18:00)
 
 All sixteen tasks of 3.3 are solved: team "Brenden" 15915.77 of 16000 at 18:00 (next team 1271.42).
 
@@ -1732,7 +1732,7 @@ All sixteen tasks of 3.3 are solved: team "Brenden" 15915.77 of 16000 at 18:00 (
 - **Without stripes** (the public page; or the server, should the renderer be repaired) both protocols find no
   striped face (share of the folded period under 0.6) and go on to the line protocol: 4 of 4 exact each on the page
   after the change. The check costs one frame (cladding) or two (layer).
-- **What this is worth outside the twin**: nothing. Both answers rest on a rendering artefact and on the generator's
+- **What this is worth outside the twin**: nothing. Both answers rest on a rendering artifact and on the generator's
   steps. It is reported as such in the write-up; the line protocol is the one that would carry over to a real
   instrument, and it is the server that breaks it.
 - Tools: `scripts/tilt_collect.py` and `collect_from_cluster.sh` (frames of tilted walls from sandbox sessions with
@@ -1752,7 +1752,7 @@ All sixteen tasks of 3.3 are solved: team "Brenden" 15915.77 of 16000 at 18:00 (
 - Correction to an earlier count in this section's first draft: the line protocol was within tolerance in 3 of 6
   tilt-height sandbox sessions on the server (not 1), never exact.
 
-### 9.45 After the last scored run: a full board on fresh seeds, and the protocols without the generator's steps (16 Dec, 18:15 to 19:15)
+### 9.45 After the last scored run: a full board on fresh seeds, and the protocols without the generator's steps (Dec 16, 18:15 to 19:15)
 
 No scored run was made in this section. All sessions are sandbox sessions run from the cluster.
 
@@ -1810,11 +1810,11 @@ Also: `scripts/sandbox_from_cluster.sh` passes `SEMHUNT_METROLOGY_SNAP` to the j
 takes a comma list of seeds; `tests/test_um_stripes.py` has 11 tests (suite 125 passed, 2 skipped). The public page
 (no stripes) still gives 4 of 4 exact on both tilted tasks through the edge protocol (seeds 35001 to 35004).
 
-### 9.46 Submission state (16 Dec, evening)
+### 9.46 Submission state (Dec 16, evening)
 
 - **Repository.** `semhunt/` is its own git repository, `github.com/PEEKPerformer/semhunt`, private until the user
   says to publish. It holds both entries: one README section and one folder under `submission/` per challenge.
-  Not tracked: `runs/`, the organisers' page, videos, `scripts/hpc.env` (cluster account and folder; copy
+  Not tracked: `runs/`, the organizers' page, videos, `scripts/hpc.env` (cluster account and folder; copy
   `scripts/hpc.env.example`). Before the first commit every file was scanned for the operator keys, the team
   codes, e-mail addresses, home paths and the cluster account: none left.
 - **The form** (drafted answers are kept outside the repository): https://tally.so/r/rD64k2, one per challenge, links
@@ -1826,7 +1826,7 @@ takes a comma list of seeds; `tests/test_um_stripes.py` has 11 tests (suite 125 
   (3.3) and the narration to read. Still to do, by the user: record the two narrations; then retime
   (`--timing`), lay the voice under (`--audio`), upload to YouTube, make the repository public, fill in the forms.
 
-### 9.47 The rounding-off board, enlarged (16 Dec, 19:40)
+### 9.47 The rounding-off board, enlarged (Dec 16, 19:40)
 
 24 more fresh seeds per task (16001 to 16024), rounding off, final code: 384 of 384 answers within tolerance. With
 the 134 sessions of section 9.45 that makes 518, none outside tolerance:
@@ -1861,14 +1861,14 @@ calibrated on the page, where the scatter was 0.3 nm). The offset was left alone
 the tapered reading cannot be checked in a sandbox. The duty cycle reads +0.15 % on average with no single offset
 that explains it; the spiral pitch is unbiased with 7 nm of scatter.
 
-### 9.48 The scored configuration on 24 more seeds (16 Dec, 20:10)
+### 9.48 The scored configuration on 24 more seeds (Dec 16, 20:10)
 
 Rounding on, final code, seeds 16025 to 16048: 384 of 384 sandbox sessions exact, 24 per task. With the 128 of
 section 9.45 that is 512 of 512 on fresh seeds. Median time of a session on the client's clock 3.7 s (grating
-pitch) to 13.1 s (tilt-height). About 1300 sandbox sessions were run on the organisers' server this evening; no
+pitch) to 13.1 s (tilt-height). About 1300 sandbox sessions were run on the organizers' server this evening; no
 further boards are planned, since nothing in them has failed and the server is shared.
 
-### 9.49 The weakest three on the local page, rounding off (16 Dec, 20:30)
+### 9.49 The weakest three on the local page, rounding off (Dec 16, 20:30)
 
 Seeds 36001 to 36032, stress configuration (dust 1.0, astigmatism 0.3 to 0.95), no server contact: all 96 within
 tolerance. Median error as a share of the tolerance: duty cycle 0.035 (0.11 %), spiral pitch 0.056 (0.11 %),
@@ -1877,7 +1877,7 @@ pillar diameter 0.026 (0.08 %); largest 0.14, 0.32 and 0.12 of the tolerance. Th
 and on the server, and only the pillar diameter is worse on the server (its 0.5 nm offset). A fresh clone of the
 repository installs and tests as the README says: 124 passed, 3 skipped.
 
-### 9.50 A juror's read of the write-ups, and the corrections it led to (16 Dec, 21:00)
+### 9.50 A juror's read of the write-ups, and the corrections it led to (Dec 16, 21:00)
 
 A fresh agent read both summaries, both narrations and the README against this record. What was wrong and is now
 corrected in all of them:
@@ -1901,7 +1901,7 @@ corrected in all of them:
   and period code, a separate hand-written procedure per kind of quantity.
 - Both disclosures say that Claude wrote the code and ran the experiments, and that "I" includes that work.
 
-### 9.51 The hunt tasks without the simulator's regularities (16 Dec, 20:50)
+### 9.51 The hunt tasks without the simulator's regularities (Dec 16, 20:50)
 
 Local page, seeds 37001 to 37032, stress configuration (dust 1.0, astigmatism 0.3 to 0.95), nine tasks, twice:
 as scored, and with `SEMHUNT_SNAP=0` (new: no rounding anywhere), `SEMHUNT_CONE_SNAP=0`, `SEMHUNT_PAD_ENDS=0`,
@@ -1926,10 +1926,10 @@ of the tolerance (cone angle). So the regularities are worth about 50 points of 
 Before publication the repository's history was rewritten (same commits, same final tree) so that no version
 holds the development machine's details, quoted private messages or the full leaderboard screenshots.
 
-### 9.52 Write-ups and videos revised after an outside review (16 Dec, 23:00)
+### 9.52 Write-ups and videos revised after an outside review (Dec 16, 23:00)
 
 The session that built my entry for problem 1.22 reviewed both summaries and both videos against what that
-entry had learnt about hackathon judging. What changed:
+entry had learned about hackathon judging. What changed:
 
 - **Summaries**: about 1,050 words each at 11 pt with 1 in margins (from 1,610 and 1,369 at 10 pt). Each opens
   with what the challenge asks, the result and the one idea. The score tables are a sentence that points to the
@@ -1945,7 +1945,7 @@ entry had learnt about hackathon judging. What changed:
   seconds" for both opening runs (the scores bound the server time at 3.5 s for the hunt and 2.0 s for the lens), 9.2 degrees for the
   cone, and the counts of 9.44, 9.47 and 9.51.
 
-### 9.53 After the scored runs: unseen specimens, a refusal fixed, and a reader for reworded 3.3 tasks (16 Dec, 21:30 to 22:30)
+### 9.53 After the scored runs: unseen specimens, a refusal fixed, and a reader for reworded 3.3 tasks (Dec 16, 21:30 to 22:30)
 
 No server contact in any of this.
 
@@ -1956,7 +1956,7 @@ tolerance (cladding ratio). `runs/board-metro-38k-nosnap.log`.
 
 **The one failure and its repair.** Seed 38018, tilt-height: "top of the wall not found in its frame", no answer.
 The hidden astigmatism was (0.41, 0.44); the three probe frames (stigmators at 0, +0.3 in X, +0.3 in Y) all lay
-0.6 or more from the cancelling setting, and the fit returned (0.50, 0.50), 0.11 off. That is enough to blur a
+0.6 or more from the canceling setting, and the fit returned (0.50, 0.50), 0.11 off. That is enough to blur a
 120 000 x edge frame beyond reading. `tilt_height` now fits the stigmators a second time around the first estimate
 when an edge frame cannot be read (second fit here: (0.431, 0.450), 0.02 off; answer 2.2991 um for a true 2.3), and
 sends the coarse view's thickness if the edge is still not found (here 2.258 um, 1.8 % low, inside the 3 %). After
@@ -1974,14 +1974,14 @@ lists of near-miss kinds in both briefs, so the kinds were known to me; the word
 - Rules as scored, first set: 42 right, 51 abstained, **3 wrong** (whole-lens diameter read as pillar diameter;
   two duty-cycle requests read as pitch), and **5 of 24 outsiders accepted** (the wider gap, a spring beam's width,
   the gap ratio, the waveguide core's width, the passivation opening's side).
-- Rules rewritten (each needs its quantity and structure named and no word pointing at a neighbouring quantity; a
+- Rules rewritten (each needs its quantity and structure named and no word pointing at a neighboring quantity; a
   count, an angle, a diagonal or an inverse ratio switches every rule off): first set 36 right, 60 abstained, 0
   wrong, 24 of 24 refused. These numbers are not a test: the rules were changed on this set.
 - New `plan_um_with_model` (the sixteen protocols described to the model with what each does not give; its answer
   checked against the specimen and against length or ratio): first set 96 of 96 right, 24 of 24 refused.
 - **Second set, written and read after the rules were frozen**: rules alone 43 right, 37 abstained, 0 wrong, 47 of
   48 outsiders refused; rules then model 80 of 80 right, 47 of 48 refused, every unit read (m, um, nm, ratio). The
-  one acceptance: "the overall width of the whole M1 band" read as the M1 track width. Rule tightened afterwards;
+  one acceptance: "the overall width of the whole M1 band" read as the M1 track width. Rule tightened afterward;
   both sets now read without error.
 - Model: `sonnet` through the `claude` command line, one call per abstention, replies cached in
   `runs/um_reader_replies.json`. `scripts/um_reader_eval.py` repeats all of it; `python -m semhunt.planner "<text>"`
@@ -1989,7 +1989,7 @@ lists of near-miss kinds in both briefs, so the kinds were known to me; the word
 
 A fresh clone of commit 55d6afc installs and tests as the README says (124 passed, 3 skipped).
 
-### 9.54 The nine hunts once more: a pointed pillar, and near misses for the 3.2 reader (16 Dec, 22:30 to 23:15)
+### 9.54 The nine hunts once more: a pointed pillar, and near misses for the 3.2 reader (Dec 16, 22:30 to 23:15)
 
 No server contact.
 
@@ -2021,7 +2021,7 @@ After that, both sets: rules alone 75 of 135 named, none wrong, 62 of 62 outside
 of 135 named, 62 of 62 refused, every unit read. The second set's outsider count is not a held-out figure any
 more; its 54 real tasks were read right before and after. `scripts/um_reader_eval.py --hunt` repeats it.
 
-### 9.55 Full reruns after the repairs, and two more found by them (16 Dec, 23:15 to 23:50)
+### 9.55 Full reruns after the repairs, and two more found by them (Dec 16, 23:15 to 23:50)
 
 No server contact. Rounding and shortcuts off throughout.
 
@@ -2049,7 +2049,7 @@ made with one or two passes.
 `scripts/scoreboard.py` now prints, per task, the mean and spread of the signed error and how many answers were
 high, and stores the fitted blur: a measurement whose errors all point one way has something left to calibrate.
 
-### 9.56 Signed errors, and astigmatism beyond the rehearsed range (16 Dec, 22:05 to 22:25)
+### 9.56 Signed errors, and astigmatism beyond the rehearsed range (Dec 16, 22:05 to 22:25)
 
 No server contact. Rounding and shortcuts off.
 
@@ -2070,7 +2070,7 @@ or 1.0). The instrument refuses a hidden value with a component beyond 1, so 80 
   If the frames are only noisy the fourth frame does not help and the refusal stands (one frame spent).
 - track-crack, seed 49003 (hidden (0.79, 0.94), 1.22 from zero): the fit returned (-0.01, -0.11) with 451 modes and
   the wider fit agreed with it; the answer view was not sharp. Widening the search to the stigmators' corners
-  (1.42) did not change it: with every probe frame more than 0.9 from the cancelling setting the misfit has no
+  (1.42) did not change it: with every probe frame more than 0.9 from the canceling setting the misfit has no
   minimum near the truth. **Left as it is**: more than twice the server's value, and the repair (probe frames at
   distant settings) would change `Scope.stigmate`, which the scored hunts use and which I cannot rehearse on the
   server again.
@@ -2089,7 +2089,7 @@ Tally of local specimens rehearsed since the scored runs with rounding and short
 9.53 to 9.56, none of them used to set anything: measurements 512 + 640 + 384 of the same, hunts 288 of 288, plus
 the single-task sets above.
 
-### 9.57 Measurements on specimens that also carry defects (16 Dec, 22:25 to 22:30)
+### 9.57 Measurements on specimens that also carry defects (Dec 16, 22:25 to 22:30)
 
 The 3.3 rehearsals had used clean specimens. With every defect of the hunt challenge switched on as well (loose
 particle, pad crack, gap particle, track break, track short, etched patch; seeds 54001 to 54016, astigmatism 0.3
@@ -2098,7 +2098,7 @@ conical pillars (4 to 10 degrees), an unetched patch and a particle on the metal
 lens measurements 48 of 48; the pillar diameter, which the generator defines at half height, reads 0.11 % low on
 average (sd 0.27 %, tolerance 3 %). No server contact.
 
-### 9.58 Other misalignments, the comb gap's sign, and a ring of stigmator probes for the cone (16 Dec, 22:30 to 22:42)
+### 9.58 Other misalignments, the comb gap's sign, and a ring of stigmator probes for the cone (Dec 16, 22:30 to 22:42)
 
 No server contact. Rounding and shortcuts off.
 
@@ -2107,14 +2107,14 @@ No server contact. Rounding and shortcuts off.
 0.95 to 3.0 um has a tolerance of 28 to 90 nm, so a correction would move the score by less than a point. Not
 corrected.
 
-**The column's other hidden misalignments made larger** (aperture P0, stigmator centre SC0, gun tilt G0 and gun
+**The column's other hidden misalignments made larger** (aperture P0, stigmator center SC0, gun tilt G0 and gun
 shift GS0 at 0.83, 0.83, 0.53 and 0.52 from zero; the rehearsals draw 0.40 to 0.55 and 0.30 to 0.365). Sixteen
 measurements on 56001 to 56012: 192 of 192, largest error 0.14 of the tolerance. Nine hunts on 57001 to 57012: 107
 of 108. The miss does not depend on those misalignments: it fails the same way with the usual ones.
 
 **The miss: cone-angle, seed 57010** (pitch 370 nm, hidden astigmatism (0.65, -0.67)). The probe is 250 nm wide
-per unit of uncancelled astigmatism, and the five first-pass frames (stigmators at zero and at +-0.3 on each axis)
-are all 0.75 or more from the cancelling setting, so none shows the lattice. The fit had 77 modes of dust and
+per unit of uncanceled astigmatism, and the five first-pass frames (stigmators at zero and at +-0.3 on each axis)
+are all 0.75 or more from the canceling setting, so none shows the lattice. The fit had 77 modes of dust and
 noise, estimated (0.14, -0.16), and the later passes wandered ((0.10, -0.30), then (-0.27, 0.05)); the lattice
 pitch was read as 745 nm and 16.1 degrees sent for 5.8. The repeated passes of 9.56 do not help when the first
 estimate points the wrong way; seed 51014 was the lucky case of the same cause.
@@ -2122,7 +2122,7 @@ estimate points the wrong way; seed 51014 was the lucky case of the same cause.
 **Repair** (`cone.ring_rescue`, local route only, `SEMHUNT_CONE_RING=0` switches it off): when the first pass has
 fewer than 120 modes after its five frames, eight more frames at stigmator settings on a ring of 0.7 around zero,
 and one fit of all thirteen over the wide range. With the five, the ring puts a frame within 0.45 of the
-cancelling setting anywhere in the stigmators' range, and one sharp frame is enough. Seed 57010: (0.652, -0.678)
+canceling setting anywhere in the stigmators' range, and one sharp frame is enough. Seed 57010: (0.652, -0.678)
 from the ring against a true (0.649, -0.674), then 5.802 degrees for 5.8. Seed 51014: 8.87 for 8.9. Seed 43031:
 5.003 for 5.0. The eight frames are 16 calls, about 3 s on the server's clock (which counts calls and computing,
 not the simulated beam time): 0.4 % of that run's score.
@@ -2138,7 +2138,7 @@ So the ring removes the failure and halves the worst error where the astigmatism
 specimens that did not need it, and does nothing at the server's astigmatism. The scored server route is unchanged
 (the only edit to shared code is one more key, `spot_px`, in what `Scope.stigmate` returns).
 
-### 9.59 Both challenges in full after the repairs of 9.56 to 9.58 (16 Dec, 22:42 to 22:49)
+### 9.59 Both challenges in full after the repairs of 9.56 to 9.58 (Dec 16, 22:42 to 22:49)
 
 Rounding and shortcuts off, heavy dust, hidden astigmatism 0.3 to 1.0, specimens not seen before. No server
 contact.
@@ -2157,7 +2157,7 @@ Known limits, as they stand: a track break under an astigmatism of 1.22 (9.56, o
 most directions); the cone repairs of 9.55 to 9.58 act on the local route only, the server route being the one
 that was scored.
 
-### 9.60 Where the measurement points go, and two recalibrations (16 Dec, 22:49 to 23:30)
+### 9.60 Where the measurement points go, and two recalibrations (Dec 16, 22:49 to 23:30)
 
 No server contact. All of this concerns the value as fitted (rounding off); with rounding on, the comb and spiral
 answers are exact as before (64 of 64 each on new seeds).
@@ -2202,7 +2202,7 @@ A correction to my own bookkeeping: the board's clock is the server's (0.2 s a c
 simulated beam time. By the board, the 353 points lost on 60001 to 60020 are 245 to accuracy and 108 to time,
 about 3.4 s a task, so averaging more frames is cheap wherever the error is noise.
 
-### 9.61 Comb pitch: one bank with no period was averaged in (16 Dec, 23:15 to 23:31)
+### 9.61 Comb pitch: one bank with no period was averaged in (Dec 16, 23:15 to 23:31)
 
 The rehearsal of all sixteen after 9.60 (74001 to 74032, rounding off): 511 of 512, expected 15700 of 16000. With
 rounding on (74001 to 74016): 255 of 256, expected 15836. The miss in both is mems-pitch, seed 74016, and it has
@@ -2213,10 +2213,10 @@ that mean by more than 2 %.
 
 Over 192 specimens (74001 to 74096, 75001 to 75096) the 383 right bank periods have a quality of 0.37 to 0.58 and
 that one wrong period is the only one below. A bank whose quality is under half the better bank's is now left
-out. Afterwards: 96 of 96 and 96 of 96 on those seeds, 128 of 128 on 76001 to 76128, largest error 0.18 of the
+out. Afterward: 96 of 96 and 96 of 96 on those seeds, 128 of 128 on 76001 to 76128, largest error 0.18 of the
 tolerance. This one would have cost a scored run on the server too, about one specimen in 200.
 
-### 9.62 Both challenges on 128 new specimens a task, and a check of the fine thickness (16 Dec, 23:31 to 17 Dec, 00:06)
+### 9.62 Both challenges on 128 new specimens a task, and a check of the fine thickness (Dec 16, 23:Dec 31 to 17, 00:06)
 
 To find failures rarer than one in a hundred: 3200 runs, rounding and shortcuts off, heavy dust, hidden
 astigmatism 0.3 to 0.95. No server contact.
@@ -2236,11 +2236,11 @@ around the first estimate and both edges read again. The second reading stands i
 or with the first reading to 0.02 um (then the coarse view is the one that is off); otherwise the coarse value is
 sent. Seed 77051: second fit (0.944, 0.125) against a true (0.924, 0.113), 2.196 um, 0.18 % off.
 
-Afterwards, tilt-height alone: 96 of 96 on 72001 to 72096, 128 of 128 on 77001 to 77128, 128 of 128 on 79001 to
+Afterward, tilt-height alone: 96 of 96 on 72001 to 72096, 128 of 128 on 77001 to 77128, 128 of 128 on 79001 to
 79128 (new), largest error 0.18 of the tolerance; with rounding on, 64 of 64 exact. This is the line route, the
 one the public page takes; on the server the stripes give the thickness and nothing here is reached.
 
-### 9.63 The as-scored configuration on 128 new specimens a task (17 Dec, 00:06 to 00:38)
+### 9.63 The as-scored configuration on 128 new specimens a task (Dec 17, 00:06 to 00:38)
 
 Rounding and shortcuts on, as in the scored runs; heavy dust, hidden astigmatism 0.3 to 0.95. No server contact.
 
@@ -2254,7 +2254,7 @@ the gaps alternate, so the overview's period was sent, and that was 0.5 and 0.4 
 step. The close view was right to 0.005 and 0.02 %. With three fingers the close value is now taken when it
 agrees with the overview within 1 % (a skipped finger would move it by half a period), the rising and the falling
 edges give the same distance within 0.05 um (an edge moved by dust would not), and the two gaps differ. Same
-seeds afterwards: largest error 0.10 of the tolerance, mean score 991.5 to 995.2. Fitted mode, 76001 to 76128:
+seeds afterward: largest error 0.10 of the tolerance, mean score 991.5 to 995.2. Fitted mode, 76001 to 76128:
 largest 0.175 to 0.099. New seeds 82001 to 82128: 128 of 128 in both modes.
 
 **Seen and not repaired: comb gap, seed 80042** (0.35 of the tolerance, 1.0 % off; the width comes out exact after
@@ -2263,7 +2263,7 @@ other comb over an opened back side in 141 runs, although its floor is as dark a
 stigmators were right to 0.005. Its edges are wider than theirs (0.095 um against 0.074 to 0.082 with good
 stigmators), which points at focus on this 14.5 um layer, the thickest the generator draws; not followed up.
 
-### 9.64 As scored, under the server's own conditions (17 Dec, 00:38 to 01:04)
+### 9.64 As scored, under the server's own conditions (Dec 17, 00:38 to 01:04)
 
 Rounding and shortcuts on, hidden astigmatism 0.54 (the size the server's practice tasks have), light dust, 128
 new specimens a task. No server contact.
@@ -2276,7 +2276,7 @@ new specimens a task. No server contact.
 For comparison, the scored runs: 15915.77 of 16000 and 8965.15 of 9000 as a team (best of three operators a task),
 against these single-operator expectations of 15895 and 8932.
 
-### 9.65 Specimens from outside the generator's ranges (17 Dec, 01:05 to 05:10)
+### 9.65 Specimens from outside the generator's ranges (Dec 17, 01:05 to 05:10)
 
 Every rehearsal so far drew its specimens from the ranges of the public page's generator. A protocol can pass
 all of them and still have those ranges built in. `--cfg '{"opts": {...}}` widens any generator range by name, so I drew specimens from wider ones (rounding
@@ -2306,10 +2306,10 @@ pitch 29, duty cycle 27, spiral 31, cladding 26, pad 31, lens period 31 of 32; t
     closing rehearsal caught it: a blurred 8 um measurement frame of a 0.49 um lattice was divided to 1.66 um with
     the axes 20 % apart. The division is now confined to the 20 um period frame.
 - *A frame of fixed size or place.* The gap frame holds one finger of a comb of 27 um pitch or more (a second
-  frame is centred on that finger); a spiral of three turns and 6 um pitch is taller than its frame (a wider
+  frame is centered on that finger); a spiral of three turns and 6 um pitch is taller than its frame (a wider
   view); a sensor with long fingers puts the window's wall outside the overview (a wider overview); a pad of 41 um
   was under the survey's size limit (any filled square of 25 to 200 um when the usual search finds none).
-- *A crash.* `line_centre` could return a result marked ok without a centre when its window left the profile after
+- *A crash.* `line_center` could return a result marked ok without a center when its window left the profile after
   the first step, and the cladding task died on it twice in a row. It now reports failure.
 - *A wrong value where no value should be sent.* The cladding's two lines are read in one frame of 3.4 um: under
   0.75 um their windows overlap (8 % low at 0.7 um) and above 2.75 um the top edge leaves the frame (3.0 um read as
@@ -2336,7 +2336,7 @@ pitch 29, duty cycle 27, spiral 31, cladding 26, pad 31, lens period 31 of 32; t
 | lens-pillar-diameter | period 0.30 to 0.80 um, fill 0.35 to 0.65 | period 0.25 to 0.95 um, fill 0.25 to 0.75 | 64 of 64 |
 
 The last wide rehearsal (96001 to 96464, 64 new specimens a task): 1020 of 1024. Three of the four misses were
-repaired afterwards (the comb pitch's third frame and the two pillar repairs below) and those tasks run again:
+repaired afterward (the comb pitch's third frame and the two pillar repairs below) and those tasks run again:
 1023 of 1024, the one left being the refusal at 0.3 um of oxide.
 
 **In range, after all of it** (128 new specimens a task, hidden astigmatism 0.3 to 0.95, heavy dust).
@@ -2352,7 +2352,7 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
     18 pillars), a second field was folded in because the first had few pillars, and the mean of the two was sent
     (0.086 um for 0.176). A frame whose two lattice axes differ by more than 0.4 % is now left out (0.75 % there;
     0.11 % at most in 115 good frames), and when two fields give different periods a third decides: exact.
-  - Afterwards the pillar diameter gave 128 of 128 on these specimens, 128 of 128 on 128 more (99101 to 99228)
+  - Afterward the pillar diameter gave 128 of 128 on these specimens, 128 of 128 on 128 more (99101 to 99228)
     and 128 of 128 under the server's conditions (83001 to 83128, 22.6 calls as before). With that, the as-scored
     rehearsal stands at 2048 of 2048, expected 15891 of 16000.
 - As fitted (98001 to 98128): 2048 of 2048, expected 15734 of 16000 (15720 on the last such rehearsal, 9.62).
@@ -2380,7 +2380,7 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
     all sixteen and two more than the next set). In 440 further runs (105001 to 108110) the blocks split in four;
     with the two above that is six specimens, and all six come out within 0.5 % (10 of 16 blocks in four of them,
     14 in two; in one the smaller group was the low one, so "take the lower" would not do).
-  - Afterwards: 440 of 440 as fitted on those runs (largest error 0.30 of the tolerance), and 128 of 128 as scored
+  - Afterward: 440 of 440 as fitted on those runs (largest error 0.30 of the tolerance), and 128 of 128 as scored
     on each of the two server-like sets, with 30.1 to 30.2 calls as before. With that both stand at 2048 of 2048,
     expected 15892 and 15894 of 16000.
   - This is the line route, which only the public page takes: the server's walls are striped and are read by
@@ -2415,7 +2415,7 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
 
 None of this touches the hunts: no function changed here is used by a 3.2 solver.
 
-### 9.66 The nine hunts on new specimens: two repairs (17 Dec, 05:06 to 06:00)
+### 9.66 The nine hunts on new specimens: two repairs (Dec 17, 05:06 to 06:00)
 
 The hunts had seen no new specimens since 9.64. Two rehearsals with the code of `31faafe`, 128 new specimens a task
 (no server contact): under the server's conditions (112001 to 112128) 1150 of 1152, and with astigmatism 0.3 to
@@ -2423,7 +2423,7 @@ The hunts had seen no new specimens since 9.64. Two rehearsals with the code of 
 
 - **track-crack, 112077 and 112128: "target too small in the image".** The position was right both times (4 and
   7 nm off). On both specimens the only strong dip of the survey is the break, and a hairline crack on the line
-  beside it fails the neighbours check (0.60 and 0.66 against a limit of 0.6). The solver then finishes the survey
+  beside it fails the neighbors check (0.60 and 0.66 against a limit of 0.6). The solver then finishes the survey
   it had cut short, finds no other candidate and answers the best one seen, which is right. But the rest of the
   survey leaves the microscope at the survey's settings (mag 1600), and only a visit to a new candidate changed
   them back: the answer frame was taken at mag 1600, where the break spans 4 to 6 px and the page wants 15. The
@@ -2438,17 +2438,17 @@ The hunts had seen no new specimens since 9.64. Two rehearsals with the code of 
   holds the peak is used: 5 nm off, diameter 0.49 um. New test `tests/test_gap_particle.py` (fails on the code
   before).
 
-Afterwards both tasks are 128 of 128 on both sets, with the median, 90th percentile and largest error of the other
+Afterward both tasks are 128 of 128 on both sets, with the median, 90th percentile and largest error of the other
 runs unchanged, so the two rehearsals stand at 1152 of 1152.
 
 Two more with the repaired code (`0660ecc`), 128 new specimens a task: under the server's conditions (114001 to
 114128) 1152 of 1152, expected 8937 of 9000; with astigmatism 0.3 to 0.95 and all the dust (115001 to 115128) 1152
 of 1152, expected 8933. The largest error was 0.31 of the tolerance (a cone angle and a track short).
 
-### 9.67 The hunts on targets and layouts outside the generator's ranges (17 Dec, 05:58 to 06:40)
+### 9.67 The hunts on targets and layouts outside the generator's ranges (Dec 17, 05:58 to 06:40)
 
 The hunts had only met targets from the generator's ranges and the server's (9.8). Fitted values, astigmatism
-0.3 to 0.95, all the dust, no server contact. Ranges drawn (generator's in brackets): particle 3 to 14 um (5 to 10);
+0.3 to 0.95, all the dust, no server contact. Ranges drawn (generator's in parentheses): particle 3 to 14 um (5 to 10);
 pad slot width 0.3 to 2.2 um (0.5 to 1.5) and length 8 to 50 um (15 to 35) on pads of 45 to 105 um (60 to 90);
 track break 0.2 to 0.9 um (0.3 to 0.6) and short 0.8 to 3.0 um (1.2 to 2.2) on M4 lines of 0.4 to 1.6 um; patch 15
 to 70 um (30 to 50); gap particle 0.2 to 0.9 um (0.3 to 0.7) in gaps of 0.5 to 4.0 um; cone 2 to 14 degrees (4 to
@@ -2460,21 +2460,41 @@ First pass, 48 specimens a task (116001 to 116648): 430 of 432, and two more pad
   rim shows as a streak in the dark row beside the rim and scored 46.8 (noise about 5). The answer frame measured a
   0.17 um "particle" there, above the 0.15 um limit, and the true 0.21 um particle was 263 um away in another bank.
   The page puts the particle in the middle of its gap. `rim_distance` gives the distance from the candidate's
-  centre to the nearest rim row: 0.29 um or more for the true particle in 560 runs (320 in range, 240 wide; 0.38 in
+  center to the nearest rim row: 0.29 um or more for the true particle in 560 runs (320 in range, 240 wide; 0.38 in
   range), 0.03 um for the kink. A candidate under `RIM_MIN_UM` = 0.12 um is not confirmed and the survey goes on:
-  2.5 nm off afterwards. This is the same object as the miss of 9.66 one magnification earlier, and nothing about
+  2.5 nm off afterward. This is the same object as the miss of 9.66 one magnification earlier, and nothing about
   it needs an out-of-range specimen.
 - **pad-crack 127036 and 128052: no pad found in the pad-by-pad frames.** A 0.35 um slot does not show at the
   survey's pixel (0.41 um), so the pad-by-pad pass has to find it, and on pads of 96 and 103 um that pass found no
-  pad: with the ends of the neighbouring pads, gold covers more than half of a 164 x 123 um frame, `levels` took the
+  pad: with the ends of the neighboring pads, gold covers more than half of a 164 x 123 um frame, `levels` took the
   frame's median for the background, and the median was gold. In `find_pads` the background is now the median of
-  what is not gold when that happens (`gold_may_fill`; `find_sensor` is unchanged). 3 and 13 nm off afterwards.
+  what is not gold when that happens (`gold_may_fill`; `find_sensor` is unchanged). 3 and 13 nm off afterward.
   New test in `tests/test_pad_slot.py` (fails on the code before).
 - **pad-crack 116116 is not a miss of the solver.** My first ranges let the slot be longer than its pad, which the
-  page's layout rule excludes (`crackOff` spans `pad - length - 16`); the scored point is then not the centre of the
+  page's layout rule excludes (`crackOff` spans `pad - length - 16`); the scored point is then not the center of the
   slot one sees. The ranges were split so that the slot fits: length to 28 um on pads from 45 um, and to 50 um on
   pads from 70 um.
 
-Afterwards. In range, the two changed hunts on the sets of 9.66 (112001 to 112128 under the server's conditions,
+Afterward. In range, the two changed hunts on the sets of 9.66 (112001 to 112128 under the server's conditions,
 113001 to 113128): 128 of 128 each on both, every error statistic as before. Wide ranges, 96 new specimens a task
 (129001 to 129796, pad-crack twice): 960 of 960. The largest error was 0.42 of the tolerance (a cone angle).
+
+Closing rehearsal of the nine hunts with that code (`a0a1304`), 128 new specimens a task under the server's
+conditions (130001 to 130128): 1152 of 1152, expected 8932 of 9000.
+
+### 9.68 American English throughout (Dec 17, 06:45 to 07:15)
+
+The user asked for American English in everything. What was done, by script over the tracked text files and then by
+hand:
+
+- Spelling in the prose, the comments, the videos' text and narration, and in the code's own names (`center`,
+  `neighbors`, `_row_normalized`, `particle_center`, `from_center_px`, frame and decision names such as "centered on
+  the break", the switch `SEMHUNT_SHORT_CENTERED`). A trace written before this has the earlier names.
+- Dates are month first (Dec 16; December 16, 2026).
+- Left as they were: the server's task wording where it is quoted, the guide where it is quoted, the page's own names
+  (`stigCentre`, `autoStigCentre`), the wordings in `tests/test_planner.py` (they stand for what a server may send),
+  and the patterns of `planner.py`, which read both spellings.
+- Both summaries rebuilt (two pages each). Both videos rendered again on the same timing and voice; one title
+  changed on screen ("organizers"), and the draft voice still says "afterwards" where the script now has
+  "afterward".
+- Checked: 141 tests; nine hunts and sixteen measurements on eight local specimens each, all accepted (200 of 200).

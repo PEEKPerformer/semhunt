@@ -29,4 +29,4 @@ with PageSim(PAGE) as sim:
             fs = ml.fit_square(f, xx.mean(), yy.mean(), math.sqrt(reg.sum()), ang, dark=False)
             preview(f.img, f"{out}/s{seed}_srot{sr}.png", size=(512, 384))
             print(seed, sr, "angle", round(math.degrees(ang), 2), "side", [round(s * f.pix / S - 1, 5) for s in fs["sides"]], "mean", round(fs["side"] * f.pix / S - 1, 5),
-                  "centre px", round(fs["u"] - f.cu, 2), round(fs["v"] - f.cv, 2), "rms", np.round(fs["rms"], 3), "pix", round(f.pix, 4), flush=True)
+                  "center px", round(fs["u"] - f.cu, 2), round(fs["v"] - f.cv, 2), "rms", np.round(fs["rms"], 3), "pix", round(f.pix, 4), flush=True)
