@@ -2415,7 +2415,7 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
 
 None of this touches the hunts: no function changed here is used by a 3.2 solver.
 
-### 9.66 The nine hunts on new specimens: two repairs (17 Dec, 05:06 to 05:50)
+### 9.66 The nine hunts on new specimens: two repairs (17 Dec, 05:06 to 06:00)
 
 The hunts had seen no new specimens since 9.64. Two rehearsals with the code of `31faafe`, 128 new specimens a task
 (no server contact): under the server's conditions (112001 to 112128) 1150 of 1152, and with astigmatism 0.3 to
@@ -2440,3 +2440,7 @@ The hunts had seen no new specimens since 9.64. Two rehearsals with the code of 
 
 Afterwards both tasks are 128 of 128 on both sets, with the median, 90th percentile and largest error of the other
 runs unchanged, so the two rehearsals stand at 1152 of 1152.
+
+Two more with the repaired code (`0660ecc`), 128 new specimens a task: under the server's conditions (114001 to
+114128) 1152 of 1152, expected 8937 of 9000; with astigmatism 0.3 to 0.95 and all the dust (115001 to 115128) 1152
+of 1152, expected 8933. The largest error was 0.31 of the tolerance (a cone angle and a track short).

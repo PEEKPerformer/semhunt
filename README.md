@@ -148,7 +148,8 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   the dust): 1150 and 1151 of 1152. Two crack hunts had the right position and were refused as "too small in the
   image": after a survey that had to be resumed, the answer frame was taken at the survey's magnification. One
   particle hunt was 0.47 um off because a kink of a finger's bright rim beside the particle was taken for it. Both
-  are repaired, and both rehearsals stand at 1152 of 1152.
+  are repaired, and both rehearsals stand at 1152 of 1152. Two further rehearsals on new specimens with the
+  repaired code: 1152 of 1152 each (expected 8937 and 8933 of 9000).
 
 ### What is specific to the simulator
 
