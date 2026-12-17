@@ -3,7 +3,7 @@
 What to say, shot by shot. Generated from `scripts/video/script_32.json` by `scripts/video/build.py`; edit the
 JSON, not this file.
 
-Total 400 words. The draft with the synthetic voice runs 2:40.
+Total 407 words. The draft with the synthetic voice runs 2:42.
 
 - Leave about one second of silence between shots, and no long pause inside one.
 - Keep the order of ideas inside each shot: the drawings appear when their phrase is spoken.
@@ -21,9 +21,9 @@ About a point is lost for every second on the server's clock, and a language mod
 
 *On screen, in order: the scoring rule and its curve; a point a second; an agent loop that asks a model at every step; a time line split where the clock starts*
 
-## Shot 3: steps (about 28 s in the draft)
+## Shot 3: steps (about 35 s in the draft)
 
-Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the center, for nine hundred and ninety-six points.
+Here is that hunt again. These are the steps I'd take at the SEM myself, in about a thousandth of the time. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the center, for nine hundred and ninety-six points.
 
 *On screen, in order: three meters settle (no image); the three test frames, enlarged; the survey with the particle ringed; the close view and the score*
 
@@ -45,8 +45,8 @@ Three answers are rounded to the simulator's grid. With every such shortcut off,
 
 *On screen, in order: tested without the simulator's shortcuts: expected score with and without them; the takeaway; fabs run recipes, here an agent wrote them*
 
-## Shot 7: next (about 24 s in the draft)
+## Shot 7: next (about 19 s in the draft)
 
-Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope. The code and the lab record are in the repository.
+Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope.
 
 *On screen, in order: what comes next: a toolkit of protocols; an LLM adapts them before the clock; a decision model picks while it runs; what the simulator buys; the repository*

@@ -29,7 +29,7 @@
   },
   {
    "id": "steps",
-   "narration": "Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the center, for nine hundred and ninety-six points.",
+   "narration": "Here is that hunt again. These are the steps I'd take at the SEM myself, in about a thousandth of the time. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the center, for nine hundred and ninety-six points.",
    "cues": {
     "one": "First the script",
     "noimage": "no image",
@@ -76,14 +76,14 @@
   },
   {
    "id": "next",
-   "narration": "Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope. The code and the lab record are in the repository.",
+   "narration": "Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope.",
    "cues": {
     "toolkit": "a toolkit",
     "llm": "an LLM adapts",
     "pick": "a fast decision model",
     "sim": "A faithful simulator",
     "shortcut": "each shortcut",
-    "repo": "The code and the lab record"
+    "repo": "where it differs"
    },
    "screen": "what comes next: a toolkit of protocols; an LLM adapts them before the clock; a decision model picks while it runs; what the simulator buys; the repository"
   }

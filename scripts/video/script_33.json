@@ -19,19 +19,19 @@
   },
   {
    "id": "edge",
-   "narration": "Claude, as a coding agent, wrote and rehearsed the procedures beforehand. A plain script aligns the column from the instrument's read-outs, then takes one or two frames. The simulator draws every edge along a pixel row, so every column samples it at the same place. The script turns the scan by two or three degrees, as in a slanted-edge test. Now each column cuts the edge at a different height, and averaging along it places the edge to a fraction of a pixel.",
+   "narration": "Claude wrote and rehearsed the procedures beforehand. A plain script aligns the column from the instrument's read-outs, then takes one or two frames. The simulator draws every edge along a pixel row, so every column samples it at the same place. The script turns the scan by two or three degrees, as in a slanted-edge test. Averaging along the edge then places it to a fraction of a pixel.",
    "cues": {
     "align": "A plain script aligns",
     "frames": "then takes one or two",
     "row": "The simulator draws",
     "turn": "The script turns the scan",
-    "avg": "averaging along it"
+    "avg": "Averaging along the edge"
    },
    "screen": "the comb fingers of the pitch run; a pixel grid with an edge along a row; the edge turned; one dot per column; a pixel row drawn across the frame"
   },
   {
    "id": "buried",
-   "narration": "Widths, gaps and pitches on four chips are all read that way. Buried structures, like this spiral and this bond pad, are imaged at thirty kilovolts with the backscatter detector.",
+   "narration": "Widths, gaps and pitches on four chips are all read that way. Buried structures, like this spiral and this bond pad, are imaged at thirty kilovolts with the backscatter detector. These are the choices I'd make at the SEM myself, in about a thousandth of the time.",
    "cues": {
     "buried": "Buried structures",
     "pad": "this bond pad"
@@ -83,14 +83,14 @@
   },
   {
    "id": "next",
-   "narration": "Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope. The code and the lab record are in the repository.",
+   "narration": "Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope.",
    "cues": {
     "toolkit": "a toolkit",
     "llm": "an LLM adapts",
     "pick": "a fast decision model",
     "sim": "A faithful simulator",
     "shortcut": "each shortcut",
-    "repo": "The code and the lab record"
+    "repo": "where it differs"
    },
    "screen": "what comes next: a toolkit of protocols; an LLM adapts them before the clock; a decision model picks while it runs; what the simulator buys; the repository"
   }
