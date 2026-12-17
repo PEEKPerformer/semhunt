@@ -1,5 +1,5 @@
 ---
-title-meta: "A scripted operator for the SEM defect hunt"
+title-meta: "An agent-written operator for the SEM defect hunt"
 author-meta: "Brenden Ferland"
 geometry: margin=1in
 fontsize: 11pt
@@ -12,45 +12,47 @@ header-includes:
   - \setlength{\belowcaptionskip}{-6pt}
 ---
 
-# A scripted operator for the SEM defect hunt
+# An agent-written operator for the SEM defect hunt
 
 **ML for Microscopy Hackathon 3, challenge 3.2: Universal SEM Defect Hunt Agent.**\
-Brenden Ferland, University of Connecticut (team Brenden). December 16, 2026.
+Brenden Ferland, University of Connecticut (team Brenden). December 17, 2026.
 
-## What this is
+## Result
 
-Challenge 3.2 asks an agent to operate a simulated SEM through an API, find a defect on a chip, and report
-where it is or how large it is. The nine tasks include a loose particle, a break in a metal track and the
-sidewall angle of a pillar. Each operator, meaning one registered API key, gets one scored attempt per task. A
-task scores `1000 q exp(-t/900)`, where `q` falls from 1 to 0.5 as the error reaches the tolerance and `t` is
-the server's clock in seconds.
+**First of 16 teams, with 8965.15 of 9000 points** (leaderboard of December 17, 2:30 PM EST; the best human
+team has 8529). A script that an AI coding agent, Claude, wrote and rehearsed operated the microscope; no language
+model ran during a run. It ran the nine tasks once under each of three registered agent keys, on the same
+nine specimens: all 27 answers were accepted, and the team score takes the best of the three per task (993.49
+to 997.99, in 1.3 to 5 s per run). The sidewall-angle task, which three teams have solved, scored 996.21. With
+every simulator-specific shortcut switched off, 288 of 288 local runs were still accepted, for an
+expected 8888.
 
-My three agent operators each ran the nine tasks once, on the same nine specimens, and all 27 answers were
-accepted. The team score, which takes the best operator per task, is **8965.15 of 9000**. Each task scored
-between 993.49 and 997.99; the table is in the repository's README. At least 24 of the 35 missing
-points are time on the clock.
+The challenge: operate a simulated SEM through an API, find a defect on a chip (a particle, a break in a metal
+track, a slot in a bond pad and six more) and report its place or size, with one scored attempt per task and
+key. The score is `1000 q exp(-t/900)`: `q` falls from 1 to 0.5 as the error reaches the tolerance, and `t`
+is the server's clock in seconds.
 
-The idea came from the scoring rule. The clock runs during every round trip and while the client computes, so
-an agent that thinks between actions pays about 1.1 points a second. I kept the language model out of the
-timed loop: Claude wrote a fixed measurement protocol for each task beforehand and rehearsed it, and during a
-run a plain script carries it out in 10 to 28 calls.
+## The idea: the agent writes the recipe, and a script runs it
 
-Three of those answers are rounded to the simulator's parameter grid, and others use regularities of its
-specimen generator (see Limits). With all of that switched off, 288 of 288 runs on a local copy of the
-simulator were still accepted, for an expected 8888 of 9000 against 8941.
+An agent that thinks between actions pays about 1.1 points a second, so I moved the agent's work in front of
+the clock. Claude, as a coding agent under my direction, designed a measurement protocol for each task, rehearsed it on thousands of simulated specimens, repaired what
+failed and made the scored runs. During a run a plain script carries the protocol out in 10 to 28 calls, and
+no language model is called. Production SEMs in a fab already work this way: an engineer writes a recipe and
+the tool runs it. Here the agent was the engineer, and it wrote nine recipes within two days of the kickoff. The approach
+fits when tasks are known beforehand, a faithful simulator is public and time is scored; on a task without a
+recipe the script can only refuse.
 
 ## How it works
 
-Every task uses the same four steps. The figure follows one task through them.
+Every task uses the same four steps, in an order that suits it. The figure follows one task through them.
 
-![One scored task, the diameter of a loose particle (997.01 points), in frames of its own run. The survey finds the particle (a). Its rim is blurred by the hidden astigmatism (b), a frame with the stigmator moved measures it (c), and the corrected view gives the answer (d).](fig_steps.png){width=100%}
+![One scored task, the diameter of a loose particle (997.01 points), in frames of its own run. The survey finds the particle (a). Its rim is blurred by the hidden astigmatism (b), a frame with the stigmator moved measures it (c), and the corrected view gives the answer (d).](fig_steps.png){width=76%}
 
 1. **Alignment without an image.** A run starts with the column misaligned and the automatic alignment locked.
-   The API reports beam diagnostics. One read-out, taken in crossover mode, gives the tilt of the source, and
-   the gun transmission, the share of the beam that passes the gun, gives its shift. Two displaced probes
-   locate the aperture and the center of the stigmator, the lens that corrects astigmatism. Three
-   control-setting calls then undo the misalignment.
-2. **Survey without charging.** Each survey frame uses the highest voltage that does not charge the specimen,
+   Beam diagnostics from the API give the tilt and shift of the source, and two displaced probes locate the
+   aperture and the center of the stigmator, the lens that corrects astigmatism. Three control-setting calls
+   then undo the misalignment.
+2. **Survey without charging.** Each survey frame uses a low voltage, the highest that does not charge the specimen,
    because charge makes the image creep for the rest of the run (a).
 3. **Astigmatism from three frames.** Each task hides an astigmatism. Frames at three stigmator settings, on
    a texture near the target, give the correction (b to d).
@@ -59,42 +61,35 @@ Every task uses the same four steps. The figure follows one task through them.
    defocus of a few micrometers does not matter.
 
 **The cone angle** is the exception. The simulator draws a pillar as a height map, so the sidewall angle shows
-only as the width of the ring where the height falls, 31 to 161 nm for 3 to 15 degrees. The script images the
-test lattice at a 4 nm pixel, superimposes every pillar of four frames into one radial profile, and compares
-it with the profiles of 551 practice specimens of known angle. The practice task gave those angles, since it
-accepts an answer only within 10 % of the truth and a few answers bracket it. On specimens held out of the
-library, 85 % of answers are the true value.
+only as the width of the ring where the height falls, 31 to 161 nm for 3 to 15 degrees. The script superimposes
+every pillar of four 4 nm frames into one radial profile and compares it with the profiles of 551 practice
+specimens whose angle it had bracketed. On specimens held out of that library, 85 % of answers are exact.
 
-**Reading the task.** The scored runs took their protocol from the task's id. A reader added afterward takes
-it from the description before the run opens, by word rules and then one call to Claude, and refuses a task
-that no protocol answers. On 95 descriptions written by a second model, reworded and in other units and
-languages, it chose correctly on all 81 that a protocol answers and refused the other 14.
+## How I checked that it is robust
 
-## How I checked that it generalizes
+- **New specimens.** After every change, a rehearsal on a local copy of the simulator with unseen seeds, besides
+  about 5000 practice runs on the server. The last four, 128 new specimens per task each: no miss in 4608 runs.
+- **Outside the generator's ranges.** Larger and smaller defects, stronger astigmatism and every flaw at once
+  exposed six failure modes. Each was traced, repaired and covered by a test: then 960 of 960.
+- **Reworded tasks.** A reader added afterward picks the protocol from the task's description: on 95 reworded
+  and translated descriptions, 81 of 81 right and all 14 outsiders refused.
 
-- A local rehearsal on unseen seeds after every change (a seed fixes one random specimen). The last one, 150
-  seeds on nine tasks: 1350 of 1350 accepted.
-- Stress runs outside the server's parameter ranges, with stronger astigmatism and every defect type present
-  at once, exposed four failure modes. Each was fixed and tested on fresh seeds.
-- About 2500 practice runs on the server, and as many again to bracket cone angles.
-- Five protocols for other quantities, added afterward, became my entry for challenge 3.3.
+## What carries over, and what it unlocks
 
-## Limits
-
-Several things here would not carry over to a real SEM. The cone method is tied
-to its renderer and its practice specimens. The rounded answers are the ball diameter (to 0.1 um), the patch
-side (1 um) and the cone angle (0.1 degree). The pad-crack and track answers use regularities of the specimen
-generator: slots have whole-micrometer lengths on the pad's center line, and track flaws are centered on the
-grating. The edge roughness is a noise field whose formula is in the page's source; the script finds its
-per-specimen offset from a frame's straight edges and removes the warp before fitting an outline. Next I would make the protocols a toolkit that an LLM adapts to new tasks and a decision model (such as Gemini Decision 2) picks from during a run.
+The method carries over to a real SEM: a survey that does not charge, astigmatism from three frames, and the
+split between an agent that writes recipes and a script that runs them. The simulator's regularities do not:
+the cone library is tied to its renderer, three answers are rounded to its grid, the pad-crack and track
+answers use its specimen generator, and the outline fits remove an edge-roughness field whose formula is in
+the page's source. This unlocks a loop with no person in it: on a faithful simulator the agent
+rehearses thousands of specimens a night, each miss becomes a repaired recipe and a test, and each shortcut it
+finds marks where simulator and instrument differ. Next I would make the recipes a toolkit that an LLM adapts to new
+tasks and a decision model (such as Gemini Decision 2) picks from during a run.
 
 ## Disclosure
 
-All work was done after the kickoff on December 15. The organizers serve a standalone copy of the simulator
-"for practice" (Virtual SEM, by Diogo Aguiam and Joana Santos, INL). Its source was read and a local copy run,
-with ground truth, to develop and rehearse the protocols; it is not redistributed with my code. Every scoring
+All work was done after the kickoff on December 15. The protocols were developed and rehearsed on a local copy,
+with ground truth, of the simulator page the organizers serve "for practice" (Virtual SEM, by Diogo Aguiam and
+Joana Santos, INL); its source was read, and it is not redistributed. Every scoring
 answer was measured during its own run: no practice answer or other operator's answer was replayed, and
-nothing hidden about a specimen was recovered except the roughness offset named under Limits. Claude
-(Anthropic) wrote the code and ran the experiments as a coding agent under my direction, so "I" in this
-summary includes that work. The three scoring operators are agent keys registered as such. Code, tests and
-the lab record (`HANDOFF.md`) are in the repository.
+nothing hidden about a specimen was recovered except the offset of the roughness field named above. Claude
+(Anthropic) wrote the code and ran the experiments as a coding agent. I set the direction, decided when to spend the scored attempts and answer for the claims; "I" in this summary includes Claude's work. Code, tests and lab record are in the repository.

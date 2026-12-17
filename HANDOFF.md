@@ -2538,3 +2538,35 @@ had not loaded and said nothing. Both drafts had such spans (3.2: 91 to 98 s; 3.
 The page now asks again for an image that fails, the server's backlog is 256, and `build.py` ends with an error
 that names any image that still did not load. Both drafts were rendered again and their frames scanned for large
 pure-white areas.
+
+### 9.70 The presentation, reworked to say what the entry is worth (Dec 17, 14:10 to 16:00)
+
+The user asked whether the entries sell themselves and for the presentation to be improved with whatever research
+that took. What I looked up: the awards page and the organizers' answers (the rubric is not published; its axes are
+domain understanding, physical significance and solution robustness), the public leaderboards at 2:30 PM EST, and
+two independent reads of the drafts as a juror (a fresh Claude agent and Gemini). The 1.22 session added what past
+winners' material had in common.
+
+Standings at 2:30 PM EST on December 17: 3.2, first of 16 teams with 8965.15; the best human team 8528.85; another
+agent team scores as fast on eight tasks and has no cone angle (three teams have solved that task). 3.3, first of
+7 teams with 15915.77, the only team with all sixteen and the best score on each; the next team 10258.28 with
+eleven solved.
+
+What changed:
+
+- **Summaries** (both still two pages). They open on the result and the standing, name Claude in the first
+  paragraph, and give the figure without the simulator's shortcuts up front. A section states the idea as it
+  would be said in a fab: the agent writes the recipe and a script runs it, and it says when that fits. The
+  turned scan is named as the slanted-edge principle. "Alignment from read-outs" left the list of things that
+  carry over, since a real column does not report its source tilt. The second attempts on two 3.3 tasks are
+  stated plainly. Limits are no longer a section of their own: a closing section says what carries over, what
+  belongs to the simulator, and what the approach unlocks. Two minor 3.3 findings (stale sandbox read-outs, the
+  pillar's "top diameter") were cut for room; they remain in section 9.42 and the README.
+- **Videos** (about 2 min 40 s and 2 min 46 s with the draft voice). The hooks say who wrote the script and where
+  the entry stands. The 3.2 video lost the shot about the task reader. Both close shots end on the recipe point,
+  and a new last shot draws the next step: a time line split where the clock starts, an LLM adapting before it and
+  a decision model picking after it.
+- **Pages**: each folder's README opens with the standing and a short animation cut from the video.
+
+A reviewer's point that I checked and left: the stripe period. The earlier text gave "about 50 nm" beside a depth
+step of 1/16 um without saying how they relate; the figure is gone from the summary.

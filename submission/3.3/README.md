@@ -4,9 +4,14 @@ Entry of team "Brenden" (Brenden Ferland, University of Connecticut) for problem
 Agent, of the ML for Microscopy Hackathon 3. This folder is the entry point for this challenge; the code is shared
 with my entry for problem 3.2 and lives in the same repository.
 
-**Result.** Sixteen quantities on four simulated chips, one attempt each and no practice task. All sixteen are
-solved, and the team score is 15915.77 of 16000 on December 16, 2026
-([leaderboard screenshot](leaderboard-20261216-1801-teams.png)).
+**Result.** First of 7 teams, with 15915.77 of 16000 points, and the only entry that has solved all sixteen tasks
+([public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard?competition=universal-sem-metrology) on December 17, 2026, 2:30 PM EST; the next team
+has 10258 with eleven solved). It holds the best score on the board for each of the sixteen. Every quantity
+allowed one attempt and there was no practice task ([screenshot](leaderboard-20261216-1801-teams.png)).
+
+![The server stripes a tilted wall with contours of depth, and the shift between two faces' stripes is their height difference](demo_stripes.gif)
+
+*From the video: the depth stripes the server draws on tilted faces, used here as a height ruler.*
 
 | | |
 |---|---|
@@ -24,16 +29,19 @@ the measurement, in 1.5 to 3.4 s. An AI agent wrote that script. Claude, working
 direction, designed each measurement, rehearsed it on simulated specimens and in unscored sandbox sessions on the
 server, and made the scored runs. During a run no language model is called.
 
+A fab's CD-SEM works the same way: an engineer writes a recipe and the tool runs it. Here the agent was the
+engineer, and it wrote sixteen recipes within two days of the kickoff.
+
 What the protocols do that a careful operator would also do:
 
-- Turn the scan by 2 to 3 degrees so that a straight edge crosses the pixel rows, and average along it. That gives
-  an edge position much finer than a pixel from one frame.
+- Turn the scan by 2 to 3 degrees so that a straight edge crosses the pixel rows, and average along it (the
+  slanted-edge principle). That gives an edge position much finer than a pixel from one frame.
 - Image buried structures (the spiral, the bond pad under passivation) at 30 kV with the backscatter detector.
 - Correct astigmatism from three frames before measuring.
 
-## Four findings about the twin
+## Findings about the twin
 
-The write-up reports four things I found in the simulator while rehearsing. The largest: the server draws tilted
+The write-up reports two things I found in the simulator while rehearsing. The largest: the server draws tilted
 views with depth in steps of 1/16 um, which stripes every tilted face. The stripes are contours of depth, so the
 shift between the stripes of two parallel faces is their height difference. I used that as a ruler for the two
 height tasks and say so plainly: it measures the renderer and says nothing about a real specimen.

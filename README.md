@@ -5,11 +5,18 @@ twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working
 
 | entry | result | its own page | two-page summary | section of this page |
 |---|---|---|---|---|
-| Challenge 3.2, Universal SEM Defect Hunt Agent | 27 of 27 answers accepted, team score 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
-| Challenge 3.3, Universal SEM Metrology Agent | 16 of 16 tasks solved, team score 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+| Challenge 3.2, Universal SEM Defect Hunt Agent | first of 16 teams: 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
+| Challenge 3.3, Universal SEM Metrology Agent | first of 7 teams and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+
+Standings are those of the public leaderboards on December 17, 2026, 2:30 PM EST.
+
+![One scored run of the defect hunt: alignment from read-outs, three frames for the astigmatism, a survey, the answer](submission/3.2/demo_run.gif)
 
 Both entries are the same program: a script that works the microscope through the server's API with a fixed
-measurement protocol per task, and calls no language model while the server's clock runs. Leaderboard screenshots
+measurement protocol per task, and calls no language model while the server's clock runs. An AI agent wrote the
+protocols. Claude, as a coding agent under my direction, designed each measurement, rehearsed it on thousands of
+simulated specimens, repaired what failed and made the scored runs, the way an engineer writes the recipe that a
+production SEM then runs. Leaderboard screenshots
 are beside each summary. `HANDOFF.md` is the laboratory record: what was measured, what failed on the way and why
 each choice was made.
 

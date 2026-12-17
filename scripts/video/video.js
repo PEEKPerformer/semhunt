@@ -262,10 +262,27 @@ function closing(k, lines) {
   sk([[120, 912], [120 + tw(SCRIPT.repo_url, 54), 906]], { seed: 120, p: E(k, 0.6, 1.2), color: C.blue, w: 5 });
   txt(lines, 120, 978, { size: 36, color: C.gray, p: L(k, 0.5, 1.4) });
 }
+function nextShot(t, k) {                                  // the last shot of both videos: what I would build next
+  title('What I would build next', t);
+  const kt = k('toolkit'), kl = k('llm'), kp = k('pick'), x0 = 150, x1 = 1500, xc = 800, y = 500;
+  txt('the protocols as a toolkit', 120, 236, { size: 70, p: L(kt, 0, 0.9) });
+  sk([[x0, y], [x1, y]], { seed: 851, p: E(kt, 0.5, 1.5), w: 6 });                      // a time line, split where the clock starts
+  sk([[xc, y - 120], [xc, y + 150]], { seed: 852, p: E(kt, 1.0, 1.6), color: C.orange, w: 6 });
+  txt('the clock starts', xc, y - 136, { size: 34, color: C.orange, align: 'center', p: L(kt, 1.3, 1.9) });
+  txt('before', x0, y - 30, { size: 36, color: C.gray, p: L(kt, 1.2, 1.8) });
+  txt('during the run', xc + 40, y - 30, { size: 36, color: C.gray, p: L(kt, 1.4, 2.0) });
+  txt('an LLM adapts a protocol', x0, y + 70, { size: 46, p: L(kl, 0, 0.8) });
+  txt('to a task it has not seen', x0, y + 126, { size: 46, p: L(kl, 0.4, 1.2) });
+  txt('a decision model picks one', xc + 40, y + 70, { size: 46, color: C.blue, p: L(kp, 0, 0.8) });
+  txt('in a fraction of a second', xc + 40, y + 126, { size: 46, color: C.blue, p: L(kp, 0.5, 1.3) });
+  txt('a faithful simulator makes the rehearsal cheap', 120, 742, { size: 46, p: L(k('sim'), 0, 0.9) });
+  txt('each shortcut the agent finds shows where it differs from the microscope', 120, 798, { size: 36, color: C.gray, p: L(k('shortcut'), 0, 1.0) });
+  closing(k('repo'), 'Brenden Ferland  ·  University of Connecticut  ·  built with Claude');
+}
 function noModel(k) {
-  txt('no language model', RX, 772, { size: 46, p: L(k, 0, 0.6) });
-  txt('while the clock ran', RX, 828, { size: 46, p: L(k, 0.4, 1.0) });
-  sk([[RX, 848], [RX + tw('while the clock ran', 46), 842]], { seed: 131, p: E(k, 0.9, 1.4), color: C.orange, w: 6 });
+  txt('no language model', RX, 788, { size: 46, p: L(k, 0, 0.6) });
+  txt('while the clock ran', RX, 844, { size: 46, p: L(k, 0.4, 1.0) });
+  sk([[RX, 864], [RX + tw('while the clock ran', 46), 858]], { seed: 131, p: E(k, 0.9, 1.4), color: C.orange, w: 6 });
 }
 // a run of frames, one after the other between t0 and t1: which one is up at time t, and for how long it has been
 function flip(n, t, t0, t1) {
@@ -297,6 +314,7 @@ const HUNT = {
       txt('all nine defect hunts', RX, 548, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
       txt('8965', RX, 668, { size: 140, color: C.blue, p: L(k('points'), 0, 0.5) });
       txt('of 9000', RX + tw('8965', 140) + 24, 668, { size: 52, color: C.gray, p: L(k('points'), 0.5, 1.0) });
+      txt('1st of 16 teams  ·  Dec 17', RX, 730, { size: 40, color: C.orange, p: L(k('rank'), 0, 0.7) });
       noModel(k('nomodel'));
     },
   },
@@ -476,9 +494,9 @@ const HUNT = {
 
   close: {
     draw(t, d, k) {
-      txt('Specific to this simulator', 120, 150, { size: 62, p: L(t, 0.3, 1.0) });
-      sk([[120, 172], [120 + tw('Specific to this simulator', 62), 165]], { seed: 801, p: E(t, 0.8, 1.4), color: C.orange, w: 6 });
-      txt('for one, three answers are rounded to its grid', 124, 222, { size: 40, color: C.gray, p: L(k('grid'), 0, 0.9) });
+      txt('Tested without the simulator\'s shortcuts', 120, 150, { size: 62, p: L(t, 0.3, 1.0) });
+      sk([[120, 172], [120 + tw('Tested without the simulator\'s shortcuts', 62), 165]], { seed: 801, p: E(t, 0.8, 1.4), color: C.orange, w: 6 });
+      txt('such as three answers rounded to its parameter grid', 124, 222, { size: 40, color: C.gray, p: L(k('grid'), 0, 0.9) });
       const ko = k('off'), S = 0.1;
       txt('expected score, 288 fresh local runs', 360, 296, { size: 32, color: C.gray, p: L(ko, 0, 0.8) });
       txt('as scored', 340, 352, { size: 40, align: 'right', p: L(ko, 0.2, 0.7) });
@@ -493,9 +511,11 @@ const HUNT = {
       txt('The model plans and rehearses.', 120, 640, { size: 78, p: L(k('carry'), 0.2, 1.2) });
       txt('It stays off the clock.', 120, 742, { size: 78, color: C.blue, p: L(k('clock'), 0, 0.8) });
       sk([[120, 768], [120 + tw('It stays off the clock.', 78), 760]], { seed: 815, p: E(k('clock'), 0.7, 1.3), color: C.orange, w: 7 });
-      closing(k('repo'), 'Brenden Ferland  ·  University of Connecticut  ·  built with Claude');
+      txt('a chip fab already runs its microscopes on fixed recipes', 124, 880, { size: 44, color: C.gray, p: L(k('recipe'), 0, 0.9) });
+      txt('here an AI agent wrote the recipes, in two days', 124, 950, { size: 50, color: C.blue, p: L(k('agent'), 0, 0.9) });
     },
   },
+  next: { draw(t, d, k) { nextShot(t, k); } },
 };
 
 // ---------------------------------------------------------------- scenes, challenge 3.3
@@ -517,6 +537,7 @@ const METRO = {
       txt('all sixteen quantities', RX, 560, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
       txt('15,916', RX, 676, { size: 134, color: C.blue, p: L(k('points'), 0, 0.5) });
       txt('of 16,000', RX + tw('15,916', 134) + 22, 676, { size: 48, color: C.gray, p: L(k('points'), 0.5, 1.0) });
+      txt('the only entry with all 16', RX, 734, { size: 40, color: C.orange, p: L(k('rank'), 0, 0.7) });
       noModel(k('nomodel'));
       void y; void h;
     },
@@ -682,9 +703,12 @@ const METRO = {
         txt(s, 200, y, { size: 46, p: L(kn, dl + 0.1, dl + 0.8) });
       });
       txt('both depend on how this renderer works', 200, 782, { size: 34, color: C.gray, p: L(k('renderer'), 0, 0.9) });
-      closing(k('repo'), 'Brenden Ferland  ·  University of Connecticut  ·  built with Claude');
+      tick(150, 886, 18, L(k('recipe'), 0, 0.3), 840);
+      txt('the split: fixed recipes, as a chip fab runs its microscopes', 200, 900, { size: 46, p: L(k('recipe'), 0.1, 0.9) });
+      txt('here an AI agent wrote sixteen of them, in two days', 200, 970, { size: 46, color: C.blue, p: L(k('agent'), 0, 0.9) });
     },
   },
+  next: { draw(t, d, k) { nextShot(t, k); } },
 };
 const SCENES = { '3.2': HUNT, '3.3': METRO };
 

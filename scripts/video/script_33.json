@@ -5,20 +5,21 @@
  "shots": [
   {
    "id": "hook",
-   "narration": "This is a simulated electron microscope, and the task is to measure this lens. A script reported four hundred and twenty-eight microns, in about two seconds. It measured all sixteen quantities of challenge three point three, for fifteen thousand nine hundred and sixteen points out of sixteen thousand. No language model ran while the clock did.",
+   "narration": "This is a simulated electron microscope, and the task is to measure this lens. A script written by an AI agent reported four hundred and twenty-eight microns, in about two seconds. It measured all sixteen quantities of challenge three point three, for fifteen thousand nine hundred and sixteen points out of sixteen thousand. So far it is the only entry to solve all sixteen. No language model ran while the clock did.",
    "cues": {
     "lens": "the task is to measure",
-    "found": "A script reported",
+    "found": "reported four hundred",
     "fast": "in about two seconds",
     "score": "It measured all sixteen",
     "points": "fifteen thousand",
+    "rank": "So far it is the only",
     "nomodel": "No language model"
    },
    "screen": "the frame of the lens-diameter run from the first moment; the lens ringed; its diameter; the time; the score; no language model while the clock ran"
   },
   {
    "id": "edge",
-   "narration": "Claude, as a coding agent, wrote the procedures beforehand. A plain script aligns the column from the instrument's read-outs, then takes one or two frames. The simulator draws every edge along a pixel row, so every column samples it at the same place. The script turns the scan by two or three degrees. Now each column cuts the edge at a different height, and averaging along it places the edge to a fraction of a pixel.",
+   "narration": "Claude, as a coding agent, wrote and rehearsed the procedures beforehand. A plain script aligns the column from the instrument's read-outs, then takes one or two frames. The simulator draws every edge along a pixel row, so every column samples it at the same place. The script turns the scan by two or three degrees, as in a slanted-edge test. Now each column cuts the edge at a different height, and averaging along it places the edge to a fraction of a pixel.",
    "cues": {
     "align": "A plain script aligns",
     "frames": "then takes one or two",
@@ -30,18 +31,18 @@
   },
   {
    "id": "buried",
-   "narration": "Widths, gaps and pitches on four chips are all read that way. Structures buried under a top layer, like this spiral and this bond pad, are imaged at thirty kilovolts with the backscatter detector.",
+   "narration": "Widths, gaps and pitches on four chips are all read that way. Buried structures, like this spiral and this bond pad, are imaged at thirty kilovolts with the backscatter detector.",
    "cues": {
-    "buried": "Structures buried",
+    "buried": "Buried structures",
     "pad": "this bond pad"
    },
    "screen": "the answer frames of six tasks with their scores; then the buried spiral and the bond pad, with 30 kV and backscatter"
   },
   {
    "id": "stripes",
-   "narration": "Two tasks need a height, seen at a tilt, and here the server differs from the public simulator page. On the page a tilted wall is smooth. On the server the same wall is striped, because depth is stored in steps of a sixteenth of a micron. The stripes are contours of depth. So two parallel faces carry the same stripes, shifted by their height difference, and that shift is a ruler. In practice sessions it matched the true height to about two nanometers.",
+   "narration": "Two tasks need a height, seen at a tilt. On the public page a tilted wall is smooth. On the server it is striped, because depth is stored in steps of a sixteenth of a micron. The stripes are contours of depth, so two parallel faces carry the same stripes, shifted by their height difference, and that shift is a ruler. In two thirds of my test sessions it gave the height on its own, to about two nanometers.",
    "cues": {
-    "page": "On the page",
+    "page": "On the public page",
     "smooth": "is smooth",
     "server": "On the server",
     "striped": "is striped",
@@ -56,7 +57,7 @@
   },
   {
    "id": "grid",
-   "narration": "Every true value sits on a step of the simulator's parameters, so an answer rounded to that step has no error at all. With rounding switched off, my errors still stayed within a quarter of each tolerance.",
+   "narration": "Every true value sits on a step of the simulator's parameters, so an answer rounded to that step has no error. With rounding switched off, my errors stayed within a quarter of each tolerance.",
    "cues": {
     "step": "Every true value",
     "answer": "so an answer",
@@ -68,16 +69,30 @@
   },
   {
    "id": "close",
-   "narration": "What carries over to a real microscope? Turn the scan so edges cross the pixel rows, average along them, and use high voltage with backscatter for buried layers. The stripe ruler and the rounding do not carry over. Both depend on how this renderer works. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like Google's Gemini Decision 2, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.",
+   "narration": "What carries over to a real microscope? Turn the scan so edges cross the pixel rows, average along them, and use high voltage with backscatter for buried layers. The stripe ruler and the rounding do not: both depend on this renderer. The split carries over too: a chip fab already runs its microscopes on fixed recipes. Here an AI agent wrote sixteen of them, in two days.",
    "cues": {
     "turn": "Turn the scan",
     "average": "average along them",
     "deep": "use high voltage",
     "not": "The stripe ruler",
-    "renderer": "Both depend",
+    "renderer": "both depend",
+    "recipe": "The split carries over",
+    "agent": "Here an AI agent"
+   },
+   "screen": "three things that carry over, ticked; two that do not, crossed; the split: recipes, written here by an agent"
+  },
+  {
+   "id": "next",
+   "narration": "Next, I'd make these protocols a toolkit: an LLM adapts them to new tasks, and a fast decision model, like Gemini Decision 2, picks among them while the clock runs. A faithful simulator makes that cheap, and each shortcut the agent finds shows where it differs from the microscope. The code and the lab record are in the repository.",
+   "cues": {
+    "toolkit": "a toolkit",
+    "llm": "an LLM adapts",
+    "pick": "a fast decision model",
+    "sim": "A faithful simulator",
+    "shortcut": "each shortcut",
     "repo": "The code and the lab record"
    },
-   "screen": "three things that carry over, ticked; two that do not, crossed; the repository"
+   "screen": "what comes next: a toolkit of protocols; an LLM adapts them before the clock; a decision model picks while it runs; what the simulator buys; the repository"
   }
  ]
 }

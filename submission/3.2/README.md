@@ -4,8 +4,14 @@ Entry of team "Brenden" (Brenden Ferland, University of Connecticut) for problem
 Agent, of the ML for Microscopy Hackathon 3. This folder is the entry point for this challenge; the code is shared
 with my entry for problem 3.3 and lives in the same repository.
 
-**Result.** Three agent operators each ran the nine scoring tasks once on December 16, 2026. All 27 answers were
-accepted, and the team score is 8965.15 of 9000 ([leaderboard screenshot](leaderboard-20261216-1012-teams.png)).
+**Result.** First of 16 teams, with 8965.15 of 9000 points ([public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard) on December 17, 2026,
+2:30 PM EST; the best human team has 8529). Three agent operators each ran the nine scoring tasks once on
+December 16 and all 27 answers were accepted ([screenshot](leaderboard-20261216-1012-teams.png)). The
+sidewall-angle task, which three teams have solved, scored 996.21.
+
+![One scored run: alignment from read-outs, three frames for the astigmatism, a survey, the answer](demo_run.gif)
+
+*One scored run, as the video shows it: the frames are the run's own, untouched.*
 
 | | |
 |---|---|
@@ -21,6 +27,9 @@ A script operates the Virtual SEM digital twin through its API: it sets the gun,
 scan, reads the panel and the frames, and submits the answer. An AI agent wrote that script. Claude, working as a
 coding agent under my direction, designed a measurement protocol for each task, rehearsed it on thousands of
 simulated specimens, repaired what failed, and made the scored runs. During a run no language model is called.
+
+Production SEMs in a fab already work this way: an engineer writes a recipe and the tool runs it. Here the agent
+was the engineer, and it wrote nine recipes within two days of the kickoff.
 
 ![The four steps of a run](fig_steps.png)
 
@@ -41,8 +50,8 @@ This works best under the conditions of this challenge:
 
 - **The tasks are known beforehand.** Nine kinds of defect, each with a protocol that could be rehearsed.
 - **A faithful simulator is public.** Every protocol was rehearsed on a local copy with the truth known for each
-  specimen, thousands of runs a night. The last rehearsals: 1152 of 1152 on 128 unseen specimens per task, and 960
-  of 960 on specimens drawn from outside the generator's ranges.
+  specimen, thousands of runs a night. The last four rehearsals, 128 unseen specimens per task each, had no miss
+  in 4608 runs, and specimens drawn from outside the generator's ranges gave 960 of 960 after six repairs.
 - **Time is scored.** Where speed matters, a rehearsed script is hard to beat.
 
 It works less well when a task is new or a specimen is far from anything rehearsed. A fixed script can then only
