@@ -67,8 +67,8 @@ The organisers publish the simulator as a web page. I ran it locally, where the 
 is known, and I ran the same seeds on the server in sandbox sessions, which give no score. With the final code
 and fresh seeds, 128 of 128 sandbox sessions were exact, eight per task. That figure flatters the method,
 because the answers are rounded to the simulator's parameter steps (finding 1). With the rounding switched
-off, 134 sessions all stayed within tolerance: the median error per task ran from 0.002 % (lens diameter) to
-0.20 % (grating duty cycle), and the worst single answer used a fifth of its tolerance.
+off, 518 sessions all stayed within tolerance: the median error per task ran from 0.002 % (lens period) to
+0.18 % (pillar diameter), and the worst single answer used a quarter of its tolerance.
 
 ## What I learned about the twin
 

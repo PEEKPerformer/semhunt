@@ -29,6 +29,6 @@ That is how these two were answered. It is good to about a nanometre, but it mea
 
 **close** (2:12.0, about 22 s, 1 slides)
 
-One more finding for the organisers: the true values sit on the generator's parameter steps, so a rounded answer has zero error. With rounding off, my errors stay within a fifth of each tolerance. All sixteen tasks are solved, for 15,916 points of 16,000. The code and the lab record are in the repository.
+One more finding for the organisers: the true values sit on the generator's parameter steps, so a rounded answer has zero error. With rounding off, my errors stay within a quarter of each tolerance. All sixteen tasks are solved, for 15,916 points of 16,000. The code and the lab record are in the repository.
 
 Total about 2 min 34 s, 372 words.

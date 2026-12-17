@@ -1825,3 +1825,32 @@ takes a comma list of seeds; `tests/test_um_stripes.py` has 11 tests (suite 125 
 - **Videos.** `scripts/make_video_narrated.py` (see the README): silent drafts of 2 min 17 s (3.2) and 2 min 34 s
   (3.3) and the narration to read. Still to do, by the user: record the two narrations; then retime
   (`--timing`), lay the voice under (`--audio`), upload to YouTube, make the repository public, fill in the forms.
+
+### 9.47 The rounding-off board, enlarged (16 Dec, 19:40)
+
+24 more fresh seeds per task (16001 to 16024), rounding off, final code: 384 of 384 answers within tolerance. With
+the 134 sessions of section 9.45 that makes 518, none outside tolerance:
+
+| task | sessions | median error, % | largest, % | tolerance, % |
+|---|---|---|---|---|
+| lens-diameter | 32 | 0.005 | 0.035 | 1 |
+| lens-period | 32 | 0.002 | 0.011 | 1.5 |
+| lens-pillar-diameter | 32 | 0.177 | 0.674 | 3 |
+| mems-pitch | 32 | 0.005 | 0.077 | 1 |
+| mems-width | 32 | 0.029 | 0.124 | 2 |
+| mems-gap | 32 | 0.061 | 0.355 | 3 |
+| tilt-height | 40 | 0.004 | 0.050 | 3 |
+| pic-grating-pitch | 32 | 0.003 | 0.040 | 1 |
+| pic-grating-duty | 32 | 0.144 | 0.612 | 3 |
+| pic-spiral-pitch | 32 | 0.123 | 0.506 | 2 |
+| pic-cladding | 40 | 0.079 | 0.335 | 4 |
+| asic-pad | 30 | 0.024 | 0.151 | 1.5 |
+| asic-m1-width | 30 | 0.021 | 0.092 | 4 |
+| asic-m2-width | 30 | 0.026 | 0.089 | 4 |
+| asic-m3-width | 30 | 0.014 | 0.027 | 2.5 |
+| asic-m4-width | 30 | 0.009 | 0.022 | 2 |
+
+The worst answer is a quarter of its tolerance (spiral pitch, seed 16011, 0.506 % of 2 %). At half a point per
+percent of tolerance the errors would cost about 176 of 16000 points. One sandbox call met a 502 from the server's
+front and was retried. The weakest protocols without rounding are the pillar diameter, the duty cycle and the
+spiral pitch (medians 0.12 to 0.18 %): that is where further work on accuracy would go.

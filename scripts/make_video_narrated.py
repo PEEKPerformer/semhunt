@@ -119,7 +119,7 @@ def segments_33(root):
                   "specimen, and the write-up says so.",
          R("pic-cladding", "tilt-height")),
         ("close", "One more finding for the organisers: the true values sit on the generator's parameter steps, so a rounded answer "
-                  "has zero error. With rounding off, my errors stay within a fifth of each tolerance. All sixteen tasks are solved, for "
+                  "has zero error. With rounding off, my errors stay within a quarter of each tolerance. All sixteen tasks are solved, for "
                   "15,916 points of 16,000. The code and the lab record are in the repository.",
          [(result_card(best, T, total, 16000, "Of the 84 points short, all but about 2 are time on the server's clock.", "3.3"), 1.0)]),
     ]
