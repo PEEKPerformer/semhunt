@@ -2360,7 +2360,25 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
   differs from the old by 2e-8. The spiral's errors on 77001 to 77128 are the same to three figures (median 0.058,
   largest 0.240 of the tolerance). The comb pitch scored 988.6 before and after on 74001 to 74096.
 
+**Two more rehearsals after that commit** (`a1384b7`), both as scored.
+
+- Under the server's conditions (hidden astigmatism 0.54, light dust; 101001 to 101128): 2047 of 2048. The miss
+  was a device thickness 3.3 % high (1.653 um for 1.6), and it is older than this round too. A dust ball sat on
+  the wall's top edge in the 1.06 um edge frame: of the frame's eight column blocks six read 1.65 um and two
+  1.60. On 96 good runs all blocks but one lie within 0.017 um of their median. When the second-largest distance
+  exceeds 0.03 um (`BLOCKS_AGREE_UM`), both edges are now read again 6 um along the wall, and that reading stands
+  when its own blocks agree: 1.6003, exact once rounded. Afterwards 128 of 128 on these specimens, on 97001 to
+  97128 as scored and on 98001 to 98128 as fitted, with 30.1 to 30.3 calls as before. With that, 2048 of 2048,
+  expected 15892 of 16000.
+- The wide ranges of the table, with the rounding on (102001 to 102464, 64 new specimens a task): 1021 of 1024.
+  The three misses are in the limits below: one comb gap and two pillars.
+
 **Limits left as found.**
+
+- Comb gap of 0.6 um between fingers 2.6 um thick (the generator's narrowest gap is 0.8 um): 4.03 % small, where
+  the tolerance is 4 %. The edge correction was fitted on gaps of 0.8 um and more.
+- Pillars under 100 nm in diameter (the generator's smallest is 105 nm): 68 and 84 nm were read 5.8 % and 2.6 %
+  small. The radius formula was fitted on radii of 65 nm and more.
 
 - Spiral under 1.8 um: the lines are 4.5 to 5.5 px apart at this magnification; 2.8 % off at 1.7 um, wrong at 1.4.
 - Lattice period above 2.85 um: the 20 um frame holds under seven periods and a harmonic is sent (14 of 14 wrong

@@ -135,6 +135,10 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   pillar read as tapered; in the other a field that did not show the lattice was averaged with one that did. A
   poor first fit is now refined and a frame whose lattice axes disagree is left out. Then 2048 of 2048 as scored
   (expected 15891 of 16000) and 2048 of 2048 with the fitted values sent.
+- One more as-scored rehearsal under the server's conditions, 128 new specimens a task: 2047 of 2048. A dust ball
+  sat on the top edge of a wall, and the layer thickness came out 3.3 % high. The edge frame is read in eight
+  column blocks; when two of them disagree with the rest, both edges are now read again further along the wall.
+  Then 2048 of 2048, expected 15892 of 16000.
 
 ### What is specific to the simulator
 
