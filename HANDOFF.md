@@ -2262,3 +2262,16 @@ rounding). Both finger banks agree that its edges lie 5 nm outside the walls, no
 other comb over an opened back side in 141 runs, although its floor is as dark as theirs (ratio 0.834) and its
 stigmators were right to 0.005. Its edges are wider than theirs (0.095 um against 0.074 to 0.082 with good
 stigmators), which points at focus on this 14.5 um layer, the thickest the generator draws; not followed up.
+
+### 9.64 As scored, under the server's own conditions (17 Dec, 05:10 to 05:40)
+
+Rounding and shortcuts on, hidden astigmatism 0.54 (the size the server's practice tasks have), light dust, 128
+new specimens a task. No server contact.
+
+- Sixteen measurements, 83001 to 83128: 2048 of 2048 within tolerance, expected 15895 of 16000. Every answer exact
+  but one duty cycle (0.4466 for 0.45: 0.0034 off, the rounding window is 0.003).
+- Nine hunts, 84001 to 84128: 1152 of 1152 accepted, expected 8932 of 9000. The cone angle is the least exact:
+  off the generator's step in about a quarter of the runs, by 0.15 of the tolerance at the 90th percentile.
+
+For comparison, the scored runs: 15915.77 of 16000 and 8965.15 of 9000 as a team (best of three operators a task),
+against these single-operator expectations of 15895 and 8932.
