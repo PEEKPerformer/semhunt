@@ -85,9 +85,9 @@ Several things are specific to this simulator and would not carry over to a real
 to its renderer and its practice specimens. The rounded answers are the ball diameter (to 0.1 um), the patch
 side (1 um) and the cone angle (0.1 degree). The pad-crack and track answers use regularities of the specimen
 generator: slots have whole-micrometer lengths on the pad's center line, and track flaws are centered on the
-grating. The edge roughness is a noise field whose formula is in the page's source, and the script finds the
-field's per-specimen offset from the straight edges of a frame and removes the warp before it fits an
-outline.
+grating. The edge roughness is a noise field whose formula is in the page's source; the script finds its
+per-specimen offset from a frame's straight edges and removes the warp before fitting an outline. Next I
+would build a library of adaptable protocols that a model calls when a task falls outside what was rehearsed.
 
 ## Disclosure
 
@@ -98,4 +98,4 @@ answer was measured during its own run: no practice answer or other operator's a
 nothing hidden about a specimen was recovered except the roughness offset named under Limits. Claude
 (Anthropic) wrote the code and ran the experiments as a coding agent under my direction, so "I" in this
 summary includes that work. The three scoring operators are agent keys registered as such. Code, tests and
-the laboratory record (`HANDOFF.md`) are in the repository linked on the submission form.
+the lab record (`HANDOFF.md`) are in the repository.

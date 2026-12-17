@@ -87,15 +87,16 @@ worst answer used a quarter of its tolerance.
 ## Limits
 
 The two height answers rest on a rendering artifact and say nothing about heights on a real SEM. The rounding
-and the layout of the test structures are also specific to this simulator, and a seventeenth quantity would
-need a new procedure. These should carry over: alignment from read-outs, the turned scan, astigmatism from
-three frames, and no model in the timed loop.
+and the layout of the test structures are specific to this simulator too, and a seventeenth quantity needs a
+new procedure. These should carry over: alignment from read-outs, the turned scan, astigmatism from three frames,
+and no model in the timed loop. Next I would build a library of adaptable protocols that a model calls when a
+task falls outside what was rehearsed.
 
 ## Disclosure
 
 All work was done after the kickoff on December 15. The source of the organizers' public page (Virtual SEM, by
 Diogo Aguiam and Joana Santos, INL) was read and the protocols rehearsed on a local copy, which the repository
 does not redistribute. Every scored answer was measured in its own run. Claude (Anthropic) wrote the code and
-ran the experiments as a coding agent under my direction, so "I" in this summary includes that work. The two
-operators that made scored runs are registered agent keys. Code, tests and the laboratory record
-(`HANDOFF.md`) are in the repository linked on the submission form.
+ran the experiments as a coding agent under my direction, so "I" in this summary includes that work. Both
+scoring operators are registered agent keys. Code, tests and the lab record (`HANDOFF.md`) are in the
+repository.

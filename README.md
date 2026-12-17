@@ -260,6 +260,20 @@ simulator draws the spiral pitch. Rescaling the stored frames by a made-up facto
 between the steps, exposed it (median error 0.06 % on the grid, 0.56 % off it). The replacement reads 0.18 % both
 ways. `HANDOFF.md` section 9.39 has the details.
 
+## Future work
+
+The protocols here are fixed scripts, and the rehearsals above show where that stops working: a specimen outside
+the ranges they were rehearsed on, or a quantity that has no protocol. Today the first case is caught by a check
+and refused, or it is repaired by hand after a rehearsal finds it, and the second is refused by the reader.
+
+What I would build next is a library of adaptable protocols. The steps the nine hunts and sixteen measurements
+already share (align from the read-outs, survey, correct astigmatism, choose a frame size, fit an edge, an outline
+or a period) would become building blocks with their assumptions stated as parameters. A model would then be
+called only when a run leaves what was rehearsed: a check disagrees, a search range comes back empty, or the task
+names something new. It would pick and adapt the blocks, rehearse the result on the local simulator, and hand a
+script back to the timed loop. The scripts keep their speed that way, and the model's judgment is spent where
+the scripts have none.
+
 ## Run it
 
 ```bash
