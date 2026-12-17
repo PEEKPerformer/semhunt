@@ -1854,3 +1854,9 @@ The worst answer is a quarter of its tolerance (spiral pitch, seed 16011, 0.506 
 percent of tolerance the errors would cost about 176 of 16000 points. One sandbox call met a 502 from the server's
 front and was retried. The weakest protocols without rounding are the pillar diameter, the duty cycle and the
 spiral pitch (medians 0.12 to 0.18 %): that is where further work on accuracy would go.
+
+Signed errors of the three weakest (32 sessions each): the pillar diameter reads 0.51 nm large on the server
+(s.d. 0.22 nm, all 32 specimens straight-walled since a sandbox specimen has no flaws; the constants were
+calibrated on the page, where the scatter was 0.3 nm). The offset was left alone: it is inside the rounding, and
+the tapered reading cannot be checked in a sandbox. The duty cycle reads +0.15 % on average with no single offset
+that explains it; the spiral pitch is unbiased with 7 nm of scatter.
