@@ -121,6 +121,58 @@ def period_of(prof: np.ndarray, p_lo: float, p_hi: float, harmonics: int = 4) ->
     return P, power(P) / max(float((y ** 2).sum()) * len(y) / 2.0, 1e-12)
 
 
+SUB_SHARE, SUB_PROMINENCE = 0.02, 6.0
+
+
+def fundamental_period(prof: np.ndarray, p_lo: float, p_hi: float, harmonics: int = 4) -> tuple[float, float]:
+    """``period_of`` for a range wider than an octave: the period [px] between p_lo and p_hi and the quality figure.
+
+    The strongest Fourier peak of an edge-like profile is often a harmonic (on 200 local grating profiles: the
+    fundamental in 73, the second to sixth harmonic in the rest), so a range that holds a period and its half picks
+    either. Here the strongest peak P0 is taken wherever it lies, and the period is the longest multiple m * P0 that
+    still carries a line: at least SUB_SHARE of P0's power, standing SUB_PROMINENCE times above the spectrum on both
+    sides of it. On those 200 profiles (pitch 0.45 to 1.9 um, duty 0.3 to 0.7) the true fundamental had a share of
+    0.06 and more and a prominence of 116 and more (13 on one profile with dust on the teeth); a longer multiple had
+    a share under 0.003, or a prominence of 1.2 at most on that one profile. All 200 periods came out right."""
+    from scipy.optimize import minimize_scalar
+    n = len(prof)
+    x = np.arange(n, dtype=np.float64)
+    y = (prof - prof.mean()) * np.hanning(n)
+
+    def amp(P):
+        return float(abs((y * np.exp(-2j * np.pi * x / P)).sum()) ** 2)
+
+    def peak(P, rel=0.012, m=25):
+        ps = np.linspace(P * (1 - rel), P * (1 + rel), m)
+        a_ = [amp(q) for q in ps]
+        i = int(np.argmax(a_))
+        return float(ps[i]), a_[i]
+
+    def prominence(P, A):
+        f0 = 1.0 / P
+        fs = np.concatenate([np.linspace(0.75 * f0, 0.94 * f0, 12), np.linspace(1.06 * f0, 1.25 * f0, 12)])
+        return A / max(float(np.median([amp(1.0 / f) for f in fs])), 1e-12)
+
+    pad = 16 * n
+    sp = np.abs(np.fft.rfft(y, pad)) ** 2
+    k_lo, k_hi = max(int(pad / p_hi), 1), min(int(pad / (p_lo / 8.0)) + 1, len(sp) - 1)      # harmonics up to the eighth of p_lo
+    P0, A0 = peak(pad / float(k_lo + int(np.argmax(sp[k_lo:k_hi + 1]))), 0.01)
+    best = P0
+    for m in range(2, 9):
+        if m * P0 > min(p_hi, n / 4.0):
+            break
+        Pm, Am = peak(m * P0)
+        if Am > SUB_SHARE * A0 and prominence(Pm, Am) > SUB_PROMINENCE:
+            best = Pm
+
+    def power(P):
+        return float(sum(abs((y * np.exp(-2j * np.pi * k * x / P)).sum()) ** 2 for k in range(1, harmonics + 1)))
+
+    r = minimize_scalar(lambda P: -power(P), bounds=(0.985 * best, 1.015 * best), method="bounded", options={"xatol": 1e-5})
+    P = float(r.x)
+    return P, power(P) / max(float((y ** 2).sum()) * len(y) / 2.0, 1e-12)
+
+
 def _comb_profiles(f: Frame, geo: dict) -> list[np.ndarray]:
     """Mean brightness along z in the strip of each bank where moving and fixed fingers overlap."""
     out = []
@@ -175,32 +227,43 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
     kept = [P for P, q in est if q >= 0.5 * qmax]
     pitch = float(np.mean(kept) * f0.pix)
     f = f0
-    if PITCH_CLOSE:
-        mag = float(min(MAG_WIDTH, 0.75 * 127000.0 / (2.35 * pitch)))            # two periods and a finger in the frame's height
+    # The close view is its own check when it holds two pairs of like fingers or more: the gaps alternate and the
+    # pairs agree, which a skipped finger or an edge moved by dust would break. The overview is then not asked, and
+    # it must not be: its period is searched within one octave (PITCH_UM), so a comb outside 11 to 22 um reads as
+    # half or double there (specimens drawn from wider ranges, 85001 to 85032: 8 of 32 pitches of 23 to 24.5 um
+    # were sent as 11.5 to 12.3 um, with close readings of 23.5004 for 23.5 and 24.4992 for 24.5 turned down).
+    # With three fingers (one pair) the overview decides between its own period and twice that. When the first
+    # frame settles nothing it is sized for half the true period: one more, for twice the overview's period.
+    for attempt, P_frame in enumerate((pitch, 2.0 * pitch) if PITCH_CLOSE else ()):
+        mag = float(min(MAG_WIDTH, 0.75 * 127000.0 / (2.35 * P_frame)))            # two periods and a finger in the frame's height
         xm = geo["edge"][0] - (6.0 + 0.5 * geo["L"][0])
         sc.goto(xm, geo["cz"], mag=mag, y=so.Y_MID, wd=so.WD_SLENDER, spot=so.SPOT_SLENDER, dwell=WIDTH_DWELL, srot=math.radians(WIDTH_SROT_DEG),
                 hv=sc.quiet_hv(mag, so.SPOT_SLENDER, WIDTH_DWELL), why=f"across the fingers, scan turned {WIDTH_SROT_DEG:g} deg")
-        f = sc.grab("fingers, two periods")
+        f = sc.grab("fingers, two periods" if attempt == 0 else "fingers, four periods of the overview")
         fw, how = finger_widths(f)
         d = [0.5 * ((fw[k + 2]["a"] - fw[k]["a"]) + (fw[k + 2]["b"] - fw[k]["b"])) for k in range(len(fw) - 2)]
         gaps = [fw[k + 1]["a"] - fw[k]["b"] for k in range(len(fw) - 1)]
         # the two gaps alternate: every second gap is the same, neighbours are not (they differ by half a gap at least)
         alternate = len(gaps) >= 3 and all(abs(gaps[k + 2] - gaps[k]) < 0.15 for k in range(len(gaps) - 2))
         close = float(np.mean(d)) if d else None
-        good = close is not None and alternate and abs(close - pitch) < 0.02 * pitch and (len(d) < 2 or float(np.ptp(d)) < 0.05)
+        differ = len(gaps) >= 2 and all(abs(gaps[k + 1] - gaps[k]) > 0.15 for k in range(len(gaps) - 1))
+        near = close is not None and min(abs(close - m * pitch) for m in (1.0, 2.0)) < 0.02 * close
+        good = close is not None and alternate and ((len(d) >= 2 and float(np.ptp(d)) < 0.05 and differ) or (near and len(d) < 2))
         if close is not None and not good and len(fw) == 3:
             # Three fingers in view (about one frame in 100: a finger cut by the frame's edge or left out for dust):
             # one pair of like fingers and two gaps, too few for the test above, and the overview's period was sent,
             # which is 0.4 to 0.5 % off in such cases (local seeds 80079 and 80091; the close view was right to
             # 0.005 and 0.02 %). A skipped finger would change the distance by half a period, so agreement with the
-            # overview within 1 % rules that out, and an edge moved by dust shows as the two like fingers differing
-            # in width (the rising edges give one distance, the falling edges the other).
+            # overview (or with twice its period) within 1 % rules that out, and an edge moved by dust shows as the
+            # two like fingers differing in width (the rising edges give one distance, the falling edges the other).
             da, db = fw[2]["a"] - fw[0]["a"], fw[2]["b"] - fw[0]["b"]
-            good = abs(close - pitch) < 0.01 * pitch and abs(da - db) < 0.05 and abs(gaps[1] - gaps[0]) > 0.15
+            good = min(abs(close - m * pitch) for m in (1.0, 2.0)) < 0.01 * close and abs(da - db) < 0.05 and differ
         tr.decision("mems-pitch", "like edges of every second finger", close_um=None if close is None else round(close, 5), pairs=len(d),
-                    spread_um=round(float(np.ptp(d)), 5) if len(d) > 1 else None, overview_um=round(pitch, 4), used=bool(good), slant=how, mag=round(mag, 1))
+                    spread_um=round(float(np.ptp(d)), 5) if len(d) > 1 else None, overview_um=round(pitch, 4), used=bool(good), slant=how, mag=round(mag, 1),
+                    gaps_um=[round(float(g), 3) for g in gaps])
         if good:
             pitch = close
+            break
     v = _send(sc, "mems-pitch", pitch, "comb pitch")
     return {"ok": True, "verdict": v, "value": pitch, "frame": f}
 
@@ -434,6 +497,18 @@ def comb_fingers(sc: Scope, ch: dict, key: str) -> dict:
         fingers += [{**q, "frame": name} for q in fw]
         if name == "left" and int(ch.get("width_frames", WIDTH_FRAMES)) < 2:
             break
+    if key == "mems-gap" and fingers and f is not None and max(sum(q["frame"] == n for q in fingers) for n in ("left", "right")) < 2:
+        # A gap needs two whole fingers in one frame, and the frame is 32 um high: a comb of 27 um pitch or more
+        # shows one (specimens drawn from wider ranges, 86101 to 86196: 5 refusals in 96). The frame is centred on
+        # that finger: its nearer neighbour then lies wholly inside (half a width, the narrow gap and a width
+        # come to under 16 um), and the gap between them is the narrow one.
+        q = [q for q in fingers if q["frame"] == fingers[-1]["frame"]][-1]
+        x_c, z_c = f.xz(0.5 * f.img.shape[1], 0.5 * (q["a"] + q["b"]) / f.pix)
+        sc.goto(float(x_c), float(z_c), why="one whole finger in the frame: centred on it, for the gap beside it")
+        f = sc.grab("fingers, centred on one")
+        fw, how = finger_widths(f)
+        tr.decision(key, "fingers, frame centred on one", fingers=fw, roughness=how, pix=round(f.pix, 5))
+        fingers += [{**q, "frame": "centred"} for q in fw]
     if not fingers:
         return {"ok": False, "reason": "no finger between two edges in the frames"}
     ws = np.array([q["w"] for q in fingers])
@@ -465,7 +540,7 @@ WIDTH_FRAMES = int(__import__("os").environ.get("SEMHUNT_WIDTH_FRAMES", "1" if S
 
 GC_X, GC_Z = -520.0, 0.0           # layout: the input grating coupler starts at x = -520 um on the chip's axis
 GC_TEETH, GC_WIDTH = 22, 14.0
-GC_PITCH_UM = (0.6, 1.5)           # half of any pitch above 1.2 and twice any below 0.75 are outside
+GC_PITCH_UM = (0.3, 3.0)           # (0.6, 1.5) until 17 Dec, with ``period_of``: a pitch above 1.2 could come out halved
 
 
 def grating_profile(f: Frame) -> dict | None:
@@ -529,7 +604,7 @@ def pic_grating_pitch_rows(sc: Scope, ch: dict, prepared: bool = False) -> dict:
     for _ in range(2):                                 # the span of the 22 teeth depends on the pitch being measured
         b = min(len(prof), a + int(round((GC_TEETH - 0.5) * P)))
         y = prof[a:b] - ndi.gaussian_filter1d(prof[a:b], 1.5 * P, mode="nearest")
-        P, q = period_of(y, GC_PITCH_UM[0] / f.pix, GC_PITCH_UM[1] / f.pix, harmonics=3)
+        P, q = fundamental_period(y, GC_PITCH_UM[0] / f.pix, GC_PITCH_UM[1] / f.pix, harmonics=3)
         n = b - a
     pitch = P * f.pix
     tr.decision("pic-grating-pitch", "teeth", pitch_um=round(pitch, 5), quality=round(q, 3), span_px=n, slab_um=round(g["height_um"], 2), edge_px=g["edge"])
@@ -593,7 +668,7 @@ def grating_tooth(f: Frame, over: int = 4) -> dict | None:
     a, b = on[0] + int(0.5 / step), on[-1] - int(0.5 / step)
     if (b - a) * step < 8.0:
         return None                                     # fewer than about eight teeth in view
-    P, q = period_of(hp[a:b], GC_PITCH_UM[0] / step, GC_PITCH_UM[1] / step, harmonics=4)
+    P, q = fundamental_period(hp[a:b], GC_PITCH_UM[0] / step, GC_PITCH_UM[1] / step, harmonics=4)
     nb = int(round(P))
     k = np.floor(((np.arange(b - a) / P) % 1.0) * nb).astype(np.int64) % nb
     fold = np.bincount(k, p[a:b], nb) / np.maximum(np.bincount(k, minlength=nb), 1)
