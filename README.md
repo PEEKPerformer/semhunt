@@ -143,7 +143,7 @@ ways. `HANDOFF.md` section 9.39 has the details.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[test]"          # add ",pagesim" for the local test bed
-.venv/bin/python -m pytest -q                                   # 125 pass, 2 skip (no network, no browser)
+.venv/bin/python -m pytest -q                                   # 124 pass, 3 skip in a fresh clone (no network, no browser)
 
 export SEMTWIN_API_KEY="$(cat /path/to/your/operator.key)"
 .venv/bin/python -m semhunt.run particle-find --practice -n 3   # practice runs on the server: zero points
@@ -207,6 +207,10 @@ before relying on it.
 `src/semhunt/_vendor/semtwin/` is the organisers' REST client, unmodified, CeCILL-B, commit
 `312fc7edfb21b2cc2cda5d28559620b34bf6c2ba` of https://github.com/daguiam/semtwin-hackathon. See
 `src/semhunt/_vendor/README.md`.
+
+`tests/data/um_briefs.json` holds the sixteen task descriptions of challenge 3.3 as the organisers' server gives
+them (the reader is tested against them). The nine descriptions of challenge 3.2 are not included, so the test
+that reads them is skipped in a fresh clone, as are the two that need the simulator page.
 
 ## Licence and credits
 
