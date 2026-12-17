@@ -1925,3 +1925,22 @@ of the tolerance (cone angle). So the regularities are worth about 50 points of 
 
 Before publication the repository's history was rewritten (same commits, same final tree) so that no version
 holds the development machine's details, quoted private messages or the full leaderboard screenshots.
+
+### 9.52 Write-ups and videos revised after an outside review (16 Dec, 23:00)
+
+The session that built my entry for problem 1.22 reviewed both summaries and both videos against what that
+entry had learnt about hackathon judging. What changed:
+
+- **Summaries**: about 1,050 words each at 11 pt with 1 in margins (from 1,610 and 1,369 at 10 pt). Each opens
+  with what the challenge asks, the result and the one idea. The score tables are a sentence that points to the
+  README. The 3.2 summary gained a figure (`scripts/fig_steps.py`: one scored task in four frames) and puts the
+  result with the simulator-specific shortcuts off beside the headline. Terms are explained at first use. The
+  comparison with another team's score is gone from 3.3.
+- **Videos**: rebuilt as hand-drawn explanations around frames of the scored runs (`scripts/video/`, after the
+  1.22 video tool), about 2 min 15 s each. Each opens on a frame with the result, walks one measurement through
+  its steps, shows the other tasks briefly, and ends on what carries over to a real microscope and what does
+  not. Each drawing appears when its phrase is spoken. The earlier slide builders (`scripts/make_video*.py`,
+  `scripts/voice_draft.py`) were removed.
+- Numbers in the videos were checked against this record: 428 um for the lens (428.008 reported), "under four
+  seconds" for both opening runs (the scores bound the server time at 3.5 s for the hunt and 2.0 s for the lens), 9.2 degrees for the
+  cone, and the counts of 9.44, 9.47 and 9.51.

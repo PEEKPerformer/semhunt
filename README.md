@@ -179,20 +179,24 @@ matches its practice twin, and the line is fast (20 calls: median under 0.30 s, 
 
 ## The videos
 
-`scripts/make_video_narrated.py` builds each entry's video from the stored frames of its scored runs, in segments
-that follow a narration (`submission/3.2/narration.md`, `submission/3.3/narration.md`). Without a recording it
-gives a silent draft at about the final length; with `--timing` and `--audio` the picture is retimed to a recorded
-take. The run folders and the videos themselves are not tracked.
-
-`scripts/voice_draft.py` makes a synthetic voice for a draft (ElevenLabs; the key is read from
-`ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`) and writes the `narration.wav` and `timing.json` that the
-builder takes:
+Each entry's video is drawn in JavaScript on one canvas (`scripts/video/video.js`): hand-drawn explanations
+around frames of the scored runs, which are shown untouched. `scripts/video/build.py` prepares the frames, times
+each shot to its narration, has a headless browser draw every frame, and encodes the result. What is said is in
+`scripts/video/script_32.json` and `script_33.json`; each shot names the phrases at which its drawings appear, so
+the picture follows the voice whether that is a synthetic draft or a recording. `submission/3.2/narration.md` and
+`submission/3.3/narration.md` are the same text for reading aloud. The drawing code follows the video tool of my
+entry for problem 1.22, so the three videos look alike.
 
 ```bash
-.venv/bin/python scripts/voice_draft.py submission/3.3/narration.md runs/voice/3.3
-PYTHONPATH=scripts .venv/bin/python scripts/make_video_narrated.py 3.3 runs/um-scored out.mp4 \
-    --timing runs/voice/3.3/timing.json --audio runs/voice/3.3/narration.wav
+.venv/bin/python scripts/video/build.py 3.2 --tts elevenlabs    # draft with a synthetic voice
+.venv/bin/python scripts/video/build.py 3.2 --serve             # teleprompter and recorder in the browser
+.venv/bin/python scripts/video/build.py 3.2 --stills 10,45,90   # single frames, to check a drawing
 ```
+
+It needs ffmpeg, the `agent-browser` CLI, macOS (the handwriting font) and the run folders under `runs/`, which
+are not tracked; neither are the videos. The synthetic voice is for drafts (ElevenLabs; the key is read from
+`ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`). `scripts/fig_steps.py` and `scripts/fig_stripes.py` build
+the figures of the two summaries.
 
 ## The API key
 

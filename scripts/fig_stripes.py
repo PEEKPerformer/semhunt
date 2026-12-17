@@ -11,13 +11,23 @@ import os
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import font_manager
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "submission", "3.3")
 D = np.load(os.path.join(HERE, "data", "stripes.npz"))
 Q, SROT = 1.0 / 16.0, math.radians(2.0)
-INK, DIM, A, B = "#1a1a1a", "#666666", "#0072b2", "#d55e00"          # blue and vermilion: distinct without colour vision
+INK, DIM, A, B = "#191919", "#666666", "#257de0", "#f47230"          # the write-ups' blue and orange
+DARK_HALO = [pe.withStroke(linewidth=1.8, foreground="black")]
+_ARIAL = "/System/Library/Fonts/Supplemental/"
+if os.path.exists(_ARIAL + "Arial.ttf"):
+    for _f in ("Arial.ttf", "Arial Bold.ttf"):
+        if os.path.exists(_ARIAL + _f):
+            font_manager.fontManager.addfont(_ARIAL + _f)
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial"]})
+plt.rcParams.update({"font.size": 8, "axes.edgecolor": "#c2c2c2", "axes.linewidth": 0.6, "text.color": INK, "pdf.fonttype": 42})
 
 
 def show(ax, img, pix_um, bar_um, title):
@@ -28,9 +38,12 @@ def show(ax, img, pix_um, bar_um, title):
         s.set_color(DIM); s.set_linewidth(0.6)
     h, w = img.shape
     n = bar_um / pix_um
-    ax.plot([0.05 * w, 0.05 * w + n], [0.93 * h, 0.93 * h], color="white", lw=3, solid_capstyle="butt")
-    ax.text(0.05 * w, 0.90 * h, f"{bar_um * 1000:g} nm" if bar_um < 1 else f"{bar_um:g} um", color="white", fontsize=8, va="bottom")
-    ax.set_title(title, fontsize=9, color=INK, loc="left")
+    ax.plot([0.06 * w, 0.06 * w + n], [0.92 * h, 0.92 * h], color="white", lw=2.0, solid_capstyle="butt", path_effects=DARK_HALO, zorder=20)
+    ax.text(0.06 * w + n / 2, 0.885 * h, f"{bar_um * 1000:g} nm" if bar_um < 1 else f"{bar_um:g} µm", color="white", fontsize=7.5,
+            ha="center", va="bottom", path_effects=DARK_HALO, zorder=20)
+    letter, _, rest = title.partition("  ")                              # bold panel letter, then the plain title
+    ax.text(0.0, 1.03, letter, transform=ax.transAxes, fontsize=10, fontweight="bold", va="bottom", ha="left", color=INK)
+    ax.text(0.0, 1.03, "    " + rest, transform=ax.transAxes, fontsize=8.5, va="bottom", ha="left", color=INK)
 
 
 fig = plt.figure(figsize=(10.0, 5.6))
@@ -91,19 +104,20 @@ for ext in ("png", "pdf"):
 print("phase of the top face %.3f, predicted shift %.3f" % (ph % 1, shift))
 
 # ---- the compact row used in the two-page summary: the three frames only, with the trench labelled ---------------
-fig = plt.figure(figsize=(7.0, 2.25))
-gs = fig.add_gridspec(1, 3, wspace=0.05, left=0.005, right=0.995, top=0.90, bottom=0.01)
+fig = plt.figure(figsize=(6.5, 1.56))                                   # panels cut to 8:5 to save height on the page
+gs = fig.add_gridspec(1, 3, wspace=0.05, left=0.004, right=0.996, top=0.855, bottom=0.01)
+crop = (slice(284, 584), slice(280, 760))
 show(fig.add_subplot(gs[0, 0]), D["page"][crop].astype(float), pix20k, 0.5, "a  public page, wall at 45 degrees")
 show(fig.add_subplot(gs[0, 1]), D["server"][crop].astype(float), pix20k, 0.5, "b  server, same seed and settings")
 ax = fig.add_subplot(gs[0, 2])
-r0, c0 = 124, 200
-show(ax, tr[r0:644, c0:824], pix12k, 1.0, "c  server, trench at 20 degrees")
+r0, c0 = 164, 200
+show(ax, tr[r0:554, c0:824], pix12k, 1.0, "c  server, trench at 20 degrees")
 cy = (h - 1) / 2 + 0.5 - r0                                             # row of the wall's foot (the frame's centre)
-for v0, v1, name, col in ((top[0], top[1], "top face", "#56b4e9"), (floor[0], floor[1], "trench floor", "#e69f00")):
+for v0, v1, name, col in ((top[0], top[1], "top face", A), (floor[0], floor[1], "trench floor", B)):
     y0_, y1_ = cy + v0 / pix12k, cy + v1 / pix12k
-    y0_ = max(y0_, 8)
-    ax.plot([600, 600], [y0_, y1_], color=col, lw=2.2, solid_capstyle="butt")
-    ax.text(588, 0.5 * (y0_ + y1_), name, color=col, fontsize=7.5, ha="right", va="center", fontweight="bold")
-ax.text(588, cy + 0.5 * vt / pix12k, "wall", color="white", fontsize=7.5, ha="right", va="center")
+    y0_, y1_ = max(y0_, 8), min(y1_, 554 - r0 - 8)
+    ax.plot([600, 600], [y0_, y1_], color=col, lw=2.2, solid_capstyle="butt", path_effects=DARK_HALO)
+    ax.text(586, 0.5 * (y0_ + y1_), name, color="white", fontsize=7.5, ha="right", va="center", path_effects=DARK_HALO)
+ax.text(586, cy + 0.5 * vt / pix12k, "wall", color="white", fontsize=7.5, ha="right", va="center", path_effects=DARK_HALO)
 for ext in ("png", "pdf"):
-    fig.savefig(os.path.join(HERE, f"fig_stripes_row.{ext}"), dpi=220)
+    fig.savefig(os.path.join(HERE, f"fig_stripes_row.{ext}"), dpi=300)

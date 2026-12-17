@@ -1,8 +1,8 @@
 ---
 title-meta: "A scripted operator for SEM metrology"
 author-meta: "Brenden Ferland"
-geometry: margin=0.72in
-fontsize: 10pt
+geometry: margin=1in
+fontsize: 11pt
 colorlinks: true
 header-includes:
   - \usepackage{graphicx}
@@ -19,95 +19,77 @@ Brenden Ferland, University of Connecticut (team Brenden). 16 December 2026.
 
 ## What this is
 
-Challenge 3.3 asks an agent to operate a simulated SEM through an API and report one number per task: a
-diameter, a pitch, a line width, a layer height. There are sixteen tasks on four specimens (a metalens, a MEMS
-comb drive, a photonic chip and an ASIC). The organisers run the simulator on a server, which scores, and
-publish the same simulator as a web page, which I call the public page. A task allows each operator (one
-registered API key) one scored attempt and has no practice version, and the score falls with the error and
-with the time on the server's clock. My entry solved all sixteen. The team score (best operator per task) is
-**15915.77 of 16000**. One other team had scored by 18:00 on 16 December (1271.42), when entry was still by
-invitation.
+Challenge 3.3 asks an agent to operate a simulated SEM through an API and report one number per task, such
+as a pitch or a layer height. There are sixteen tasks on four specimens: a metalens, a MEMS comb drive, a
+photonic chip and an ASIC. The organisers score on a server and publish the same simulator as a web page,
+the public page below. Each operator, meaning one registered API key, gets one scored attempt per task and
+no practice version. The score is `1000 q exp(-t/500)`: `q` falls from 1 to 0.5 as the error reaches the
+tolerance, and `t` is the server's clock in seconds.
 
-|Task|Tolerance|Score|Time (s)|Task|Tolerance|Score|Time (s)|
-|---|---|---|---|---|---|---|---|
-|lens-diameter|1 %|995.95|1.6|pic-grating-pitch|1 %|996.71|1.6|
-|lens-period|1.5 %|997.01|1.5|pic-grating-duty|3 %|995.29|2.4|
-|lens-pillar-diameter|3 %|993.28|3.4|pic-spiral-pitch|2 %|995.02|2.5|
-|mems-width|2 %|993.48|2.8|asic-pad|1.5 %|995.10|2.5|
-|mems-pitch|1 %|996.83|1.6|asic-m1-width|4 %|993.17|3.4|
-|mems-gap|3 %|994.97|2.5|asic-m2-width|4 %|993.79|3.1|
-|tilt-height|3 %|993.92|3.0|asic-m3-width|2.5 %|994.25|2.9|
-|pic-cladding|4 %|993.70|3.2|asic-m4-width|2 %|993.30|3.4|
+My entry solved all sixteen. The team score, which takes the best operator per task, is **15915.77 of
+16000**. Each task scored between 993.17 and 997.01; the table is in the repository's README. By my estimate about 2
+of the 84 missing points are error and the rest is time. Two tasks, mems-pitch and pic-spiral-pitch, count a second
+operator's run on the same specimen, sent rounded (finding 1); their first runs scored 989.61 and 848.69.
 
-A task scores `1000 q exp(-t/500)`, where `q` falls from 1 to 0.5 as the error grows to the tolerance and `t` is
-the time in seconds. The server reports no clock after the answer call, so the time column is what the score
-implies if the rounded answers were exact (finding 1); the last read-out before each answer was 0.1 to 0.6 s
-lower. On that reading about 2 of the 84 missing points are error and the rest is time. For mems-pitch and
-pic-spiral-pitch the table counts a second operator's run on the same specimen, measured again and sent
-rounded; the first runs scored 989.61 and 848.69.
+The scoring rule shaped the method, as in challenge 3.2: a second costs 2 points and a model call takes
+several, so no model is called while the clock runs. This challenge added four findings about the simulator.
 
 ## How it works
 
-**No model is called while the clock runs.** A second costs 2 points and a call to a language model takes
-several. Claude's work therefore comes before the run: as a coding agent under my direction it wrote one
-measurement protocol per kind of quantity and rehearsed it. During a run a plain script carries the protocol
-out. A small reader chooses the protocol from the wording of the task (which quantity, on which structure), and
-a run starts only if that choice, the tolerance and the answer format are the ones that were rehearsed. The
-tasks ask for "one metrology algorithm across all 16 tasks". Mine is one program whose protocols share the
-alignment, edge and period code, with a separate hand-written procedure for each kind of quantity.
+**No model in the timed loop.** Claude's work comes before the run: as a coding agent under my direction it
+wrote and rehearsed a protocol per kind of quantity. A plain script carries it out, and a
+run starts only if the task's wording, tolerance and answer format match the rehearsal. The tasks ask for "one metrology algorithm across
+all 16 tasks". Mine is one program whose protocols share the alignment, edge and period code, with a
+hand-written procedure per kind of quantity.
 
-**The column is aligned from the instrument's read-outs.** Every run opens off centre, tilted, out of focus and
-astigmatic, with the automatic procedures locked. The API reports beam diagnostics, as a panel of meters would,
-and the script undoes the misalignment from them in three control-setting calls, without an image.
+**Alignment without an image.** Every run opens misaligned and astigmatic, with the automatic procedures
+locked. Three control-setting calls undo this from the API's beam diagnostics.
 
 **One or two frames per quantity.** The simulator draws every wall along a pixel row, so a straight scan
 places an edge no better than one pixel. I turn the scan by 2 to 3 degrees and average along the edge, which
-samples the edge at every sub-pixel offset. A period is read from many periods at once (all the pillars or
-grating teeth superimposed at the fitted period and averaged). A width is read between the steepest points of its two edges and corrected by
-a calibrated offset. Where blur would move an edge, three frames at different stigmator settings measure the
-astigmatism first. Buried structures (the spiral's arms under the
-cladding, the pad's metal under the passivation) are imaged at 30 kV with the backscatter detector.
+samples it at every sub-pixel offset. A period is read from all the pillars or grating teeth superimposed. A
+width is read between the steepest points of its two edges and corrected by a calibrated offset. Where blur
+would move an edge, three frames at different settings of the stigmator, the lens that corrects astigmatism,
+measure the astigmatism first. Buried structures are imaged at 30 kV with the backscatter detector.
 
 ## How I checked before spending an attempt
 
-I ran the public page locally, where the true value behind every seed is known, and I ran the same seeds on
-the server in sandbox sessions, which give no score. The simulator draws each dimension from a discrete list of
-values, and my answers are rounded to that list (finding 1). With the final code and fresh seeds, 512 of 512
-sandbox sessions were then exact, 32 per task, which flatters the method. With the rounding switched
-off, 518 sessions all stayed within tolerance: the median error per task ran from 0.002 % (lens period) to
-0.18 % (pillar diameter), and the worst single answer used a quarter of its tolerance.
+I ran the public page locally, where the true value behind every seed is known (a seed fixes one random
+specimen), and the same seeds on the server in unscored sandbox sessions. My answers are rounded
+to the discrete list of values the simulator draws from (finding 1). With the final code and fresh seeds, 512
+of 512 sandbox sessions were then exact, 32 per task, which flatters the method. With the rounding switched
+off, 518 sessions all stayed within tolerance: the median error per task ran from 0.002 % to 0.18 %, and the
+worst answer used a quarter of its tolerance.
 
 ## What I learned about the simulator
 
-1. **The server's true values lie on the public page's parameter steps.** A score and its time give the size of the
-   error. In my first four runs that error equalled the distance from my answer to the nearest value the public
-   page can draw: for the spiral pitch 0.595 % against 0.593 %, with a step of 0.1 um. Rounding to the step
-   makes the error zero, so after those runs only time separated the scores. A continuous draw of the
-   parameters would make accuracy count again.
-2. **A sandbox session's read-outs are stale when it opens** (stigmator read-out 58 px at open, 0.5 px after
-   0.2 s). The pillar diameter came out 3 to 7 % off until the script waited 0.3 s. In a scored task they are fresh.
-3. **The server draws depth in steps of 1/16 um, and the public page does not.** Every tilted face on the
-   server is striped (figure, a and b). Above about 13 000 x the stripes bury the edges of a wall, and my edge
+1. **The server's true values lie on the public page's parameter steps.** A score and its time give the size
+   of the error. In my first four runs that error equalled the distance from my answer to the nearest value
+   the public page can draw: for the spiral pitch 0.595 % against 0.593 %, with a step of 0.1 um. Rounding to
+   the step makes the error zero, so only time separates the scores. A continuous draw of the parameters
+   would make accuracy count again.
+2. **A sandbox session's read-outs are stale when it opens.** The pillar diameter came out 3 to 7 % off until
+   the script waited 0.3 s. In a scored task they are fresh.
+3. **The server draws depth in steps of 1/16 um, and the public page does not.** Tilted faces on the server
+   carry stripes (figure, a and b). Above about 13 000 x they bury the edges of a wall, and my edge
    protocol, exact on the page, was within tolerance in 3 of 8 server sessions. The stripes are contours of
-   depth, though, so two parallel faces carry the same stripes shifted by their height difference (c). That
-   shift gives the height up to a whole number of stripe periods, about 50 nm each; a rough estimate from the
-   edges and the list of possible heights pick the number. Both tilted tasks were scored this way. Views at two
-   or three tilts need no list, because only the true height fits them all: of 64 sandbox sessions on the MEMS
-   device layer, 42 could be read this way, with a largest error of 1.9 nm. The other 22, thick layers whose
-   floor shows at low tilts only, still needed the list.
+   depth, so two parallel faces carry the same stripes shifted by their height difference (c). That shift
+   gives the height up to a whole number of stripe periods, about 50 nm each, and a rough estimate from the
+   edges and the list of possible heights pick the number. Both tilted tasks were scored this way. Views at
+   two or three tilts need no list: of 64 sandbox sessions, 42 could be read this way (largest error
+   1.9 nm) and 22 could not.
 4. **The pillar task asks for a "top diameter"; the public page's true value is the diameter at half height.**
-   The two differ on a tapered pillar only (by 42 to 106 nm at tapers of 4 to 10 degrees). Every server specimen
-   I measured had straight walls, so I could not test which of the two the server scores.
+   The two differ only on a tapered pillar, by 42 to 106 nm at tapers of 4 to 10 degrees. Every server pillar
+   I measured had straight walls, so this is untested.
 
-![The same wall of the MEMS specimen on the public page (a) and on the server (b), and a trench on the server (c). The stripes on the trench floor are those of the top face, shifted by the layer's height.](fig_stripes_row.png){width=86%}
+![A wall of the MEMS specimen on the public page (a) and on the server (b), and a trench on the server (c) whose floor carries the stripes of the top face, shifted by the layer's height.](fig_stripes_row.png){width=100%}
 
 ## Limits
 
-The two height answers rest on a rendering artefact and say nothing about measuring a height on a real SEM.
-Rounding to the parameter steps and the layout of the test structures, which came from the page's source, are
-also specific to this simulator. A seventeenth quantity would need a new procedure. I would expect these to
-carry over: alignment from the instrument's read-outs, the
-turned scan for sub-pixel edges, astigmatism from three frames, and keeping the model out of the timed loop.
+The two height answers rest on a rendering artefact and say nothing about heights on a real SEM. The rounding
+and the layout of the test structures are also specific to this simulator, and a seventeenth quantity would
+need a new procedure. These should carry over: alignment from read-outs, the turned scan, astigmatism from
+three frames, and no model in the timed loop.
 
 ## Disclosure
 

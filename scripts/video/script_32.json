@@ -1,0 +1,86 @@
+{
+ "voice": "Daniel",
+ "rate_wpm": 175,
+ "repo_url": "github.com/PEEKPerformer/semhunt",
+ "shots": [
+  {
+   "id": "hook",
+   "narration": "This is a simulated electron microscope. On this chip a particle is shorting two metal lines, and a script found it in under four seconds. It solved all nine defect hunts of challenge three point two, for eight thousand nine hundred and sixty-five points out of nine thousand. No language model ran while the clock did.",
+   "cues": {
+    "particle": "a particle is shorting",
+    "found": "a script found it",
+    "score": "It solved all nine",
+    "points": "eight thousand",
+    "nomodel": "No language model"
+   },
+   "screen": "the last frame of the track-short run from the first moment; a ring on the particle; the time; the score; no language model while the clock ran"
+  },
+  {
+   "id": "rule",
+   "narration": "About a point is lost for every second on the server's clock, and a language model takes seconds to decide each step. So Claude did its work before the clock started. As a coding agent, it wrote a measurement protocol for each task and rehearsed it on specimens it had not seen.",
+   "cues": {
+    "point": "About a point",
+    "model": "a language model takes",
+    "before": "So Claude did its work",
+    "claude": "As a coding agent"
+   },
+   "screen": "the scoring rule and its curve; a point a second; an agent loop that asks a model at every step; a time line split where the clock starts"
+  },
+  {
+   "id": "steps",
+   "narration": "Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the centre, for nine hundred and ninety-six points.",
+   "cues": {
+    "one": "First the script",
+    "noimage": "no image",
+    "two": "Three test frames",
+    "three": "A low-voltage survey",
+    "particle": "shows the particle",
+    "four": "The script moves there",
+    "reports": "reports the centre",
+    "score": "nine hundred and ninety-six"
+   },
+   "screen": "three meters settle (no image); the three test frames, enlarged; the survey with the particle ringed; the close view and the score"
+  },
+  {
+   "id": "others",
+   "narration": "The other hunts follow the same steps: loose particles, patches of a metalens, a slot in a bond pad, a broken line. Three copies of the agent ran every task once, and all twenty-seven answers were accepted.",
+   "cues": {
+    "all": "all twenty-seven"
+   },
+   "screen": "the answer frame of seven other tasks, each with what was sought and its score; nine boxes ticked off"
+  },
+  {
+   "id": "cone",
+   "narration": "The sidewall angle of these pillars is the odd one out. From above, a slanted wall is only a thin ring, so the script folds every pillar into one profile and matches it against five hundred and fifty-one practice specimens.",
+   "cues": {
+    "ring": "From above",
+    "fold": "folds every pillar",
+    "match": "matches it against"
+   },
+   "screen": "the pillars; one pillar from the side with its wall angle; from above, a ring; many pillars folded into one profile; the match and the answer"
+  },
+  {
+   "id": "reader",
+   "narration": "Afterwards I added a reader that picks the protocol from the task's description. On ninety-five reworded and translated descriptions, it picked the right one for all eighty-one that fit a task, and refused the other fourteen.",
+   "cues": {
+    "reader": "I added a reader",
+    "right": "it picked the right",
+    "refused": "refused the other"
+   },
+   "screen": "one translated description; word rules or one call to Claude before the clock; the protocol; a tally of 95 squares: 81 right, 14 refused, 0 wrong"
+  },
+  {
+   "id": "close",
+   "narration": "Some of this is specific to the simulator: three answers are rounded to its grid, for one. With every such shortcut off, all two hundred and eighty-eight local test runs were still accepted. What carries over is the split: the model plans and rehearses, and it stays off the clock. The code and the lab record are in the repository.",
+   "cues": {
+    "grid": "three answers",
+    "off": "With every such shortcut",
+    "accepted": "were still accepted",
+    "carry": "What carries over",
+    "clock": "it stays off the clock",
+    "repo": "The code and the lab record"
+   },
+   "screen": "what is specific to the simulator; expected score with and without the shortcuts; the takeaway; the repository"
+  }
+ ]
+}

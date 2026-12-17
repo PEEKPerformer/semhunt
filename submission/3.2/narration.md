@@ -1,34 +1,52 @@
 # Narration, challenge 3.2
 
-Read at an unhurried pace, with a short pause between segments. The times are estimates at 2.5 words a second;
-after a take is recorded the picture is retimed to the voice, so there is no need to match them.
+What to say, shot by shot. Generated from `scripts/video/script_32.json` by `scripts/video/build.py`; edit the
+JSON, not this file.
 
-**open** (0:00.0, about 26 s, 3 slides)
+Total 347 words. The draft with the synthetic voice runs 2:15.
 
-This is my entry for challenge 3.2, the universal SEM defect hunt. An agent drives a simulated SEM over an API, finds a defect, and reports where it is or how large it is. Here it is a loose particle. Each operator gets one attempt per task, and the score drops by about a point for every second on the server's clock.
+- Leave about one second of silence between shots, and no long pause inside one.
+- Keep the order of ideas inside each shot: the drawings appear when their phrase is spoken.
+- If a sentence does not sound like you, change it in the JSON, and keep each cue phrase somewhere in its shot.
 
-**script** (0:25.6, about 20 s, 10 slides)
+## Shot 1: hook (about 21 s in the draft)
 
-So the agent is a script, and no language model is called while the clock runs. Working as a coding agent, Claude wrote a measurement protocol for each task ahead of time, and rehearsed it on seeds it hadn't seen. The last rehearsal was 1350 runs out of 1350.
+This is a simulated electron microscope. On this chip a particle is shorting two metal lines, and a script found it in under four seconds. It solved all nine defect hunts of challenge three point two, for eight thousand nine hundred and sixty-five points out of nine thousand. No language model ran while the clock did.
 
-**steps** (0:46.0, about 20 s, 8 slides)
+*On screen, in order: the last frame of the track-short run from the first moment; a ring on the particle; the time; the score; no language model while the clock ran*
 
-Every task follows the same four steps. First, the script aligns the column from the instrument's read-outs, with three control settings and no image. Second, it surveys at a voltage that does not charge the specimen, because charge makes the image creep for the rest of the run.
+## Shot 2: rule (about 17 s in the draft)
 
-**sharp** (1:06.0, about 12 s, 8 slides)
+About a point is lost for every second on the server's clock, and a language model takes seconds to decide each step. So Claude did its work before the clock started. As a coding agent, it wrote a measurement protocol for each task and rehearsed it on specimens it had not seen.
 
-Third, it measures the hidden astigmatism from three frames and cancels it. Fourth, it answers from a sharp view, with a long working distance and the smallest spot.
+*On screen, in order: the scoring rule and its curve; a point a second; an agent loop that asks a model at every step; a time line split where the clock starts*
 
-**cone** (1:18.0, about 19 s, 4 slides)
+## Shot 3: steps (about 28 s in the draft)
 
-The cone angle is the odd one out. The renderer shows a pillar's sidewall only as a ring, 30 to 160 nanometres wide. So the script folds every pillar of the lattice into one radial profile and compares it with the profiles of 551 practice specimens.
+Here is that hunt again. First the script aligns the column from the instrument's own read-outs, with three control settings and no image. Three test frames measure the astigmatism hidden in this specimen, and the stigmator cancels it. A low-voltage survey, which keeps the surface from charging, shows the particle. The script moves there, zooms in, and reports the centre, for nine hundred and ninety-six points.
 
-**reader** (1:37.2, about 31 s, 1 slides)
+*On screen, in order: three meters settle (no image); the three test frames, enlarged; the survey with the particle ringed; the close view and the score*
 
-After the scored runs I added a reader that picks the protocol from the task's description. The scored runs had used the task's id. Word rules handle plain wording, and one call to Claude handles the rest, before the run opens. I tested it on 95 reworded and translated descriptions. It named the right protocol for all 81 that describe one of the nine tasks, and it refused the 14 that the toolbox does not cover.
+## Shot 4: others (about 16 s in the draft)
 
-**close** (2:08.4, about 24 s, 1 slides)
+The other hunts follow the same steps: loose particles, patches of a metalens, a slot in a bond pad, a broken line. Three copies of the agent ran every task once, and all twenty-seven answers were accepted.
 
-Three agent operators each ran the nine scoring tasks once, on the same nine specimens. All 27 answers were accepted, for 8965 points of 9000. Most of what is missing is network time. Parts of the method are specific to this simulator, and the write-up lists them. The code and the full lab record are in the repository.
+*On screen, in order: the answer frame of seven other tasks, each with what was sought and its score; nine boxes ticked off*
 
-Total about 2 min 32 s, 367 words.
+## Shot 5: cone (about 16 s in the draft)
+
+The sidewall angle of these pillars is the odd one out. From above, a slanted wall is only a thin ring, so the script folds every pillar into one profile and matches it against five hundred and fifty-one practice specimens.
+
+*On screen, in order: the pillars; one pillar from the side with its wall angle; from above, a ring; many pillars folded into one profile; the match and the answer*
+
+## Shot 6: reader (about 14 s in the draft)
+
+Afterwards I added a reader that picks the protocol from the task's description. On ninety-five reworded and translated descriptions, it picked the right one for all eighty-one that fit a task, and refused the other fourteen.
+
+*On screen, in order: one translated description; word rules or one call to Claude before the clock; the protocol; a tally of 95 squares: 81 right, 14 refused, 0 wrong*
+
+## Shot 7: close (about 24 s in the draft)
+
+Some of this is specific to the simulator: three answers are rounded to its grid, for one. With every such shortcut off, all two hundred and eighty-eight local test runs were still accepted. What carries over is the split: the model plans and rehearses, and it stays off the clock. The code and the lab record are in the repository.
+
+*On screen, in order: what is specific to the simulator; expected score with and without the shortcuts; the takeaway; the repository*
