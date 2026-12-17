@@ -142,7 +142,8 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   second miss. The frame is read in eight column blocks; when they fall into two groups, both edges are now read
   again further along the wall and the thickness most blocks of the two places agree on is sent. Six such
   specimens in 696 runs all come out within 0.5 %, and both rehearsals stand at 2048 of 2048 (expected 15892 and
-  15894 of 16000). Only the public page takes this route; the server's walls are read by their stripes.
+  15894 of 16000). Only the public page takes this route; the server's walls are read by their stripes. A
+  further 128 specimens a task with the final code: 2048 of 2048, expected 15893.
 
 ### What is specific to the simulator
 
