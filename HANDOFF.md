@@ -2444,3 +2444,37 @@ runs unchanged, so the two rehearsals stand at 1152 of 1152.
 Two more with the repaired code (`0660ecc`), 128 new specimens a task: under the server's conditions (114001 to
 114128) 1152 of 1152, expected 8937 of 9000; with astigmatism 0.3 to 0.95 and all the dust (115001 to 115128) 1152
 of 1152, expected 8933. The largest error was 0.31 of the tolerance (a cone angle and a track short).
+
+### 9.67 The hunts on targets and layouts outside the generator's ranges (17 Dec, 05:58 to 06:40)
+
+The hunts had only met targets from the generator's ranges and the server's (9.8). Fitted values, astigmatism
+0.3 to 0.95, all the dust, no server contact. Ranges drawn (generator's in brackets): particle 3 to 14 um (5 to 10);
+pad slot width 0.3 to 2.2 um (0.5 to 1.5) and length 8 to 50 um (15 to 35) on pads of 45 to 105 um (60 to 90);
+track break 0.2 to 0.9 um (0.3 to 0.6) and short 0.8 to 3.0 um (1.2 to 2.2) on M4 lines of 0.4 to 1.6 um; patch 15
+to 70 um (30 to 50); gap particle 0.2 to 0.9 um (0.3 to 0.7) in gaps of 0.5 to 4.0 um; cone 2 to 14 degrees (4 to
+10).
+
+First pass, 48 specimens a task (116001 to 116648): 430 of 432, and two more pad-crack misses in 128 follow-up runs.
+
+- **gap-particle 116521: a rim kink confirmed as the particle.** At the survey's pixel a kink of a finger's bright
+  rim shows as a streak in the dark row beside the rim and scored 46.8 (noise about 5). The answer frame measured a
+  0.17 um "particle" there, above the 0.15 um limit, and the true 0.21 um particle was 263 um away in another bank.
+  The page puts the particle in the middle of its gap. `rim_distance` gives the distance from the candidate's
+  centre to the nearest rim row: 0.29 um or more for the true particle in 560 runs (320 in range, 240 wide; 0.38 in
+  range), 0.03 um for the kink. A candidate under `RIM_MIN_UM` = 0.12 um is not confirmed and the survey goes on:
+  2.5 nm off afterwards. This is the same object as the miss of 9.66 one magnification earlier, and nothing about
+  it needs an out-of-range specimen.
+- **pad-crack 127036 and 128052: no pad found in the pad-by-pad frames.** A 0.35 um slot does not show at the
+  survey's pixel (0.41 um), so the pad-by-pad pass has to find it, and on pads of 96 and 103 um that pass found no
+  pad: with the ends of the neighbouring pads, gold covers more than half of a 164 x 123 um frame, `levels` took the
+  frame's median for the background, and the median was gold. In `find_pads` the background is now the median of
+  what is not gold when that happens (`gold_may_fill`; `find_sensor` is unchanged). 3 and 13 nm off afterwards.
+  New test in `tests/test_pad_slot.py` (fails on the code before).
+- **pad-crack 116116 is not a miss of the solver.** My first ranges let the slot be longer than its pad, which the
+  page's layout rule excludes (`crackOff` spans `pad - length - 16`); the scored point is then not the centre of the
+  slot one sees. The ranges were split so that the slot fits: length to 28 um on pads from 45 um, and to 50 um on
+  pads from 70 um.
+
+Afterwards. In range, the two changed hunts on the sets of 9.66 (112001 to 112128 under the server's conditions,
+113001 to 113128): 128 of 128 each on both, every error statistic as before. Wide ranges, 96 new specimens a task
+(129001 to 129796, pad-crack twice): 960 of 960. The largest error was 0.42 of the tolerance (a cone angle).

@@ -40,13 +40,23 @@ def mag_for_pix(pix_um: float) -> float:
     return ph.DISPLAY_W_M / (pix_um * 1e-6) / ph.IMG_W
 
 
-def levels(img: np.ndarray, smooth: float = 2.0) -> tuple[np.ndarray, float, float, float]:
+def levels(img: np.ndarray, smooth: float = 2.0, gold_may_fill: bool = False) -> tuple[np.ndarray, float, float, float]:
     """Smoothed image, 'gold' level, 'base' level and the threshold half way between them.
 
-    Gold is the brightest material of the specimen; it covers a few per cent of a pad or sensor frame."""
+    Gold is the brightest material of the specimen; it covers a few per cent of a sensor frame and up to half of a
+    pad frame."""
     g = ndi.gaussian_filter(img.astype(np.float32), smooth)
     base = float(np.median(g))
     au = float(np.percentile(g, 99.7))
+    lo = float(np.percentile(g, 2.0)) if gold_may_fill else base
+    if gold_may_fill and au - base < 0.35 * (au - lo):
+        # Gold covers more than half of the frame, so the median is the gold itself and nothing is above the
+        # threshold: a pad of 96 um or more in the pad-by-pad frames (164 x 123 um), where no pad was then found and
+        # a 0.35 um slot that the survey pixel does not show went unseen (local specimens 127036 and 128052, pads
+        # and slots outside the generator's ranges). The base is then the median of what is not gold.
+        rest = g[g < 0.5 * (au + lo)]
+        if rest.size:
+            base = float(np.median(rest))
     return g, au, base, 0.5 * (au + base)
 
 
@@ -60,7 +70,7 @@ def noise_sigma(img: np.ndarray) -> float:
 
 def find_pads(f: Frame, size_um: tuple[float, float] = (40.0, 130.0)) -> tuple[list[dict], np.ndarray, float, float]:
     """Gold squares of the pad size in frame ``f``: centre (x, z) [um], side, and the interior mask."""
-    g, au, base, thr = levels(f.img)
+    g, au, base, thr = levels(f.img, gold_may_fill=True)
     mask = ndi.binary_fill_holes(g > thr)
     # The pads sit on a pitch of 100 um (PAD_Z). Pads of 98 um and more leave a gap of under 2 um, which the survey
     # pixel (0.41 um) closes or shows as a dark line the length of a pad: two pads then come out as one piece of

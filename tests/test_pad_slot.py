@@ -126,3 +126,19 @@ def test_pads_that_nearly_touch_are_still_separate_pads(pad_um):
     best = cands[0]
     x, z = f.xz(best["u"], best["v"])
     assert best["along"] == "x" and best["score"] < -12 and abs(z + 150.0) < 1.5 and abs(x - so.PAD_X) < 13.0
+
+
+def test_a_pad_that_fills_most_of_the_frame_is_still_found():
+    """Pad-by-pad frames are 164 x 123 um: a pad of 96 um and the ends of its two neighbours cover more than half of
+    one, and the frame's median is gold."""
+    rng = np.random.default_rng(5)
+    pix = 0.16
+    img = np.full((768, 1024), 12000.0)
+    half, pitch = int(round(48.0 / pix)), int(round(100.0 / pix))
+    for dv in (-pitch, 0, pitch):
+        img[max(0, 384 + dv - half):max(0, 384 + dv + half), 512 - half:512 + half] = 30000.0
+    assert np.median(img) == 30000.0
+    img += rng.normal(0.0, 800.0, img.shape)
+    f = Frame(img.astype(np.float32), 520.0, -150.0, pix, 775.0)
+    pads = [p for p in so.find_pads(f)[0] if not p["touches"]]
+    assert len(pads) == 1 and abs(pads[0]["w"] - 96.0) < 2.0

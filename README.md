@@ -150,6 +150,11 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   particle hunt was 0.47 um off because a kink of a finger's bright rim beside the particle was taken for it. Both
   are repaired, and both rehearsals stand at 1152 of 1152. Two further rehearsals on new specimens with the
   repaired code: 1152 of 1152 each (expected 8937 and 8933 of 9000).
+- The hunts on targets and layouts outside the generator's ranges (particles of 3 to 14 um, slots of 0.3 to 2.2 um
+  on pads of 45 to 105 um, cones of 2 to 14 degrees and so on; `HANDOFF.md` section 9.67): 430 of 432 at first. A
+  kink of a finger's rim was confirmed as a 0.17 um particle, and a 0.35 um slot on a pad of 96 um or more went
+  unseen because the frame was more than half gold and the background level was read from the gold. Both are
+  repaired: 960 of 960 on 96 new specimens a task, and the in-range rehearsals unchanged.
 
 ### What is specific to the simulator
 
@@ -260,7 +265,7 @@ ways. `HANDOFF.md` section 9.39 has the details.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[test]"          # add ",pagesim" for the local test bed
-.venv/bin/python -m pytest -q                                   # 139 pass, 3 skip in a fresh clone (no network, no browser)
+.venv/bin/python -m pytest -q                                   # 140 pass, 3 skip in a fresh clone (no network, no browser)
 
 export SEMTWIN_API_KEY="$(cat /path/to/your/operator.key)"
 .venv/bin/python -m semhunt.run particle-find --practice -n 3   # practice runs on the server: zero points

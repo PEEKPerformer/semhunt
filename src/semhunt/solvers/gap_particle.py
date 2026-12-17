@@ -64,6 +64,10 @@ EARLY_SCORE = float(os.environ.get("SEMHUNT_GAP_EARLY", "25"))
 D_MIN_CONFIRM = 0.15               # um: the half-maximum diameter of a 0.3 um particle measures 0.25 to 0.3; specks are smaller
 D_BIAS = 1.0                       # true / measured diameter (half-maximum outline of the in-lens image)
 LER = __import__("os").environ.get("SEMHUNT_LER", "1") != "0"    # take the edge roughness out of the particle's outline
+RIM_MIN_UM = 0.12                  # a particle sits in the middle of its gap: in 560 local runs (gaps 0.5 to 4 um) its centre is
+#                                    0.29 um or more from the nearest finger rim (0.38 in the generator's range). A kink of a rim,
+#                                    which the survey can score like a particle (46.8 on local specimen 116521, where the 0.17 um
+#                                    "particle" confirmed was the kink and the true one was 263 um away), is 0.03 um from it.
 LER_MAX_MOVE = 0.09                # um: the field cannot move an edge further (2 * 0.03 * (1 + 0.6 + 0.36 + 0.216) / 2 = 0.065)
 
 
@@ -331,7 +335,7 @@ def _survey(sc: Scope, banks, z_lo: float, z_hi: float, mag: float, stig_set: di
 
 def _confirm(sc: Scope, c: dict, settings: dict, checks: list, state: dict | None = None) -> dict | None:
     """One frame at the answer settings on candidate ``c``: the particle's score, centre and diameter if it is
-    confirmed (score >= CONFIRM_MIN and diameter >= D_MIN_CONFIRM), else None. The centre and diameter come from the
+    confirmed (score >= CONFIRM_MIN, diameter >= D_MIN_CONFIRM and RIM_MIN_UM or more from a finger rim), else None. The centre and diameter come from the
     particle's filled outline (``particle_centre``); the half-maximum area of ``locate_in_final`` can be a piece of
     the bright rim only. A particle under 0.32 um gets a second frame at a smaller pixel."""
     tr = sc.t.trace
@@ -341,7 +345,7 @@ def _confirm(sc: Scope, c: dict, settings: dict, checks: list, state: dict | Non
     p = _measure(g, c["x"], c["z"], 1.6)
     tr.decision("gap-particle", "candidate check", survey=round(c["score"], 1), **({k: round(v, 3) for k, v in p.items()} if p else {}))
     checks.append({"x": c["x"], "z": c["z"], "score": c["score"], "p": p})
-    if p is None or p["score"] < CONFIRM_MIN or p["d"] < D_MIN_CONFIRM:
+    if p is None or p["score"] < CONFIRM_MIN or p["d"] < D_MIN_CONFIRM or p["rim"] < RIM_MIN_UM:
         return None
     if p["d"] * D_BIAS < 0.32:
         # a particle under 0.3 um: 15 px of it need a smaller pixel
@@ -392,6 +396,18 @@ def _smooth(sc: Scope, g: Frame, p: dict, state: dict, field_from: Frame | None 
     return p
 
 
+def rim_distance(f: Frame, v: float) -> float:
+    """Distance [um] from image row ``v`` to the nearest bright rim of a finger (the fingers run along the rows, and a
+    rim is a row whose median stands out of the rows' medians); 0 on a rim, inf if the frame shows none."""
+    m = np.median(f.img, axis=1).astype(np.float64)
+    base = float(np.median(m))
+    top = float(m.max())
+    if top - base < 6.0 * (1.4826 * float(np.median(np.abs(m - base))) + 1.0):
+        return float("inf")
+    rows = np.nonzero(m > base + 0.4 * (top - base))[0]
+    return float(np.abs(rows - v).min() * f.pix)
+
+
 def _measure(g: Frame, x0: float, z0: float, search_um: float) -> dict | None:
     """``locate_in_final`` (score, half-maximum centre and diameter ``d_half``), with the centre and the diameter ``d``
     taken from the filled outline when it is found within 0.3 um of the half-maximum centre."""
@@ -404,6 +420,7 @@ def _measure(g: Frame, x0: float, z0: float, search_um: float) -> dict | None:
         p.update(x=q["x"], z=q["z"], d=q["d"], outline=1.0)
     else:
         p["outline"] = 0.0
+    p["rim"] = rim_distance(g, float(g.uv(p["x"], p["z"])[1]))
     return p
 
 
