@@ -3,10 +3,10 @@
 Code for two entries in the ML for Microscopy Hackathon 3 (December 15 to 17, 2026), both on the Virtual SEM digital
 twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working with Claude as coding agent.
 
-| entry | result | two-page summary | section of this page |
-|---|---|---|---|
-| Challenge 3.2, Universal SEM Defect Hunt Agent | 27 of 27 answers accepted, team score 8965.15 of 9000 | [submission/3.2/summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
-| Challenge 3.3, Universal SEM Metrology Agent | 16 of 16 tasks solved, team score 15915.77 of 16000 | [submission/3.3/summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+| entry | result | its own page | two-page summary | section of this page |
+|---|---|---|---|---|
+| Challenge 3.2, Universal SEM Defect Hunt Agent | 27 of 27 answers accepted, team score 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
+| Challenge 3.3, Universal SEM Metrology Agent | 16 of 16 tasks solved, team score 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
 
 Both entries are the same program: a script that works the microscope through the server's API with a fixed
 measurement protocol per task, and calls no language model while the server's clock runs. Leaderboard screenshots

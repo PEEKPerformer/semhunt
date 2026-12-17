@@ -2525,6 +2525,12 @@ and both closing narrations now say that an LLM adapts the protocols before a ru
 among them during it. At 08:40 the user pointed to Google's Gemini Decision 2 (announced as a decision model that
 takes images and answers in 120 to 170 ms); the narrations and summaries now name it, and the README names both.
 
+In the afternoon the 1.22 session relayed the organizers' answers from the hackathon's Slack. For a shared
+repository they ask that each form link "directly to its own folder and README", and that the presentation say
+"why your approach is a good fit and when it works best". `submission/3.2/README.md` and `submission/3.3/README.md`
+are those pages: result, what controls the instrument, why the approach fits and where it stops, how to run it,
+disclosure. The main README's table links to them.
+
 The user also found a blank image in the 3.3 draft (the bond pad, 60 s in). The frame file is fine. The draft of
 07:07 was rendered while a rehearsal was running, each export page asks the local server for every image at once,
 and the server's backlog of five connections refused some of them; the page drew white paper for an image that
