@@ -409,8 +409,17 @@ const HUNT = {
   others: {
     draw(t, d, k) {
       title('The other hunts, same steps', t);
-      const list = [['particle-find', 2, 160], ['particle-size', 5, 0], ['patch-unetched', 3, 0], ['patch-etched', 3, 0], ['pad-crack', 3, 190], ['track-crack', 7, 80], ['gap-particle', 11, 70]];
-      const [i, lt] = flip(list.length, t, 0.25, d - 0.8), [task, fi, ring] = list[i];
+      // The four hunts that are named come up as they are said; the other three follow while the runs are counted.
+      const list = [['particle-find', 2, 160], ['patch-unetched', 3, 0], ['pad-crack', 3, 190], ['track-crack', 7, 80], ['particle-size', 5, 0], ['patch-etched', 3, 0], ['gap-particle', 11, 70]];
+      const kp = k.t('patches'), ks = k.t('slot'), kl = k.t('line'), kr = k.t('ran');
+      let i, lt;
+      if (kr > 1e8) [i, lt] = flip(list.length, t, 0.25, d - 0.8);             // a timing without these cues: evenly
+      else if (t < kp) { i = 0; lt = t - 0.25; }
+      else if (t < ks) { i = 1; lt = t - kp; }
+      else if (t < kl) { i = 2; lt = t - ks; }
+      else if (t < kr) { i = 3; lt = t - kl; }
+      else { const [j, l] = flip(3, t, kr, Math.max(kr + 2.4, Math.min(k.t('all') + 0.8, d - 0.8))); i = 4 + j; lt = l; }
+      const [task, fi, ring] = list[i];
       showFrame(task, fi);
       if (ring) markRing(task, fi, ring, E(lt, 0.2, 0.6), 210 + i);
       taskCaption(task, lt);

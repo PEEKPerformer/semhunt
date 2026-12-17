@@ -46,9 +46,13 @@
    "id": "others",
    "narration": "The other hunts follow the same steps: loose particles, patches of a metalens, a slot in a bond pad, a broken line. The script ran every task once under each of three agent keys, and all twenty-seven answers were accepted.",
    "cues": {
+    "patches": "patches of a",
+    "slot": "a slot in",
+    "line": "a broken line",
+    "ran": "The script ran",
     "all": "all twenty-seven"
    },
-   "screen": "the answer frame of seven other tasks, each with what was sought and its score; nine boxes ticked off"
+   "screen": "each hunt's answer frame as it is named, with what was sought and its score; the rest while the runs are counted; nine boxes ticked off"
   },
   {
    "id": "cone",

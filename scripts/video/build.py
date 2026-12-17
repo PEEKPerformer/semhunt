@@ -350,11 +350,36 @@ def transcribe_words(audio):
                           "--vocabulary", "SEM,API,backscatter,metalens,stigmator,astigmatism,Claude", str(wav)], capture_output=True, text=True).stdout
     wav.unlink()
     words = [(float(a), float(b), w.strip()) for a, b, w in re.findall(r"\[\s*([\d.]+)\s*->\s*([\d.]+)\]\s*(.+)", out)]
+    words = [x for x in words if len(x[2].split()) == 1]             # the tool also prints each segment as one line
     return words or None
 
 
 def _norm(w):
     return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def _hear(inside, a, phrase, before, guess, reach=4.0):
+    """When a cue's phrase is heard in a shot: seconds from the shot's start. A speaker does not read word for word
+    and a transcript writes numbers as digits, so the phrase is looked for in weaker and weaker forms: its first three
+    words; any two neighboring words of its first four; one long word of those; then the words just before it in the
+    script, in which case the cue is the word that follows them. Among several places the one nearest `guess` wins."""
+    def at(want, after=False):
+        n = len(want)
+        hits = [k for k in range(len(inside) - n + 1) if [w for _, w in inside[k:k + n]] == want]
+        hits = [k for k in hits if k + n < len(inside)] if after else hits          # nothing follows: the phrase was not said
+        times = [inside[k + n if after else k][0] - a for k in hits]
+        times = [h for h in times if abs(h - guess) <= reach]            # a like word far from where the phrase belongs is another sentence
+        return min(times, key=lambda h: abs(h - guess)) if times else None
+    w = [x for x in (_norm(v) for v in phrase.split()[:4]) if x]
+    p = [x for x in (_norm(v) for v in before.split()[-2:]) if x]
+    tries = [(w[:3], False)] + [(w[k:k + 2], False) for k in range(len(w) - 1)] + [([x], False) for x in w if len(x) >= 5]
+    tries += [(p, True)] if len(p) == 2 else []
+    tries += [(p[-1:], True)] if p and len(p[-1]) >= 3 else []
+    for want, after in tries:
+        h = at(want, after) if want else None
+        if h is not None:
+            return h
+    return guess
 
 
 def cues_from_recording(audio, script, shots):
@@ -369,10 +394,8 @@ def cues_from_recording(audio, script, shots):
             i = text.find(phrase)
             if i < 0:
                 sys.exit(f"shot {sh['id']}: cue {name!r} has a phrase that is not in the narration: {phrase!r}")
-            want = [_norm(w) for w in phrase.split()[:3] if _norm(w)]
             guess = LEAD + i / max(1, len(text)) * max(0.5, t["dur"] - LEAD - TAIL)
-            hits = [inside[k][0] - a for k in range(len(inside)) if [w for _, w in inside[k:k + len(want)]] == want]
-            cues[name] = round(min(hits, key=lambda h: abs(h - guess)) if hits else guess, 3)
+            cues[name] = round(_hear(inside, a, phrase, text[:i], guess), 3)
         t["cues"] = cues
 
 
@@ -605,10 +628,11 @@ def export_frames(n_frames, workers, tag="frame", step=1, only=None, progress=No
         for f in d.glob("*.jpg"):
             f.unlink()
     lo, hi = only if only else (0, n_frames)
+    stamp = int(time.time()) % 100000
     edges = np.linspace(lo, hi, workers + 1).astype(int)
     sessions = []
     for w in range(workers):
-        s = f"semvideo{WHICH.replace('.', '')}w{w}"
+        s = f"semvideo{WHICH.replace('.', '')}w{w}x{stamp}"      # a new name each build: a page left hanging by an earlier one cannot block this one
         ab(s, "set", "viewport", "1920", "1080")
         ab(s, "open", f"http://127.0.0.1:{PORT}/video.html?export=1&from={edges[w]}&to={edges[w + 1]}&step={step}&tag={tag}")
         sessions.append(s)
