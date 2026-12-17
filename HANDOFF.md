@@ -2088,3 +2088,12 @@ ones (53001 to 53048) 144 of 144, largest 0.41.
 Tally of local specimens rehearsed since the scored runs with rounding and shortcuts off, after the repairs of
 9.53 to 9.56, none of them used to set anything: measurements 512 + 640 + 384 of the same, hunts 288 of 288, plus
 the single-task sets above.
+
+### 9.57 Measurements on specimens that also carry defects (17 Dec, 00:50 to 01:05)
+
+The 3.3 rehearsals had used clean specimens. With every defect of the hunt challenge switched on as well (loose
+particle, pad crack, gap particle, track break, track short, etched patch; seeds 54001 to 54016, astigmatism 0.3
+to 0.95, rounding off): 256 of 256 within tolerance, largest error 0.28 of the tolerance (tilt-height). With
+conical pillars (4 to 10 degrees), an unetched patch and a particle on the metalens (55001 to 55016): the three
+lens measurements 48 of 48; the pillar diameter, which the generator defines at half height, reads 0.11 % low on
+average (sd 0.27 %, tolerance 3 %). No server contact.
