@@ -2215,3 +2215,27 @@ Over 192 specimens (74001 to 74096, 75001 to 75096) the 383 right bank periods h
 that one wrong period is the only one below. A bank whose quality is under half the better bank's is now left
 out. Afterwards: 96 of 96 and 96 of 96 on those seeds, 128 of 128 on 76001 to 76128, largest error 0.18 of the
 tolerance. This one would have cost a scored run on the server too, about one specimen in 200.
+
+### 9.62 Both challenges on 128 new specimens a task, and a check of the fine thickness (17 Dec, 03:20 to 04:20)
+
+To find failures rarer than one in a hundred: 3200 runs, rounding and shortcuts off, heavy dust, hidden
+astigmatism 0.3 to 0.95. No server contact.
+
+- Nine hunts, 78001 to 78128: 1152 of 1152 accepted, expected 8888 of 9000. Closest call: one track short at 0.50
+  of the tolerance.
+- Sixteen measurements, 77001 to 77128: 2047 of 2048 within tolerance, expected 15720 of 16000.
+
+**The miss: tilt-height, seed 77051** (device layer 2.2 um, hidden astigmatism (0.92, 0.11)). The stigmator
+estimate was 0.08 off, the top edge frame at 120 000 x was blurred, and the edge finder locked onto something 117
+px from where the frame was aimed, with a strength of 6.5 (10.3 is the least in 96 good runs). 1.997 um was sent.
+The coarse view of the same wall had read 2.206 um.
+
+On those 96 good runs the fine value lies -0.07 to +0.12 um from the coarse one. A fine value more than 0.15 um
+from the coarse one (`COARSE_AGREE_UM`) is now handled like a missing edge (9.53): the stigmators are fitted again
+around the first estimate and both edges read again. The second reading stands if it agrees with the coarse view,
+or with the first reading to 0.02 um (then the coarse view is the one that is off); otherwise the coarse value is
+sent. Seed 77051: second fit (0.944, 0.125) against a true (0.924, 0.113), 2.196 um, 0.18 % off.
+
+Afterwards, tilt-height alone: 96 of 96 on 72001 to 72096, 128 of 128 on 77001 to 77128, 128 of 128 on 79001 to
+79128 (new), largest error 0.18 of the tolerance; with rounding on, 64 of 64 exact. This is the line route, the
+one the public page takes; on the server the stripes give the thickness and nothing here is reached.

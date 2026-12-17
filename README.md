@@ -114,6 +114,10 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   the gap's worst error. Averaging twelve spiral frames instead of five, and reading both finger banks, costs one to
   three seconds of the server's clock. One comb pitch in 192 was 9.7 % off because a finger bank with no detectable period was averaged
   with the good one; such a bank is now left out, and 320 of 320 pitches pass.
+- Last, 128 new specimens for every task, 3200 runs: 1152 of 1152 hunts and 2047 of 2048 measurements. The miss
+  was a layer thickness read on a blurred edge frame, 9 % off, while the coarse view of the same wall was right.
+  A fine reading far from the coarse one is now taken again after a second stigmation (0.18 % off; 352 of 352
+  thicknesses afterwards, `HANDOFF.md` section 9.62).
 
 ### What is specific to the simulator
 

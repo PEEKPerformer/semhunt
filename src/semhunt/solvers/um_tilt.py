@@ -834,6 +834,9 @@ def _by_stripes(sc: Scope, stig: dict, x: float, z1: float, t0: float, floor_see
     return dict(d, estimate=est, stripes=[{a: b for a, b in v.items() if a != "tilt"} for v in views])
 
 
+COARSE_AGREE_UM = 0.15               # fine against coarse thickness: -0.07 to +0.12 um on 96 good local runs
+
+
 def tilt_height(sc: Scope, ch: dict) -> dict:
     """Thickness of the MEMS device layer: the height of the sensor window's wall, seen at 45 degrees.
 
@@ -887,22 +890,44 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
                         blocks_px=[round((c - r["c"]) / OVER, 2) for c in r["blocks"]], pix=round(f.pix, 7), hv=float(sc.t.controls["hv"]))
         return got, None
 
+    def h_of(g):
+        (ft_, rt_), (fb_, rb_) = g["top"], g["foot"]
+        return band_um((ft_, rt_["n0"], rt_["c"]), (fb_, rb_["n0"], rb_["c"]), srot)
+
     got, missing = edges(stig)
-    if got is None and st.get("ok"):
+    # The two edge frames can also lock onto something that is not the edge. On 96 good local runs the fine value
+    # lay -0.07 to +0.12 um from the coarse view's; local specimen 77051 (stigmators 0.08 off, top edge strength 6.5
+    # where 10 is the least seen otherwise, found 117 px from where it was aimed) read 1.997 um for a coarse 2.206
+    # and a true 2.2. A fine value more than COARSE_AGREE_UM from the coarse one is treated like a missing edge.
+    doubt = got is not None and abs(h_of(got) - t0) > COARSE_AGREE_UM
+    if (got is None or doubt) and st.get("ok"):
         # An edge frame at 120 000 x shows nothing when the stigmators are 0.1 off (local specimen 38018: the three
         # probe frames all lay 0.6 or more from the cancelling setting and the estimate was 0.11 off). A second fit,
         # with its probes around the first estimate, starts 0.1 away and ends within a few hundredths.
-        tr.decision("tilt-height", f"{missing} not found: stigmators fitted again around the first estimate", first=stig)
+        h1 = h_of(got) if doubt else None
+        tr.decision("tilt-height", (f"fine thickness {h1:.3f} um far from the coarse {t0:.3f}" if doubt else f"{missing} not found")
+                    + ": stigmators fitted again around the first estimate", first=stig)
         sc.goto(geo["bb"][0], geo["cz"], mag=MAG_MEMS_STIG, y=so.Y_MID, wd=WD, spot=SPOT, dwell=DWELL, hv=sc.quiet_hv(MAG_MEMS_STIG, SPOT, DWELL),
                 detector="etd", tilt=0.0, srot=0.0, why="stigmators again, from the first estimate", **stig)
         st2 = so.stigmate(sc, apply=False)
         tr.decision("tilt-height", "stigmators, second fit", **{k: v for k, v in st2.items() if k in ("ok", "set", "modes", "cost", "why_not")})
+        got2, missing2 = (None, missing)
         if st2.get("ok"):
             stig = dict(st2["set"])
-            got, missing = edges(stig)
+            got2, missing2 = edges(stig)
+        if not doubt:
+            got, missing = got2, missing2
+        else:
+            h2 = h_of(got2) if got2 is not None else None
+            # the second reading stands when it agrees with the coarse view, or with the first reading (then it is
+            # the coarse view that is off); otherwise neither is trusted
+            keep = h2 is not None and (abs(h2 - t0) <= COARSE_AGREE_UM or abs(h2 - h1) <= 0.02)
+            tr.decision("tilt-height", "second reading of the edges", first_um=round(h1, 4), second_um=None if h2 is None else round(h2, 4),
+                        coarse_um=round(t0, 4), kept=bool(keep))
+            got, missing = (got2, None) if keep else (None, "an edge that agrees with the coarse view")
     if got is None:
         # Still no edge: the coarse view's thickness (3000 x, both edges in one frame) is better than no answer.
-        tr.decision("tilt-height", f"{missing} of the wall not found in its frame: coarse thickness sent", coarse_um=round(t0, 4))
+        tr.decision("tilt-height", f"{missing} not found in the edge frames: coarse thickness sent", coarse_um=round(t0, 4))
         v = sc.submit_value(t0 * 1e-6, why="device layer thickness from the coarse tilted view (edge frames unreadable)")
         return {"ok": True, "verdict": v, "value": t0 * 1e-6, "diag": {"coarse_um": t0, "coarse_only": True}, "stig_ok": bool(st.get("ok"))}
     (ft, rt), (fb, rb) = got["top"], got["foot"]
