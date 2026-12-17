@@ -279,7 +279,8 @@ def ring_rescue(sc: Scope, r: dict) -> dict:
     0.9 or more is washed out in all five frames near zero, the fit then works on dust and noise, and the passes
     that follow start from a wrong setting and wander (local specimen 57010, pitch 370 nm, hidden (0.65, -0.67):
     estimates (0.14, -0.16), (0.10, -0.30), (-0.27, 0.05); 16.1 degrees sent for 5.8). One sharp frame is enough
-    for the fit, and the ring guarantees one. Eight frames of 3 s: only when the first pass has too few modes."""
+    for the fit, and the ring guarantees one. Eight frames (16 calls, about 3 s on the server's clock): only when
+    the first pass has too few modes."""
     from .. import vision as vi
     from ..scope import STIG_WIDE
     imgs, stigs = list(r["frames"]), [tuple(q) for q in r["stigs"]]

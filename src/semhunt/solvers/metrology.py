@@ -167,7 +167,13 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
     tr.decision("mems-pitch", "period of each bank", pitch_um=[round(P * f0.pix, 4) for P, _ in est], quality=[round(q, 3) for _, q in est])
     if not est:
         return {"ok": False, "reason": "no finger strip in the overview"}
-    pitch = float(np.mean([P for P, _ in est]) * f0.pix)
+    # A bank whose period stands out far less than the other's is left out of the mean: on 192 local specimens the
+    # 383 right periods had a quality of 0.37 to 0.58 and the one wrong period 0.011 (seed 74016: 14.67 um for
+    # 12.275, the mean of the two banks was sent, 9.7 % off, and the close view's 12.269 um was turned down for
+    # disagreeing with it).
+    qmax = max(q for _, q in est)
+    kept = [P for P, q in est if q >= 0.5 * qmax]
+    pitch = float(np.mean(kept) * f0.pix)
     f = f0
     if PITCH_CLOSE:
         mag = float(min(MAG_WIDTH, 0.75 * 127000.0 / (2.35 * pitch)))            # two periods and a finger in the frame's height
@@ -440,7 +446,10 @@ def comb_fingers(sc: Scope, ch: dict, key: str) -> dict:
 WIDTH_STIG = __import__("os").environ.get("SEMHUNT_WIDTH_STIG", "1") != "0"
 MAG_STIG = 4000.0
 WIDTH_DWELL = float(__import__("os").environ.get("SEMHUNT_WIDTH_DWELL", "3e-6"))
-WIDTH_FRAMES = int(__import__("os").environ.get("SEMHUNT_WIDTH_FRAMES", "1"))
+# One bank of fingers when the value is rounded to the generator's step (exact on 64 of 64 either way); both banks
+# when the fitted value is sent: on 128 unseen seeds (69001 to 69064 and 70001 to 70064) the gap's error sd falls
+# from 0.15 % to 0.12 % and its mean score rises from 973.3 to 976.7, the width's from 982.7 to 983.8.
+WIDTH_FRAMES = int(__import__("os").environ.get("SEMHUNT_WIDTH_FRAMES", "1" if SNAP else "2"))
 
 
 # ---- photonic chip ---------------------------------------------------------------------------------------------
@@ -824,7 +833,7 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
 # time budget: set it from those. (An earlier count on the first comb saw no gain past three frames; that was the
 # comb. A closer view of the lanes, mag 800, two frames or twelve, was worse: median 0.70 and 0.37 %.)
 #
-# 17 Dec, now that the tolerance (2 %) and the clock (the score falls by 0.11 % a frame) are known. On 48 unseen
+# 17 Dec, now that the tolerance (2 %) and the clock (a frame is two calls, 0.4 s, 0.08 % of the score) are known. On 48 unseen
 # seeds (62001 to 62048, sent as fitted), frames / sd of the error / mean score: 5 / 0.209 % / 954.0, 8 / 0.165 % /
 # 958.4, 12 / 0.159 % / 962.3, 16 / 0.139 % / 963.1, 24 / 0.116 % / 964.7. Twelve when the fitted value is sent.
 # Five when the value is rounded to the generator's 0.1 um step: five frames land within the 0.035 um window every

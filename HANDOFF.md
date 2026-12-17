@@ -2124,7 +2124,8 @@ fewer than 120 modes after its five frames, eight more frames at stigmator setti
 and one fit of all thirteen over the wide range. With the five, the ring puts a frame within 0.45 of the
 cancelling setting anywhere in the stigmators' range, and one sharp frame is enough. Seed 57010: (0.652, -0.678)
 from the ring against a true (0.649, -0.674), then 5.802 degrees for 5.8. Seed 51014: 8.87 for 8.9. Seed 43031:
-5.003 for 5.0. The eight frames cost 25 s of the simulated clock, 2.7 % of that run's score.
+5.003 for 5.0. The eight frames are 16 calls, about 3 s on the server's clock (which counts calls and computing,
+not the simulated beam time): 0.4 % of that run's score.
 
 | cone-angle, seeds | hidden astigmatism | without the ring | with it |
 |---|---|---|---|
@@ -2183,8 +2184,34 @@ dust): gap mean score 969.6 to 973.1 and 969.7 to 973.4, signed mean -0.08 % to 
 `SEMHUNT_WIDTH_BIAS_DEEP=0.0273,-0.463 SEMHUNT_GAP_BIAS_LESS=0.0015` gives the old constants.
 
 **Spiral pitch: twelve frames when the fitted value is sent.** Its error is noise (sd 0.21 % with 5 frames, 0.16 %
-with 12, 0.12 % with 24, no bias) and a frame costs 0.11 % of the score. On 62001 to 62048: 954.0, 958.4, 962.3,
+with 12, 0.12 % with 24, no bias) and a frame costs two calls, 0.4 s, 0.08 % of the score. On 62001 to 62048: 954.0, 958.4, 962.3,
 963.1, 964.7 for 5, 8, 12, 16, 24 frames. On 64 further seeds: 953.8 to 957.4. With rounding on it stays at five.
 
-Looked at and left: more frames for the comb (two instead of one: gap 957.6 to 963.9 on one set, but most of
-that was the outlier the recalibration now covers).
+**Comb width and gap: both banks of fingers when the fitted value is sent** (`WIDTH_FRAMES` 2; 1 with rounding).
+After the recalibration, on the same 128 specimens: gap 973.1 to 976.8 and 973.4 to 976.6 (error sd 0.15 % to
+0.12 %), width 983.2 to 983.2 and 982.1 to 984.4.
+
+**Tilt-height: one stripe view is enough to know the renderer does not stripe.** The protocol looked for the
+server's stripes in two tilted views before turning to the lines. A view whose upper face is long enough for three
+stripes and shows none now decides: the share of the face's variance at the stripes' period is 0.95 and more in
+all 121 striped views saved from the server (81 runs, every first view striped) and 0.40 at most in 89 views of
+the public page. One frame and two calls fewer, about a point; 96 of 96 on 72001 to 72096, largest error 0.16 of
+the tolerance. Nothing changes where the first view is striped.
+
+A correction to my own bookkeeping: the board's clock is the server's (0.2 s a call plus computing), not the
+simulated beam time. By the board, the 353 points lost on 60001 to 60020 are 245 to accuracy and 108 to time,
+about 3.4 s a task, so averaging more frames is cheap wherever the error is noise.
+
+### 9.61 Comb pitch: one bank with no period was averaged in (17 Dec, 03:00 to 03:20)
+
+The rehearsal of all sixteen after 9.60 (74001 to 74032, rounding off): 511 of 512, expected 15700 of 16000. With
+rounding on (74001 to 74016): 255 of 256, expected 15836. The miss in both is mems-pitch, seed 74016, and it has
+nothing to do with tonight's changes: the overview gives one period for each bank of fingers and the solver took
+their mean. Here one bank gave 14.67 um with a quality of 0.011 and the other 12.2625 um with 0.488 (true:
+12.275); 13.465 um was sent, 9.7 % off, and the close view's 12.269 um was turned down because it disagreed with
+that mean by more than 2 %.
+
+Over 192 specimens (74001 to 74096, 75001 to 75096) the 383 right bank periods have a quality of 0.37 to 0.58 and
+that one wrong period is the only one below. A bank whose quality is under half the better bank's is now left
+out. Afterwards: 96 of 96 and 96 of 96 on those seeds, 128 of 128 on 76001 to 76128, largest error 0.18 of the
+tolerance. This one would have cost a scored run on the server too, about one specimen in 200.

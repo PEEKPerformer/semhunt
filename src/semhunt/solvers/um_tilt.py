@@ -820,8 +820,12 @@ def _by_stripes(sc: Scope, stig: dict, x: float, z1: float, t0: float, floor_see
                 plan, i = [("trench", a) for a in free_tilts(trench_tilt_max(t0))], 0
             else:                                            # a thick layer: the trench at low tilts, on the step
                 free, plan, i = False, low, 0
-        elif not striped and len(views) >= 2:
-            break                                            # two views without a stripe anywhere: not the server's renderer
+        elif not striped and (len(views) >= 2 or fs.get("why") == "no stripes on the upper face"):
+            # Not the server's renderer: two views without a stripe anywhere, or one whose upper face was long
+            # enough for three stripes and showed none. That one view decides: the share of the face's variance at
+            # the stripes' period is 0.95 and more on every striped face seen on the server (121 views, 81 runs)
+            # and 0.40 at most on the public page (89 views), and it saves the second view's 2.45 s there.
+            break
     if not striped:
         return None
     if d is None:                                            # striped faces, but no view of a floor: the coarse view's thickness
