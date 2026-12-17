@@ -100,6 +100,15 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
 - Then both challenges in full on 32 more unseen specimens each, same conditions: 288 of 288 hunts accepted and
   512 of 512 measurements within tolerance (`HANDOFF.md` section 9.55, which also records two smaller repairs
   those runs led to).
+- Then conditions no rehearsal had covered (`HANDOFF.md` sections 9.56 to 9.58). Hidden astigmatism of 0.95 to
+  1.0, nearly twice the server's 0.54: 384 of 384 measurements, 215 of 216 hunts. Measurements on specimens that
+  also carry every defect of the hunt challenge: 256 of 256. The column's other hidden misalignments 60 % larger:
+  192 of 192 measurements, 107 of 108 hunts. Both misses were cone angles on a lattice of 310 and 370 nm pitch
+  under an astigmatism above 0.9: the lattice was washed out in every stigmation frame, so the fit had nothing to
+  work on. In that case the solver now takes eight more frames on a ring of stigmator settings, one of which is
+  sharp wherever the astigmatism lies; the two specimens are 0.3 % and 0.03 % off, and 224 further cone specimens
+  gave 224 of 224. One limit is left as found: beyond the instrument's stated range (astigmatism 1.22) one track
+  break in eight was answered out of focus.
 
 ### What is specific to the simulator
 

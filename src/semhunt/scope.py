@@ -411,7 +411,7 @@ class Scope:
                 r["first_cost"] = edge["cost"]
                 t.trace.decision("stigmate", "estimate at the edge of the fit's range, or a large misfit: fitted again over a wider one",
                                  first=edge, wide={k: r.get(k) for k in ("A0", "cost", "modes")})
-        r.update(c_px=c_px, stigs=stigs, frames=imgs)
+        r.update(c_px=c_px, spot_px=spot_px, stigs=stigs, frames=imgs)
         if r.get("ok"):
             a = np.clip(np.array(r["A0"]), -1, 1)
             r["set"] = {"stigX": float(-a[0]), "stigY": float(-a[1])}

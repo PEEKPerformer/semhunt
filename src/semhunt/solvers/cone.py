@@ -265,6 +265,41 @@ def n_frames(pitch_um: float, target_pillars: float = 120.0) -> int:
     return int(np.clip(math.ceil(target_pillars / per), 2, len(FIELDS)))
 
 
+# Stigmator settings on a ring of 0.7 around zero. With the five probes near zero (0 and +-0.3 on each axis) they put a
+# frame within 0.45 of the cancelling setting wherever the hidden astigmatism lies in the stigmators' range.
+RING = ((0.7, 0.0), (0.5, 0.5), (0.0, 0.7), (-0.5, 0.5), (-0.7, 0.0), (-0.5, -0.5), (0.0, -0.7), (0.5, -0.5))
+RING_ON = os.environ.get("SEMHUNT_CONE_RING", "1") != "0"
+
+
+def ring_rescue(sc: Scope, r: dict) -> dict:
+    """Eight more stigmation frames on ``RING`` and one fit of all of them, for a first pass whose frames held no
+    lattice at all.
+
+    The probe is 250 nm wide per unit of uncancelled astigmatism. A lattice of 0.30 to 0.37 um pitch under a hidden
+    0.9 or more is washed out in all five frames near zero, the fit then works on dust and noise, and the passes
+    that follow start from a wrong setting and wander (local specimen 57010, pitch 370 nm, hidden (0.65, -0.67):
+    estimates (0.14, -0.16), (0.10, -0.30), (-0.27, 0.05); 16.1 degrees sent for 5.8). One sharp frame is enough
+    for the fit, and the ring guarantees one. Eight frames of 3 s: only when the first pass has too few modes."""
+    from .. import vision as vi
+    from ..scope import STIG_WIDE
+    imgs, stigs = list(r["frames"]), [tuple(q) for q in r["stigs"]]
+    for j, q in enumerate(RING):
+        if min(math.hypot(q[0] - u[0], q[1] - u[1]) for u in stigs) < 0.2:
+            continue
+        sc.t.set(why=f"astigmatism probe on the ring ({j + 1} of {len(RING)})", stigX=q[0], stigY=q[1])
+        imgs.append(sc.grab("astigmatism ring probe"))
+        stigs.append(q)
+    w = vi.astig_fit([f.img for f in imgs], stigs, r["c_px"], r["spot_px"], a_max=STIG_WIDE)
+    sc.t.trace.decision("cone", "no lattice in the first pass's frames: ring of probes fitted",
+                        first={k: r.get(k) for k in ("ok", "A0", "modes", "cost")},
+                        ring={k: w.get(k) for k in ("ok", "A0", "modes", "cost")}, frames=len(stigs))
+    if not (w.get("ok") and w.get("modes", 0) > r.get("modes", 0)):
+        return r
+    a = np.clip(np.array(w["A0"]), -1, 1)
+    w.update(c_px=r["c_px"], spot_px=r["spot_px"], stigs=stigs, frames=imgs, set={"stigX": float(-a[0]), "stigY": float(-a[1])})
+    return w
+
+
 def solve(sc: Scope, ch: dict) -> dict:
     tr = sc.t.trace
     spot0, dwell0 = 5.0, 3e-6
@@ -307,6 +342,9 @@ def solve(sc: Scope, ch: dict) -> dict:
         else:
             sc.goto(mag=mag, dwell=dw, hv=hv, why=f"stigmation pass {i + 1}", **fix)
         r = sc.stigmate(h=h, apply=False, weak_modes=STIG_WEAK_MODES, wide=True)
+        if (i == 0 and RING_ON and ch.get("timing", "wall") != "wall" and r.get("modes", 0) < STIG_WEAK_MODES
+                and len(r.get("stigs") or ()) >= 5):
+            r = ring_rescue(sc, r)
         fix = r["set"]
         tr.decision("cone", f"stigmation pass {i + 1}", ok=r.get("ok"), A0=r.get("A0"), modes=r.get("modes"))
         # The misfit counts too: under a hidden 0.86 to 0.99 the first fit can stop in a false minimum at 0.58 to

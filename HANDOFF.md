@@ -2097,3 +2097,42 @@ to 0.95, rounding off): 256 of 256 within tolerance, largest error 0.28 of the t
 conical pillars (4 to 10 degrees), an unetched patch and a particle on the metalens (55001 to 55016): the three
 lens measurements 48 of 48; the pillar diameter, which the generator defines at half height, reads 0.11 % low on
 average (sd 0.27 %, tolerance 3 %). No server contact.
+
+### 9.58 Other misalignments, the comb gap's sign, and a ring of stigmator probes for the cone (17 Dec, 01:05 to 01:50)
+
+No server contact. Rounding and shortcuts off.
+
+**The comb gap reads low by 1.0 nm** (64 specimens of 47001 to 47040 and 54001 to 54016 joined: mean -1.01 nm, sd
+3.06 nm; no dependence on the gap, the finger width or the device thickness, correlations 0.13 at most). A gap of
+0.95 to 3.0 um has a tolerance of 28 to 90 nm, so a correction would move the score by less than a point. Not
+corrected.
+
+**The column's other hidden misalignments made larger** (aperture P0, stigmator centre SC0, gun tilt G0 and gun
+shift GS0 at 0.83, 0.83, 0.53 and 0.52 from zero; the rehearsals draw 0.40 to 0.55 and 0.30 to 0.365). Sixteen
+measurements on 56001 to 56012: 192 of 192, largest error 0.14 of the tolerance. Nine hunts on 57001 to 57012: 107
+of 108. The miss does not depend on those misalignments: it fails the same way with the usual ones.
+
+**The miss: cone-angle, seed 57010** (pitch 370 nm, hidden astigmatism (0.65, -0.67)). The probe is 250 nm wide
+per unit of uncancelled astigmatism, and the five first-pass frames (stigmators at zero and at +-0.3 on each axis)
+are all 0.75 or more from the cancelling setting, so none shows the lattice. The fit had 77 modes of dust and
+noise, estimated (0.14, -0.16), and the later passes wandered ((0.10, -0.30), then (-0.27, 0.05)); the lattice
+pitch was read as 745 nm and 16.1 degrees sent for 5.8. The repeated passes of 9.56 do not help when the first
+estimate points the wrong way; seed 51014 was the lucky case of the same cause.
+
+**Repair** (`cone.ring_rescue`, local route only, `SEMHUNT_CONE_RING=0` switches it off): when the first pass has
+fewer than 120 modes after its five frames, eight more frames at stigmator settings on a ring of 0.7 around zero,
+and one fit of all thirteen over the wide range. With the five, the ring puts a frame within 0.45 of the
+cancelling setting anywhere in the stigmators' range, and one sharp frame is enough. Seed 57010: (0.652, -0.678)
+from the ring against a true (0.649, -0.674), then 5.802 degrees for 5.8. Seed 51014: 8.87 for 8.9. Seed 43031:
+5.003 for 5.0. The eight frames cost 25 s of the simulated clock, 2.7 % of that run's score.
+
+| cone-angle, seeds | hidden astigmatism | without the ring | with it |
+|---|---|---|---|
+| 53001 to 53048 | 0.3 to 0.95 | 48/48, max 0.41 of tolerance, mean score 958.6 | 48/48, 0.21, 961.9 |
+| 52001 to 52064 | 0.95 to 1.0 | 64/64, 0.57, 955.1 | 64/64, 0.27, 963.5 |
+| 59001 to 59064 (new) | 0.3 to 0.95 | 64/64, 0.19, 967.9 | 64/64, 0.19, 967.0 |
+| 58001 to 58048 (new) | 0.54, the server's | 48/48, 0.24, 966.3 | identical: never triggered |
+
+So the ring removes the failure and halves the worst error where the astigmatism is large, costs a point on
+specimens that did not need it, and does nothing at the server's astigmatism. The scored server route is unchanged
+(the only edit to shared code is one more key, `spot_px`, in what `Scope.stigmate` returns).
