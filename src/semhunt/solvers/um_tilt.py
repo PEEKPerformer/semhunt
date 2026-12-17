@@ -845,7 +845,7 @@ def _by_stripes(sc: Scope, stig: dict, x: float, z1: float, t0: float, floor_see
     return dict(d, estimate=est, stripes=[{a: b for a, b in v.items() if a != "tilt"} for v in views])
 
 
-BLOCKS_AGREE_UM = 0.03
+BLOCKS_AGREE_UM, BLOCKS_NEAR_UM = 0.03, 0.02
 COARSE_AGREE_UM = 0.15               # fine against coarse thickness: -0.07 to +0.12 um on 96 good local runs
 
 
@@ -954,32 +954,49 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
         tr.decision("tilt-height", f"{missing} not found in the edge frames: coarse thickness sent", coarse_um=round(t0, 4))
         v = sc.submit_value(t0 * 1e-6, why="device layer thickness from the coarse tilted view (edge frames unreadable)")
         return {"ok": True, "verdict": v, "value": t0 * 1e-6, "diag": {"coarse_um": t0, "coarse_only": True}, "stig_ok": bool(st.get("ok"))}
-    def read(g):
+    def blocks_of(g):
         (ft_, rt_), (fb_, rb_) = g["top"], g["foot"]
         hb_ = np.array([band_um((ft_, rt_["n0"], a), (fb_, rb_["n0"], b), srot) for a, b in zip(rt_["blocks"], rb_["blocks"])])
-        hb_ = hb_[np.isfinite(hb_)]
-        # the second-largest distance of a block from the blocks' median: one block may be noise, two are a split
-        return hb_, (float(np.sort(np.abs(hb_ - np.median(hb_)))[-2]) if len(hb_) >= 6 else 0.0)
+        return hb_[np.isfinite(hb_)]
 
-    hb, split = read(got)
-    if split > BLOCKS_AGREE_UM:
-        # Each edge frame is 1.06 um wide and is read in eight blocks of columns. On 96 good local runs the blocks'
-        # thicknesses lay within 0.017 um of their median, all but one of them. On local specimen 101098 a dust
-        # ball sat on the top edge: six blocks read 1.65 um and two 1.60 (true 1.6), and 1.653 was sent, 3.3 % off.
-        # Both edges are then read again 6 um along the wall, and that reading stands when its own blocks agree.
+    def groups_of(v):
+        """Block thicknesses in groups whose neighbours lie within BLOCKS_AGREE_UM of each other, largest first."""
+        v = np.sort(np.asarray(v, dtype=float))
+        return sorted(np.split(v, np.nonzero(np.diff(v) > BLOCKS_AGREE_UM)[0] + 1), key=len, reverse=True)
+
+    hb, h_mode = blocks_of(got), None
+    gr = groups_of(hb) if len(hb) >= 6 else []
+    if len(gr) >= 2 and len(gr[1]) >= 2:
+        # Each edge frame is 1.06 um wide and is read in eight blocks of columns. The page's wall has a top edge
+        # that is not straight everywhere: over a few tenths of a um it stands 0.04 to 0.05 um higher or lower in
+        # the tilted view (with the dust switched off too, so it is part of the specimen). In 696 local runs the
+        # blocks then fell into two groups 0.04 to 0.05 um apart in 6 (elsewhere all but one block lie within
+        # 0.017 um of their median). The fit over the whole frame follows the larger group, which was the feature
+        # on local specimen 101098 (six blocks of eight: 1.653 um for 1.6). A first version of this check trusted
+        # a second place whose blocks split four to four and sent 1.657 for 1.6 (103002). Both edges are read again 6 um along the wall, and the thickness is the one most blocks of the
+        # two places agree on: the median of the largest set of blocks within BLOCKS_NEAR_UM of one of them, when
+        # it holds half of all blocks and two more than the next such set. All six such specimens then come out
+        # within 0.5 % (10 of 16 blocks in four of them, 14 in two).
         x2 = x + (6.0 if x < 0.5 * (geo["bb"][0] + geo["bb"][1]) else -6.0)
         got2, _ = edges(stig, x2)
-        hb2, split2 = read(got2) if got2 is not None else (None, None)
-        keep = got2 is not None and split2 <= BLOCKS_AGREE_UM and abs(h_of(got2) - t0) <= COARSE_AGREE_UM
-        tr.decision("tilt-height", "the blocks of the edge frames disagree: both edges read again 6 um along the wall", blocks_um=[round(float(v), 4) for v in hb],
-                    split_um=round(split, 4), again_um=None if got2 is None else round(h_of(got2), 4), again_split_um=None if split2 is None else round(split2, 4), kept=bool(keep))
+        hb2 = blocks_of(got2) if got2 is not None else np.array([])
+        allb = np.concatenate([hb, hb2])
+        near = np.abs(allb[:, None] - allb[None, :]) <= BLOCKS_NEAR_UM             # blocks within reach of each block
+        c = int(np.argmax(near.sum(axis=1)))
+        most = allb[near[c]]
+        rest = allb[np.abs(allb - float(np.median(most))) > BLOCKS_AGREE_UM]
+        rival = int(max((np.abs(rest[:, None] - rest[None, :]) <= BLOCKS_NEAR_UM).sum(axis=1), default=0))
+        keep = len(hb2) >= 6 and len(most) >= 0.5 * len(allb) and len(most) >= rival + 2 and abs(float(np.median(most)) - t0) <= COARSE_AGREE_UM
+        tr.decision("tilt-height", "the blocks of the edge frame fall into two groups: both edges read again 6 um along the wall",
+                    blocks_um=[round(float(v), 4) for v in hb], again_um=[round(float(v), 4) for v in hb2],
+                    agreed_um=round(float(np.median(most)), 4), blocks_agreeing=len(most), next_group=rival, kept=bool(keep))
         if keep:
-            got, hb = got2, hb2
+            h_mode = float(np.median(most))
     (ft, rt), (fb, rb) = got["top"], got["foot"]
     h_all = band_um((ft, rt["n0"], rt["c"]), (fb, rb["n0"], rb["c"]), srot)
     h_med = float(np.median(hb)) if len(hb) >= 4 else h_all
-    h = h_all
-    diag = {"coarse_um": t0, "all_um": h_all, "blocks_median_um": h_med, "blocks_um": [round(float(v), 4) for v in hb], "floor": cw["floor"],
+    h = h_all if h_mode is None else h_mode
+    diag = {"coarse_um": t0, "all_um": h_all, "agreed_um": h_mode, "blocks_median_um": h_med, "blocks_um": [round(float(v), 4) for v in hb], "floor": cw["floor"],
             "top_px": rt["from_centre_px"], "foot_px": rb["from_centre_px"], "strength": [rt["strength"], rb["strength"]], "pix": ft.pix}
     tr.decision("tilt-height", "thickness", **diag)
     if not 1.0 < h < 17.0:

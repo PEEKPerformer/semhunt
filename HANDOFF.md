@@ -2360,16 +2360,31 @@ repaired afterwards (the comb pitch's third frame and the two pillar repairs bel
   differs from the old by 2e-8. The spiral's errors on 77001 to 77128 are the same to three figures (median 0.058,
   largest 0.240 of the tolerance). The comb pitch scored 988.6 before and after on 74001 to 74096.
 
-**Two more rehearsals after that commit** (`a1384b7`), both as scored.
+**Three more rehearsals after that commit** (`a1384b7`), all as scored.
 
-- Under the server's conditions (hidden astigmatism 0.54, light dust; 101001 to 101128): 2047 of 2048. The miss
-  was a device thickness 3.3 % high (1.653 um for 1.6), and it is older than this round too. A dust ball sat on
-  the wall's top edge in the 1.06 um edge frame: of the frame's eight column blocks six read 1.65 um and two
-  1.60. On 96 good runs all blocks but one lie within 0.017 um of their median. When the second-largest distance
-  exceeds 0.03 um (`BLOCKS_AGREE_UM`), both edges are now read again 6 um along the wall, and that reading stands
-  when its own blocks agree: 1.6003, exact once rounded. Afterwards 128 of 128 on these specimens, on 97001 to
-  97128 as scored and on 98001 to 98128 as fitted, with 30.1 to 30.3 calls as before. With that, 2048 of 2048,
-  expected 15892 of 16000.
+- Under the server's conditions (hidden astigmatism 0.54, light dust), 101001 to 101128: 2047 of 2048. The miss
+  was a device thickness 3.3 % high (1.653 um for 1.6, seed 101098), and it is older than this round too. The
+  edge frame is 1.06 um wide and is read in eight blocks of columns; six of them read 1.65 um and two 1.60.
+  - My first account of it was wrong. The enhanced frame shows a dark lens with a bright cap on the top edge, and
+    I took it for a dust ball and wrote that into commit `cd9bff8`. The same frames come out with the dust
+    switched off, so the feature belongs to the specimen: over a few tenths of a um the page's wall has a top edge
+    that stands 0.04 to 0.05 um higher or lower in the tilted view, and the foot does not follow it.
+  - My first repair was wrong as well. It read both edges again 6 um along the wall whenever two blocks stood
+    0.03 um from the blocks' median, and trusted the second place when its own blocks passed that test. The next
+    rehearsal (103001 to 103128, 2047 of 2048) had a specimen whose first place was right in six blocks of eight
+    and whose second place was split four to four, which the test let through: 1.657 for 1.6 (seed 103002), a
+    right answer turned into a wrong one.
+  - What stands now: when the blocks fall into two groups more than 0.03 um apart with two blocks or more in
+    each, both edges are read again 6 um along the wall, and the thickness is the one most blocks of the two
+    places agree on (the median of the largest set of blocks within 0.02 um of one of them, when it holds half of
+    all sixteen and two more than the next set). In 440 further runs (105001 to 108110) the blocks split in four;
+    with the two above that is six specimens, and all six come out within 0.5 % (10 of 16 blocks in four of them,
+    14 in two; in one the smaller group was the low one, so "take the lower" would not do).
+  - Afterwards: 440 of 440 as fitted on those runs (largest error 0.30 of the tolerance), and 128 of 128 as scored
+    on each of the two server-like sets, with 30.1 to 30.2 calls as before. With that both stand at 2048 of 2048,
+    expected 15892 and 15894 of 16000.
+  - This is the line route, which only the public page takes: the server's walls are striped and are read by
+    the stripes (9.42), so neither the miss nor the repair bears on a scored run.
 - The wide ranges of the table, with the rounding on (102001 to 102464, 64 new specimens a task): 1021 of 1024.
   The three misses are in the limits below: one comb gap and two pillars.
 

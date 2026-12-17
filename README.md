@@ -135,10 +135,14 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   pillar read as tapered; in the other a field that did not show the lattice was averaged with one that did. A
   poor first fit is now refined and a frame whose lattice axes disagree is left out. Then 2048 of 2048 as scored
   (expected 15891 of 16000) and 2048 of 2048 with the fitted values sent.
-- One more as-scored rehearsal under the server's conditions, 128 new specimens a task: 2047 of 2048. A dust ball
-  sat on the top edge of a wall, and the layer thickness came out 3.3 % high. The edge frame is read in eight
-  column blocks; when two of them disagree with the rest, both edges are now read again further along the wall.
-  Then 2048 of 2048, expected 15892 of 16000.
+- Two more as-scored rehearsals under the server's conditions, 128 new specimens a task: 2047 of 2048 each, both
+  misses a layer thickness about 3.3 % high. The page's wall has a top edge that stands 0.04 to 0.05 um off over a
+  few tenths of a micrometre in places, and the 1 um edge frame sometimes holds mostly that. I first took the
+  feature for dust and trusted a second place along the wall, which fixed the first specimen and caused the
+  second miss. The frame is read in eight column blocks; when they fall into two groups, both edges are now read
+  again further along the wall and the thickness most blocks of the two places agree on is sent. Six such
+  specimens in 696 runs all come out within 0.5 %, and both rehearsals stand at 2048 of 2048 (expected 15892 and
+  15894 of 16000). Only the public page takes this route; the server's walls are read by their stripes.
 
 ### What is specific to the simulator
 
