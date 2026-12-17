@@ -118,6 +118,8 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   was a layer thickness read on a blurred edge frame, 9 % off, while the coarse view of the same wall was right.
   A fine reading far from the coarse one is now taken again after a second stigmation (0.18 % off; 352 of 352
   thicknesses afterwards, `HANDOFF.md` section 9.62).
+- And the same number in the configuration that was scored: 2048 of 2048 measurements and 1152 of 1152 hunts,
+  expected 15888 of 16000 and 8927 of 9000 (`HANDOFF.md` section 9.63).
 
 ### What is specific to the simulator
 

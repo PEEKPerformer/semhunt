@@ -2239,3 +2239,26 @@ sent. Seed 77051: second fit (0.944, 0.125) against a true (0.924, 0.113), 2.196
 Afterwards, tilt-height alone: 96 of 96 on 72001 to 72096, 128 of 128 on 77001 to 77128, 128 of 128 on 79001 to
 79128 (new), largest error 0.18 of the tolerance; with rounding on, 64 of 64 exact. This is the line route, the
 one the public page takes; on the server the stripes give the thickness and nothing here is reached.
+
+### 9.63 The as-scored configuration on 128 new specimens a task (17 Dec, 04:20 to 05:10)
+
+Rounding and shortcuts on, as in the scored runs; heavy dust, hidden astigmatism 0.3 to 0.95. No server contact.
+
+- Sixteen measurements, 80001 to 80128: 2048 of 2048 within tolerance, expected 15888 of 16000. All exact but
+  five: four comb pitches and one comb gap.
+- Nine hunts, 81001 to 81128: 1152 of 1152 accepted, expected 8927 of 9000.
+
+**Comb pitch with three fingers in view.** Seeds 80079 and 80091 were 0.54 and 0.37 of the tolerance off. The close
+frame held three fingers, not five, which gives one pair of like fingers and two gaps: too few for the test that
+the gaps alternate, so the overview's period was sent, and that was 0.5 and 0.4 % off and rounded to the wrong
+step. The close view was right to 0.005 and 0.02 %. With three fingers the close value is now taken when it
+agrees with the overview within 1 % (a skipped finger would move it by half a period), the rising and the falling
+edges give the same distance within 0.05 um (an edge moved by dust would not), and the two gaps differ. Same
+seeds afterwards: largest error 0.10 of the tolerance, mean score 991.5 to 995.2. Fitted mode, 76001 to 76128:
+largest 0.175 to 0.099. New seeds 82001 to 82128: 128 of 128 in both modes.
+
+**Seen and not repaired: comb gap, seed 80042** (0.35 of the tolerance, 1.0 % off; the width comes out exact after
+rounding). Both finger banks agree that its edges lie 5 nm outside the walls, not the 14 nm (half of 28) of every
+other comb over an opened back side in 141 runs, although its floor is as dark as theirs (ratio 0.834) and its
+stigmators were right to 0.005. Its edges are wider than theirs (0.095 um against 0.074 to 0.082 with good
+stigmators), which points at focus on this 14.5 um layer, the thickest the generator draws; not followed up.

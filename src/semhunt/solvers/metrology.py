@@ -188,6 +188,15 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
         alternate = len(gaps) >= 3 and all(abs(gaps[k + 2] - gaps[k]) < 0.15 for k in range(len(gaps) - 2))
         close = float(np.mean(d)) if d else None
         good = close is not None and alternate and abs(close - pitch) < 0.02 * pitch and (len(d) < 2 or float(np.ptp(d)) < 0.05)
+        if close is not None and not good and len(fw) == 3:
+            # Three fingers in view (about one frame in 100: a finger cut by the frame's edge or left out for dust):
+            # one pair of like fingers and two gaps, too few for the test above, and the overview's period was sent,
+            # which is 0.4 to 0.5 % off in such cases (local seeds 80079 and 80091; the close view was right to
+            # 0.005 and 0.02 %). A skipped finger would change the distance by half a period, so agreement with the
+            # overview within 1 % rules that out, and an edge moved by dust shows as the two like fingers differing
+            # in width (the rising edges give one distance, the falling edges the other).
+            da, db = fw[2]["a"] - fw[0]["a"], fw[2]["b"] - fw[0]["b"]
+            good = abs(close - pitch) < 0.01 * pitch and abs(da - db) < 0.05 and abs(gaps[1] - gaps[0]) > 0.15
         tr.decision("mems-pitch", "like edges of every second finger", close_um=None if close is None else round(close, 5), pairs=len(d),
                     spread_um=round(float(np.ptp(d)), 5) if len(d) > 1 else None, overview_um=round(pitch, 4), used=bool(good), slant=how, mag=round(mag, 1))
         if good:
