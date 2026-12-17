@@ -87,3 +87,14 @@ def test_free_tilts_spread_as_far_as_the_view_allows():
         tm = ut.window_tilt_max(h)
         assert ut.Q_UM / math.tan(tm) >= 5.0 * 124.02 / ut.window_mag(h, tm) - 1e-9
         assert ut.rival_cost(ut.free_tilts(tm, math.radians(8.0))) > 8.0
+
+
+def test_a_line_whose_window_leaves_the_profile_is_not_reported_as_found():
+    """The window follows the line; when a later step takes it past the end of the profile the result must say so
+    (it used to come back marked ok and without a centre, and the cladding task died on the missing key)."""
+    from semhunt.solvers import um_tilt as ut
+    x = np.arange(200, dtype=float)
+    prof = 100.0 + 50.0 * np.exp(-0.5 * ((x - 192.0) / 6.0) ** 2)
+    r = ut.line_centre(prof, 170.0, 20.0, 5.0, 2.0)
+    assert not r["ok"] or "c" in r
+    assert not r["ok"]

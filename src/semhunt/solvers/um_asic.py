@@ -321,7 +321,10 @@ def _quiet_dwell(sc: Scope, mag: float, hv: float = PAD_HV) -> float:
     return next((d for d in (3e-6, 2e-6, 1.5e-6, 1e-6, 7e-7, 5e-7, 3e-7, 2e-7, 1e-7) if ph.charge_free_hv(sc.insulation, SPOT, d, mag, hv) >= hv), 1e-7)
 
 
-def find_pads(f: Frame) -> list[dict]:
+PAD_UM_WIDE = (25.0, 200.0)
+
+
+def find_pads(f: Frame, lim: tuple[float, float] | None = None) -> list[dict]:
     """Pads in a survey frame: bright squares of 45 to 110 um that lie wholly inside the frame, nearest the centre
     first (x, z of the centre and the side, um; good to a pixel or two)."""
     img = ndi.gaussian_filter(f.img.astype(np.float32), 2.0)
@@ -330,7 +333,8 @@ def find_pads(f: Frame) -> list[dict]:
     if hi - bg <= 0:
         return []
     mask = img > bg + 0.3 * (hi - bg)
-    mask = so.open_square(mask, max(int(round(20.0 / f.pix)), 3))          # straps and the seal ring (8 um wide) go
+    lim = lim or PAD_UM
+    mask = so.open_square(mask, max(int(round(min(20.0, 0.45 * lim[0]) / f.pix)), 3))          # straps and the seal ring (8 um wide) go
     lab, n = ndi.label(mask)
     out = []
     H, W = mask.shape
@@ -339,7 +343,7 @@ def find_pads(f: Frame) -> list[dict]:
         hh, ww = (v1 - v0) * f.pix, (u1 - u0) * f.pix
         if u0 <= 2 or v0 <= 2 or u1 >= W - 2 or v1 >= H - 2:
             continue
-        if not (PAD_UM[0] < hh < PAD_UM[1] and PAD_UM[0] < ww < PAD_UM[1] and abs(hh - ww) < 0.15 * max(hh, ww)):
+        if not (lim[0] < hh < lim[1] and lim[0] < ww < lim[1] and abs(hh - ww) < 0.15 * max(hh, ww)):
             continue
         x, z = f.xz(0.5 * (u0 + u1 - 1), 0.5 * (v0 + v1 - 1))
         out.append({"x": float(x), "z": float(z), "side": float(0.5 * (hh + ww)), "fill": float((lab[sl] == k).mean())})
@@ -464,9 +468,14 @@ def pad_size(sc: Scope, ch: dict) -> dict:
     f0 = sc.grab("survey of the pad row, 30 kV")
     pads = find_pads(f0)
     if not pads:
+        f1 = f0
         sc.goto(0.0, PAD_ROW_Z, mag=300.0, dwell=_quiet_dwell(sc, 300.0), why="wider survey of the pad row")
         f0 = sc.grab("wider survey of the pad row")
-        pads = find_pads(f0)
+        # then squares of any size from 25 to 200 um, in both surveys: a pad of 41 um (the generator draws 60 to
+        # 90) was not found (seed 85025, drawn from a wider range)
+        # (pads of 29 to 106 um: 80 of 80 read within 0.25 %). A pad fills its square, 0.93 or more of it in 104
+        # surveys; the other squares the wide search met on layouts with merged pads filled 0.66 to 0.82 of theirs.
+        pads = find_pads(f0) or [q for f_ in (f1, f0) for q in find_pads(f_, PAD_UM_WIDE) if q["fill"] >= 0.9]
     tr.decision(key, "pads in the survey", pads=[{k: round(v, 2) for k, v in p.items()} for p in pads[:4]], dwell=dwell)
     if not pads:
         return {"ok": False, "reason": "no pad found in the survey"}

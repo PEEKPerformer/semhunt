@@ -120,6 +120,21 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   thicknesses afterwards, `HANDOFF.md` section 9.62).
 - And the same number in the configuration that was scored: 2048 of 2048 measurements and 1152 of 1152 hunts,
   expected 15888 of 16000 and 8927 of 9000 (`HANDOFF.md` section 9.63).
+- Then specimens from outside the generator's ranges, which no earlier rehearsal had drawn (`HANDOFF.md` section
+  9.65). With every size range 30 to 50 % wider, 487 of 512 measurements passed. Most misses had one cause in
+  four places: a period searched within one octave comes back as half or twice the true one when that lies
+  outside (comb pitch, grating teeth, spiral, test lattice). Each search now finds the fundamental without being
+  told where to look. Four frames of fixed size or place were given a second, wider or re-centred one, a crash
+  became a refusal, and three tasks now refuse a value they cannot read where they used to send a wrong one.
+  Afterwards, 64 new wide-range specimens a task: 1023 of 1024. The section has a table of the range each
+  measurement reads against the range the generator draws (comb pitch 8 to 30 um against 12 to 20, grating pitch
+  0.45 to 1.9 um against 0.85 to 1.1, lattice period 0.14 to 2.6 um against 0.30 to 0.80) and the limits left
+  as found.
+- The in-range rehearsal that closed that round (128 new specimens a task) found two pillar diameters wrong as
+  scored, both older than the round. In one a poor first stigmation left the frame so blurred that a straight
+  pillar read as tapered; in the other a field that did not show the lattice was averaged with one that did. A
+  poor first fit is now refined and a frame whose lattice axes disagree is left out. Then 2048 of 2048 as scored
+  (expected 15891 of 16000) and 2048 of 2048 with the fitted values sent.
 
 ### What is specific to the simulator
 

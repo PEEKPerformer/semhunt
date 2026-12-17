@@ -55,7 +55,8 @@ def _spiral_frame(sp, turns, r0, htw=3.0, seed=0):
     return Frame(img.astype(np.float32), f.sx, f.sy, pix, 400.0)
 
 
-@pytest.mark.parametrize("sp,turns,r0", [(3.5, 2, 70.0), (4.3, 2, 60.0), (3.1, 3, 80.0)])
+# the last two lie outside the generator's 3.0 to 4.5 um: a comb tried from 2.5 to 5.5 um read them as 4.8 and 3.1
+@pytest.mark.parametrize("sp,turns,r0", [(3.5, 2, 70.0), (4.3, 2, 60.0), (3.1, 3, 80.0), (2.4, 3, 80.0), (6.2, 2, 55.0)])
 def test_the_spiral_pitch_is_read_through_the_heater(sp, turns, r0):
     f = _spiral_frame(sp, turns, r0)
     h = me.heater_frame(f)
@@ -65,6 +66,23 @@ def test_the_spiral_pitch_is_read_through_the_heater(sp, turns, r0):
     for _ in range(3):
         est, contrast, _ = me.spiral_comb(me.spiral_lanes(f, h, est))
     assert est == pytest.approx(sp, rel=0.03)                  # the noise here is about twice the page's
+
+
+@pytest.mark.parametrize("period", [55.0, 96.3, 137.3, 211.0])
+def test_the_fundamental_period_is_found_when_a_harmonic_is_stronger(period):
+    """Teeth half a period wide with a bright rim on both edges: nearly all the power is at half the period. A search
+    over a range that holds both must still return the period, wherever it lies in the range."""
+    x = np.arange(4000, dtype=float)
+    prof = np.zeros_like(x)
+    for x0 in np.arange(20.0, 4000.0, period):
+        prof += 1.0 * np.exp(-0.5 * ((x - x0) / 4.0) ** 2) + 0.75 * np.exp(-0.5 * ((x - x0 - 0.5 * period) / 4.0) ** 2)
+    prof += np.random.default_rng(3).normal(0, 0.05, len(x))
+    y = prof - prof.mean()
+    X = np.arange(len(y))
+    power = lambda P: abs((y * np.exp(-2j * np.pi * X / P)).sum())
+    assert power(period / 2) > 3 * power(period)                # the harmonic is the stronger line
+    P, q = me.fundamental_period(prof, 30.0, 300.0)
+    assert P == pytest.approx(period, rel=0.003)
 
 
 def test_the_grating_profile_finds_the_slab_and_its_teeth():

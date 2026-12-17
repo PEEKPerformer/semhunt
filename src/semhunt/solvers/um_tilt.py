@@ -101,13 +101,13 @@ def line_centre(prof: np.ndarray, c0: float, half: float, plat: float, gap: floa
         la, lb = _level(prof, a - gap - plat, a - gap), _level(prof, b + gap, b + gap + plat)
         i0, i1 = int(math.floor(a)), int(math.ceil(b)) + 1
         if i0 < 0 or i1 > len(prof) or not (np.isfinite(la) and np.isfinite(lb)):
-            return out
+            return {"ok": False}                       # (``out`` here could be an earlier step's, marked ok and without a centre)
         x = np.arange(i0, i1, dtype=np.float64)
         w = np.clip(np.minimum(x - a + 0.5, b - x + 0.5), 0.0, 1.0)              # partial bins at the ends
         d = (prof[i0:i1] - np.where(x < c, la, lb)) * w
         area = float(d.sum())
         if abs(area) < 1e-9:
-            return out
+            return {"ok": False}
         cn = float((d * x).sum() / area)
         out = {"ok": True, "area": area, "left": la, "right": lb,
                "sigma": math.sqrt(max(float((d * (x - cn) ** 2).sum() / area), 0.0))}
@@ -439,6 +439,9 @@ FOOT_PX = {"nitride-on-oxide": float(os.environ.get("SEMHUNT_TILT_FOOT_SIN", "-1
 LINE_OFFSET_UM = dict(zip(("cladding", "block"), (float(v) * 1e-3 for v in os.environ.get("SEMHUNT_TILT_LINE_NM", "5.0,-1.1").split(","))))
 
 
+CLAD_LINES_UM = (0.75, 2.75)
+
+
 def pic_cladding(sc: Scope, ch: dict) -> dict:
     """Cladding wall height over waveguide block height, both from the buried oxide.
 
@@ -496,6 +499,10 @@ def pic_cladding(sc: Scope, ch: dict) -> dict:
         rt, rb = line_at(prof, it), line_at(prof, ib)
         if not (rt.get("ok") and rb.get("ok")):
             return {"ok": False, "reason": f"{name} wall: edge lines not found"}
+        if not (rt["area"] > 0.2 * abs(rb["area"]) and rb["area"] < 0):
+            # a wall taller than the frame has its top edge outside it: the search then rests on noise (area -300
+            # against 420 000 for a line; a cladding of 3.0 um was read as 1.6 and 2.0)
+            return {"ok": False, "reason": f"{name} wall: no bright line at the top edge and dark line at the foot"}
         d_px = FOOT_PX[foot] * (MAG_EDGE / mag) if foot else 0.0
         h = ((rb["c"] - rt["c"]) / OVER - d_px) * f.pix * math.cos(srot) / math.sin(TILT) + LINE_OFFSET_UM[name]
         out[name] = h
@@ -504,8 +511,12 @@ def pic_cladding(sc: Scope, ch: dict) -> dict:
                           areas=[round(rt["area"]), round(rb["area"])], levels=[round(v) for v in (rt["left"], rt["right"], rb["left"], rb["right"])],
                           pix=round(f.pix, 7), hv=float(sc.t.controls["hv"]), mag=mag, foot_offset_px=d_px, img=[float(f.img.min()), float(f.img.max())])
         tr.decision("pic-cladding", f"{name} wall", **diag[name])
-    if not (0.6 < out["cladding"] < 2.8 and 0.25 < out["block"] < 0.75):
-        return {"ok": False, "reason": f"heights out of range: {out}"}
+    # The two lines of the cladding wall are read in one frame of 3.4 um. On 48 local specimens with claddings of
+    # 0.6 to 3.0 um (92001 to 92124; the generator draws 1.0 to 2.2): 0.8 to 2.7 um within 0.7 %; at 0.7 um the two
+    # lines are 101 px apart, their windows overlap and the height came out 8 % low; at 2.8 um the top edge is 60 px
+    # from the frame's and the height 1.2 % high. Outside 0.75 to 2.75 um the value is not sent.
+    if not (CLAD_LINES_UM[0] < out["cladding"] < CLAD_LINES_UM[1] and 0.25 < out["block"] < 0.75):
+        return {"ok": False, "reason": f"heights out of the range this protocol reads: {out}"}
     ratio = out["cladding"] / out["block"]
     from .metrology import SNAP
     if SNAP:
@@ -848,6 +859,18 @@ def tilt_height(sc: Scope, ch: dict) -> dict:
     if geo is None:
         return {"ok": False, "reason": "comb sensor not found in the overview"}
     wall = north_wall(f0, geo)
+    for mag in (110.0, 80.0):
+        # A sensor with long fingers on a wide pitch reaches past the overview, and the wall with it (specimens
+        # drawn from wider ranges, seed 86127: fingers of 123 um, proof mass 384 um long): a wider overview.
+        if wall is not None or f0.mag <= mag:
+            continue
+        sc.goto(0.0, 0.0, mag=mag, hv=sc.quiet_hv(mag, 3.0, 3e-6), why="the window's wall is not in the overview: wider")
+        f1 = so.grab(sc, f"overview of the sensor, mag {mag:.0f}")
+        g1 = so.find_sensor(f1)
+        w1 = north_wall(f1, g1) if g1 is not None else None
+        tr.decision("tilt-height", "wider overview for the window's wall", mag=mag, sensor=g1 is not None, wall=w1 is not None)
+        if w1 is not None:
+            f0, geo, wall = f1, g1, w1
     if wall is None:
         return {"ok": False, "reason": "window wall not found in the overview"}
     tr.decision("tilt-height", "window wall in the overview", **wall)

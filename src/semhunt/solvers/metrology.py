@@ -234,12 +234,18 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
     # were sent as 11.5 to 12.3 um, with close readings of 23.5004 for 23.5 and 24.4992 for 24.5 turned down).
     # With three fingers (one pair) the overview decides between its own period and twice that. When the first
     # frame settles nothing it is sized for half the true period: one more, for twice the overview's period.
-    for attempt, P_frame in enumerate((pitch, 2.0 * pitch) if PITCH_CLOSE else ()):
+    # And when that frame shows three fingers whose distance is neither (the overview's period of a comb of 28.5 um
+    # was 12.13, quality 0.03; seed 96054): a last one sized for the distance just read, which must then pass the
+    # test of two pairs on its own.
+    sizes, attempt = [pitch, 2.0 * pitch] if PITCH_CLOSE else [], -1
+    while attempt + 1 < len(sizes):
+        attempt += 1
+        P_frame = sizes[attempt]
         mag = float(min(MAG_WIDTH, 0.75 * 127000.0 / (2.35 * P_frame)))            # two periods and a finger in the frame's height
         xm = geo["edge"][0] - (6.0 + 0.5 * geo["L"][0])
         sc.goto(xm, geo["cz"], mag=mag, y=so.Y_MID, wd=so.WD_SLENDER, spot=so.SPOT_SLENDER, dwell=WIDTH_DWELL, srot=math.radians(WIDTH_SROT_DEG),
                 hv=sc.quiet_hv(mag, so.SPOT_SLENDER, WIDTH_DWELL), why=f"across the fingers, scan turned {WIDTH_SROT_DEG:g} deg")
-        f = sc.grab("fingers, two periods" if attempt == 0 else "fingers, four periods of the overview")
+        f = sc.grab(("fingers, two periods", "fingers, four periods of the overview", "fingers, four periods of the close view")[attempt])
         fw, how = finger_widths(f)
         d = [0.5 * ((fw[k + 2]["a"] - fw[k]["a"]) + (fw[k + 2]["b"] - fw[k]["b"])) for k in range(len(fw) - 2)]
         gaps = [fw[k + 1]["a"] - fw[k]["b"] for k in range(len(fw) - 1)]
@@ -264,6 +270,8 @@ def mems_pitch(sc: Scope, ch: dict) -> dict:
         if good:
             pitch = close
             break
+        if attempt == 1 and close is not None and differ and not near and len(fw) == 3:
+            sizes.append(close)
     v = _send(sc, "mems-pitch", pitch, "comb pitch")
     return {"ok": True, "verdict": v, "value": pitch, "frame": f}
 
@@ -332,7 +340,7 @@ MAG_WIDTH = float(__import__("os").environ.get("SEMHUNT_WIDTH_MAG", "3000"))
 # ``sharp`` is the width of the edge's gradient peak, um):
 #   substrate under the comb:        0.0036 + 0.105 * (sharp - 0.058)   residual sd 0.0016 (88 local runs, 11 sandbox)
 #   wafer's back side opened under:  0.0280, whatever the sharpness     residual sd 0.0019 (141 local runs)
-#     (until 17 Dec: 0.0273 - 0.463 * (sharp - 0.078), fitted on 44 local runs and 9 sandbox runs. On 141 runs in
+#     (until 16 Dec: 0.0273 - 0.463 * (sharp - 0.078), fitted on 44 local runs and 9 sandbox runs. On 141 runs in
 #     four conditions, hidden astigmatism 0 to 0.95 with and without dust, the bias does not fall with the
 #     sharpness: correlation +0.04 to +0.66 by set. Fitted on 78 of them and tested on the other 63, the constant
 #     leaves a width error of sd 1.9 nm against 2.6 nm for the slope, and where residual astigmatism had widened
@@ -463,7 +471,7 @@ def mems_gap(sc: Scope, ch: dict) -> dict:
 
 # How much less far outside their walls the facing edges of a narrow gap sit than the two edges of a finger. Zero:
 # on 384 local runs in four conditions the two biases differ by -0.05 +- 0.17 nm over an opened back side and
-# +0.19 +- 0.13 nm on the substrate. (0.0015 um until 17 Dec, from 30 local seeds 24101 to 24130; with it the gap
+# +0.19 +- 0.13 nm on the substrate. (0.0015 um until 16 Dec, from 30 local seeds 24101 to 24130; with it the gap
 # read 1.0 to 1.6 nm low in every set since.)
 GAP_BIAS_LESS_UM = float(__import__("os").environ.get("SEMHUNT_GAP_BIAS_LESS", "0.0"))
 
@@ -744,10 +752,10 @@ def pic_grating_duty(sc: Scope, ch: dict) -> dict:
 # the dose rate is small: smallest spot and a dwell short enough for the magnification (physics.charge_free_hv).
 SPIRAL_X, SPIRAL_Z = 10.0, -75.0   # layout: the spiral's centre is at x = 10 um; z is -85 to -65 (found from the heater)
 HEATER_COLS = 9
-SPIRAL_UM = (2.5, 5.5)
+SPIRAL_UM = (1.4, 9.0)                # (2.5, 5.5) until 17 Dec; see ``spiral_comb``. Under 1.6 um the lines merge (pixel 0.31 um)
 
 
-def heater_frame(f: Frame) -> dict | None:
+def heater_frame(f: Frame, p_max: float = 26.0) -> dict | None:
     """The serpentine heater over the spiral: its column pitch, its centre and its half extent (the spiral's outer
     radius is 4.5 column pitches)."""
     from scipy.optimize import minimize
@@ -763,7 +771,7 @@ def heater_frame(f: Frame) -> dict | None:
     def comb(s, p):
         return float(sum(np.interp(s + (k - 4) * p, X, sig, left=0, right=0) for k in range(HEATER_COLS)))
 
-    _, s0, p0 = max((comb(s, p), s, p) for s in np.arange(SPIRAL_X - 9, SPIRAL_X + 9.01, 0.5) for p in np.arange(14.0, 26.01, 0.1))
+    _, s0, p0 = max((comb(s, p), s, p) for s in np.arange(SPIRAL_X - 9, SPIRAL_X + 9.01, 0.5) for p in np.arange(14.0, p_max + 0.01, 0.1))
     r = minimize(lambda v: -comb(v[0], v[1]), (s0, p0), method="Nelder-Mead", options={"xatol": 0.005, "fatol": 1e-6})
     cx, pS = float(r.x[0]), float(r.x[1])
     if comb(cx, pS) < 0.45 * HEATER_COLS * float(np.percentile(sig, 99.5)):
@@ -855,26 +863,47 @@ def spiral_comb(lanes: list[dict], bin_um: float = 0.2, teeth: int = 3, half_um:
 
     Three teeth, not four: a spiral of two turns shows four lines in a lane only at some angles."""
     from scipy.interpolate import CubicSpline
-    ks = np.arange(int(round(SPIRAL_UM[0] / COMB_STEP_UM)), int(round(SPIRAL_UM[1] / COMB_STEP_UM)) + 1)
-    sps = ks * COMB_STEP_UM
-    S = np.zeros((len(lanes), len(ks)))
-    for a, L in enumerate(lanes):
-        p = L["prof"]
-        x = np.arange(len(p)) * bin_um
-        P = CubicSpline(x, p)(np.arange(0.0, x[-1], COMB_STEP_UM))
-        for i, k in enumerate(ks):
-            n = len(P) - (teeth - 1) * k
-            if n > 0:
-                S[a, i] = sum(P[j * k: j * k + n] for j in range(teeth)).max() / teeth
+    Ps = []
+    for L in lanes:
+        x = np.arange(len(L["prof"])) * bin_um
+        Ps.append(CubicSpline(x, L["prof"])(np.arange(0.0, x[-1], COMB_STEP_UM)))
     w = np.array([0.3 + L["slope"] for L in lanes])
-    tot = (S * w[:, None]).sum(axis=0) / w.sum()
+
+    def scores(ks):
+        S = np.zeros((len(Ps), len(ks)))
+        for a, P in enumerate(Ps):
+            for i, k in enumerate(ks):
+                n = len(P) - (teeth - 1) * k
+                if n > 0:
+                    S[a, i] = sum(P[j * k: j * k + n] for j in range(teeth)).max() / teeth
+        return S, (S * w[:, None]).sum(axis=0) / w.sum()
+
+    # Which pitch: a coarse pass over SPIRAL_UM, then the smallest pitch whose score reaches SPIRAL_SHARE of the
+    # best. A comb of twice the pitch fits just as well wherever a lane shows five lines (three turns), since its
+    # teeth sit on every second one, and one of half the pitch has a tooth in three between two lines. On 139 local
+    # spirals of 1.5 to 7.0 um pitch the score at the true pitch was 0.98 of the best or more, the score at twice
+    # the pitch 1.00 on three turns and 0.70 or less on two, and the score anywhere below 0.9 of the pitch 0.60 or
+    # less for pitches of 2.5 um and more (up to 0.95 on the slope of the peak for the finest ones, which the climb
+    # to the local maximum passes). Until 17 Dec the comb was tried from 2.5 to 5.5 um only, and a spiral of 2.7 um
+    # was read as 5.406 (seed 85010, drawn from a wider range than the generator's).
+    kc = np.arange(int(round(SPIRAL_UM[0] / COMB_STEP_UM)), int(round(SPIRAL_UM[1] / COMB_STEP_UM)) + 1, SPIRAL_COARSE)
+    _, tc = scores(kc)
+    c = int(np.nonzero(tc >= SPIRAL_SHARE * tc.max())[0][0])
+    while c + 1 < len(tc) and tc[c + 1] > tc[c]:
+        c += 1
+    ks = np.arange(int(round(0.85 * kc[c])), int(round(1.18 * kc[c])) + 1)
+    sps = ks * COMB_STEP_UM
+    S, tot = scores(ks)
     i, hw, sp = int(np.argmax(tot)), int(round(half_um / COMB_STEP_UM)), 0.0
     for _ in range(2):                                   # parabola through the peak, recentred once
         lo, hi = max(i - hw, 0), min(i + hw + 1, len(sps))
         c = np.polyfit(sps[lo:hi], tot[lo:hi], 2)
         sp = float(np.clip(-c[1] / (2 * c[0]), sps[lo], sps[hi - 1])) if c[0] < 0 else float(sps[i])
         i = int(np.argmin(np.abs(sps - sp)))
-    return sp, float(tot.max() / max(np.median(tot), 1e-9)), sps[np.argmax(S, axis=1)]
+    return sp, float(tc.max() / max(np.median(tc), 1e-9)), sps[np.argmax(S, axis=1)]
+
+
+SPIRAL_SHARE, SPIRAL_COARSE = 0.9, 4
 
 
 def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
@@ -891,6 +920,19 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
         sc.goto(h["cx"], h["cz"], why="centre the heater in the frame")
         frames = [sc.grab("spiral under the heater, centred")]
         h = heater_frame(frames[0])
+    for mag2 in (280.0, 200.0):
+        # A spiral of three turns and 6 um pitch or more is taller than the frame (specimens drawn from a wider
+        # range, 91001 to 91096: 5 refusals in 96): a wider view, in which the lines are still 14 px apart.
+        if h is not None and not h.get("cut"):
+            break
+        tr.decision("pic-spiral-pitch", "the heater is taller than the frame: wider view", mag=mag2)
+        sc.goto(h["cx"] if h else SPIRAL_X, h["cz"] if h else SPIRAL_Z, mag=mag2, why="the whole heater in the frame")
+        frames = [sc.grab(f"spiral under the heater, mag {mag2:.0f}")]
+        h = heater_frame(frames[0], p_max=45.0)
+        if h is not None and h.get("cut"):
+            sc.goto(h["cx"], h["cz"], why="centre the heater in the frame")
+            frames = [sc.grab(f"spiral under the heater, mag {mag2:.0f}, centred")]
+            h = heater_frame(frames[0], p_max=45.0)
     if h is None or h.get("cut"):
         return {"ok": False, "reason": "heater over the spiral not found"}
     n_frames = int(ch.get("spiral_frames", SPIRAL_FRAMES))
@@ -917,7 +959,7 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
 # time budget: set it from those. (An earlier count on the first comb saw no gain past three frames; that was the
 # comb. A closer view of the lanes, mag 800, two frames or twelve, was worse: median 0.70 and 0.37 %.)
 #
-# 17 Dec, now that the tolerance (2 %) and the clock (a frame is two calls, 0.4 s, 0.08 % of the score) are known. On 48 unseen
+# 16 Dec, now that the tolerance (2 %) and the clock (a frame is two calls, 0.4 s, 0.08 % of the score) are known. On 48 unseen
 # seeds (62001 to 62048, sent as fitted), frames / sd of the error / mean score: 5 / 0.209 % / 954.0, 8 / 0.165 % /
 # 958.4, 12 / 0.159 % / 962.3, 16 / 0.139 % / 963.1, 24 / 0.116 % / 964.7. Twelve when the fitted value is sent.
 # Five when the value is rounded to the generator's 0.1 um step: five frames land within the 0.035 um window every

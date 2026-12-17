@@ -32,6 +32,12 @@ BEAM = dict(detector="inlens", hv=1000.0, spot=1.0, wd=0.030, contrast=0.0, brig
 SROT_DEG = 3.0                      # scan rotation of every lattice frame
 DWELL = 3e-6
 PITCH_UM = (0.25, 0.95)             # the lattice period is looked for in this range
+# The strongest peak is looked for within PITCH_UM. In the period frame its half or third may lie up to this factor
+# beyond: a lattice of 1.0 um (the generator draws 0.30 to 0.80) has its second harmonic in the range and was read
+# as 0.500 (seed 85029, drawn from a wider range). That frame is 20 um wide: seven periods of 2.85 um. Such a
+# division is taken only when the two axes then agree (``lens_period``), and never in the 8 um measurement frames,
+# where a blurred frame of a 0.49 um lattice was divided to 1.66 um, the axes 20 % apart (seed 97066).
+DIVIDE_BEYOND = 3.0
 PIX_PERIOD = 0.020                  # um: 20 x 15 um in view, 25 to 68 periods across
 PIX_STIG = 0.020
 PIX_MEAS = 0.008
@@ -43,7 +49,7 @@ def _mag(pix_um: float) -> float:
 
 # ---- the lattice in a frame ---------------------------------------------------------------------------------------
 
-def lattice2d(img: np.ndarray, p_lo: float, p_hi: float, ang_max: float = math.radians(8.0), iters: int = 3) -> dict:
+def lattice2d(img: np.ndarray, p_lo: float, p_hi: float, ang_max: float = math.radians(8.0), iters: int = 3, beyond: float = 1.0) -> dict:
     """Square lattice of period p_lo to p_hi [px] whose axes lie within ``ang_max`` of the image axes.
 
     The fundamental is the strongest Fourier peak near either image axis, moved down to a half or a third of its
@@ -87,7 +93,7 @@ def lattice2d(img: np.ndarray, p_lo: float, p_hi: float, ang_max: float = math.r
     for _ in range(3):
         for div in (2, 3):
             q = g / div
-            if 1.0 / float(np.hypot(*q)) > p_hi * 1.02:
+            if 1.0 / float(np.hypot(*q)) > beyond * p_hi * 1.02:
                 continue
             s = min(amp_at(q), amp_at([-q[1], q[0]]))        # a fundamental stands on both axes
             if s > 0.05 * a and s > 10.0 * noise:
@@ -245,8 +251,9 @@ def lattice_frame(sc: Scope, lat: dict, pix_um: float, why: str, offset: tuple[f
     return sc.grab(why)
 
 
-def read_lattice(f: Frame) -> dict:
-    L = lattice2d(f.img, PITCH_UM[0] / f.pix, PITCH_UM[1] / f.pix)
+def read_lattice(f: Frame, lim: tuple[float, float] | None = None, beyond: float = 1.0) -> dict:
+    lim = lim or PITCH_UM
+    L = lattice2d(f.img, lim[0] / f.pix, lim[1] / f.pix, beyond=beyond)
     L["pitch_um"] = L["P"] * f.pix
     L["split"] = abs(L["P1"] - L["P2"]) / L["P"]
     return L
@@ -256,6 +263,7 @@ def read_lattice(f: Frame) -> dict:
 
 SNAP_PERIOD, SNAP_FILL = (0.01, 0.003), (0.01, 0.004)     # (step, window): period [um], diameter over period
 SNR_MIN = 60.0                      # height of the lattice's peak over the spectrum's noise below which the frame is not trusted
+SNR_NONE, PITCH_FINE_UM, SPLIT_BEYOND = 40.0, 0.12, 0.01
 SPLIT_MAX = 0.003                   # the two axes' periods agree to this
 
 
@@ -267,6 +275,7 @@ def lens_period(sc: Scope, ch: dict) -> dict:
         return {"ok": False, "reason": "test lattice not found"}
     f = lattice_frame(sc, lat, PIX_PERIOD, "test lattice, scan turned")
     L = read_lattice(f)
+    seen = [f]
     good = L["snr"] >= SNR_MIN and L["split"] <= SPLIT_MAX
     tr.decision("lens-period", "lattice", pitch_um=round(L["pitch_um"], 6), axes_um=[round(L["P1"] * f.pix, 6), round(L["P2"] * f.pix, 6)],
                 angle_deg=round(math.degrees(L["angle"]), 3), snr=round(L["snr"], 1), divided=L["divided"], trusted=bool(good))
@@ -277,8 +286,30 @@ def lens_period(sc: Scope, ch: dict) -> dict:
         L2 = read_lattice(f)
         tr.decision("lens-period", "lattice after the correction", pitch_um=round(L2["pitch_um"], 6), snr=round(L2["snr"], 1),
                     split=round(L2["split"], 5), A0=r.get("A0"))
+        seen.append(f)
         if L2["snr"] > L["snr"]:
             L = L2
+    if L["snr"] >= SNR_MIN:
+        # a coarser lattice than PITCH_UM holds shows as one of its harmonics: see DIVIDE_BEYOND
+        Lb = max((read_lattice(q, beyond=DIVIDE_BEYOND) for q in seen), key=lambda q: q["snr"])
+        if Lb["divided"] > L["divided"] and Lb["pitch_um"] > 1.02 * PITCH_UM[1]:
+            ok_b = Lb["split"] <= SPLIT_BEYOND          # eight periods across: the axes agree less closely (0.0031 at 2.52 um)
+            tr.decision("lens-period", "a period beyond the usual range stands on both axes", pitch_um=round(Lb["pitch_um"], 6), divided=Lb["divided"],
+                        split=round(Lb["split"], 5), within_um=round(L["pitch_um"], 6), used=bool(ok_b))
+            if ok_b:
+                L = Lb
+    if L["snr"] < SNR_NONE:
+        # No lattice peak in PITCH_UM even after the correction: the period is finer than 0.25 um (the generator
+        # draws 0.30 to 0.80; of 32 specimens drawn from 0.20 to 0.32 um, the 13 under 0.25 um were read wrongly,
+        # peak 3 to 32 times the noise against 65 and more for the others and 151 and more in range). The frames
+        # at hand are read again down to six pixels a period; without a peak there either, no value is sent.
+        L3 = max((read_lattice(q, (PITCH_FINE_UM, PITCH_UM[1])) for q in seen), key=lambda q: q["snr"])
+        fine = L3["snr"] >= SNR_MIN and L3["split"] <= SPLIT_MAX
+        tr.decision("lens-period", "no peak in the usual range: read again for a finer lattice", pitch_um=round(L3["pitch_um"], 6), snr=round(L3["snr"], 1),
+                    split=round(L3["split"], 5), trusted=bool(fine))
+        if not fine:
+            return {"ok": False, "reason": "no lattice period resolved in the frames"}
+        L = L3
     pitch = L["pitch_um"]
     if SNAP:                            # the generator draws the period in steps of 0.01 um (metrology.SNAP)
         pitch = vi.snap(pitch, *SNAP_PERIOD)
@@ -352,8 +383,13 @@ def pillar_radius(ft: dict) -> tuple[float, dict]:
 
 
 STIG_AGAIN_ABOVE = 0.75             # a first estimate of the astigmatism this large is refined at the measurement's pixel
-STIG_AGAIN_COST = 30.0              # ... as is a first fit with a misfit this large
+# ... as is a first fit with a misfit this large. 30 until 17 Dec. The misfit of a good first fit is 5.5 (median of
+# 52 local runs; 90th percentile 6.0; 5.9 in the scored run on the server). One run in 128 had 26.9 with 124 modes,
+# was not refined, and its frame was so blurred that a straight pillar read as a 10 degree taper, 6.5 % large
+# (seed 97052; with the second pass 0.4 % small as fitted and exact once rounded).
+STIG_AGAIN_COST = 12.0
 STIG_AGAIN_H = 0.15
+SPLIT_FRAME = 0.004
 MIN_PILLARS = 150.0                 # fewer pillars than this in the frame: a second field is folded in
 
 
@@ -395,8 +431,15 @@ def lens_pillar_diameter(sc: Scope, ch: dict) -> dict:
 
     def measure():
         nonlocal k
-        f, m = measure_frame(sc, lat, k, fix)
-        k += 1
+        for _ in range(2):
+            f, m = measure_frame(sc, lat, k, fix)
+            k += 1
+            if m is None or m["feat"]["split"] <= SPLIT_FRAME:
+                break
+            # the two axes of a square lattice give one period: 0.0011 apart at most in 115 good frames, 0.0075 in
+            # one that held something else (period 0.946 um for 0.49; seed 97066). The next field is taken.
+            tr.decision(key, "the frame's lattice axes disagree: frame left out", split=round(m["feat"]["split"], 5), pitch_um=round(m["feat"]["pitch_um"], 4))
+            m = None
         if m is not None:
             seen.append(m["feat"])
             tr.decision(key, "folded pillar", **{q: round(v, 4) for q, v in m["feat"].items()})
@@ -415,11 +458,25 @@ def lens_pillar_diameter(sc: Scope, ch: dict) -> dict:
             return {"ok": False, "reason": "no pillar edge in the folded profile"}
     if seen[-1]["pillars"] < MIN_PILLARS:
         measure()
+    if len(seen) == 2 and abs(seen[1]["pitch_um"] / seen[0]["pitch_um"] - 1.0) > 0.01:
+        # two fields of one lattice with different periods: one of them is not the lattice. A third decides.
+        measure()
+        groups = [[q for q in seen if abs(q["pitch_um"] / p["pitch_um"] - 1.0) <= 0.01] for p in seen]
+        best = max(groups, key=len)
+        tr.decision(key, "the fields' periods disagree: the ones that agree are kept", periods_um=[round(q["pitch_um"], 4) for q in seen], kept=len(best))
+        if len(best) < 2:
+            return {"ok": False, "reason": "no two fields show the same lattice"}
+        seen[:] = best
     ft = _mean_features(seen)
     rad, how = pillar_radius(ft)
     d_um = 2.0 * rad * 1e-3
     tr.decision(key, "diameter", d_um=round(d_um, 6), top_um=round(d_um - 2e-3 * how["ht_nm"], 6), base_um=round(d_um + 2e-3 * how["ht_nm"], 6),
                 frames=len(seen), stig_passes=passes, pitch_um=round(ft["pitch_um"], 5), **how)
+    if not 0.1 * ft["pitch_um"] < d_um < 0.95 * ft["pitch_um"]:
+        # The measurement frame is 8 x 6 um. With a period of 1 um and more (the generator draws 0.30 to 0.80) it
+        # holds too few pillars for the fold, and the levels of the fall came out anywhere (diameters of -7.3 to
+        # -0.1 um on four of 48 specimens drawn from periods of up to 1.5 um): such a value is not sent.
+        return {"ok": False, "reason": f"diameter {d_um:.3f} um is not that of a pillar on a lattice of {ft['pitch_um']:.3f} um"}
     fitted = d_um
     if SNAP:
         # The generator draws the diameter as period times fill, each in steps of 0.01 (metrology.SNAP). With the
