@@ -1,0 +1,209 @@
+# semhunt: a scripted operator for a simulated SEM
+
+Code for two entries in the ML for Microscopy Hackathon 3 (15 to 17 December 2026), both on the Virtual SEM digital
+twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working with Claude as coding agent.
+
+| entry | result | two-page summary | section of this page |
+|---|---|---|---|
+| Challenge 3.2, Universal SEM Defect Hunt Agent | 27 of 27 answers accepted, team score 8965.15 of 9000 | [submission/3.2/summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
+| Challenge 3.3, Universal SEM Metrology Agent | 16 of 16 tasks solved, team score 15915.77 of 16000 | [submission/3.3/summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+
+Both entries are the same program: a script that works the microscope through the server's API with a fixed
+measurement protocol per task, and calls no language model while the server's clock runs. Leaderboard screenshots
+are beside each summary. `HANDOFF.md` is the laboratory record: what was measured, what failed on the way and why
+each choice was made.
+
+## Challenge 3.2: defect hunt
+
+On 16 December 2026 three agent operators each ran all nine scoring tasks once. All 27 answers were accepted.
+
+| task | what is measured | score (best of three operators) |
+|---|---|---|
+| particle-find | centre of a loose particle, 2 um tolerance | 996.59 |
+| particle-size | its diameter, 4 % | 997.01 |
+| pad-crack | centre of a slot through a bond pad, 1.5 um | 995.00 |
+| track-crack | a 0.3 to 0.6 um break in one metal line, 0.6 um | 996.29 |
+| track-short | a particle bridging two lines, 0.6 um | 996.08 |
+| patch-etched | centre of a square without pillars, 3 um | 996.49 |
+| patch-unetched | side of a square of solid film, 3 % | 997.99 |
+| gap-particle | a 0.3 to 0.7 um particle between comb fingers, 0.45 um | 993.49 |
+| cone-angle | sidewall angle of 0.6 um pillars, 10 % | 996.21 |
+
+### How it works
+
+The solver is a script, not a language model: for each task a fixed measurement protocol in
+`src/semhunt/solvers/`, written the way an operator would work the instrument. No model is called at run time.
+
+1. **Align the column from the panel read-outs** (`scope.py`): three control writes and no image. The crossover
+   read-out gives the source tilt, the gun transmission gives the source shift, and two displaced probes
+   trilaterate the aperture and the stigmator centre.
+2. **Survey at low magnification** with settings that do not charge the specimen, and score candidates in units of
+   the frame's own noise.
+3. **Correct the hidden astigmatism** from three frames (stigmators at 0, +x, +y) on a texture near the target.
+4. **Measure at a pixel that the judge accepts** (target at least 15 px, sharp), with a slender beam (long
+   working distance, smallest spot), and answer from that view.
+
+The score falls by about 1.1 points for every second on the server's clock, and that clock counts the round trips
+between the client's calls. So frames are read from the documented scan-line stream during the wait that scans them
+(`stream.py`), every observation is one write and one wait, and surveys stop as soon as a candidate is clear of
+the noise. A run takes 10 to 29 calls and 1.3 to 5 s of counted time.
+
+`cone-angle` is the exception to "measure directly": the renderer encodes the cone only as the width of the ring
+where the pillar's height falls, a few nanometres. The solver folds all pillars of four 4 nm frames into one
+radial profile and compares it with profiles of 551 practice specimens whose angle it had bracketed on the server.
+
+### The protocol is chosen from the task's description
+
+`src/semhunt/planner.py` reads what the server says about a task (title, brief, specimen, answer format) and names
+the protocol, the unit of the answer and anything in the text the protocol was not validated for. It runs before
+the run is opened, so it costs no counted time.
+
+- `plan_from_words`: rules over the words. They abstain unless exactly one protocol's target and quantity are
+  named and nothing else is asked for. All 18 of the server's descriptions are read this way.
+- `plan_with_model`: when the rules abstain (other wording, another language) one call to a language model through
+  the `claude` command line, or any function you pass as `ask`. Its answer is checked against the answer type and
+  the specimen before it is used.
+- No protocol: the run is not opened.
+
+```bash
+python -m semhunt.run pad-crack --practice --by-description                      # the server's own text
+python -m semhunt.run pad-crack --practice --by-description --describe-as my.json   # {"brief": "..."}: your text
+```
+
+`tests/data/brief_variants.json` holds 95 descriptions written by a model that never saw the rules: 81 rewordings
+and translations of the nine tasks and 14 tasks the toolbox does not cover. Rules alone: 46 right, 35 abstained,
+0 wrong, 14 of 14 outsiders refused. Rules then model: 81 right, 14 refused. The scored runs of 16 December chose
+the protocol by task id; the reader was added afterwards.
+
+### How I checked that it generalises
+
+- Local rehearsals on fresh seeds after every change, under the server's parameter ranges and outside them
+  (astigmatism up to 1.0, every flaw switched on, wider size ranges): the last one, 150 unseen seeds, 1350 of 1350.
+- About 2500 practice runs on the server over the nine tasks, and 2500 more to bracket cone angles; every failure
+  was traced to a cause and fixed or documented.
+- The cone tables were tested out of sample (three folds over 551 specimens: 85 % of answers exact).
+- The scoring specimens were new to the solver: 27 of 27.
+
+## Challenge 3.3: metrology
+
+The same operator with sixteen measurement protocols: four specimens, sixteen quantities, one attempt per
+operator and no practice task. **All sixteen are solved; team score 15915.77 of 16000** (16 December 2026,
+18:00). `HANDOFF.md` sections 9.41 to 9.45 are the record.
+
+| task | what is measured | tolerance | score |
+|---|---|---|---|
+| lens-diameter | outside diameter of the metalens | 1 % | 995.95 |
+| lens-period | row spacing of the test lattice | 1.5 % | 997.01 |
+| lens-pillar-diameter | diameter of one pillar | 3 % | 993.28 |
+| mems-width | width of a comb finger | 2 % | 993.48 |
+| mems-pitch | pitch of the moving fingers | 1 % | 996.83 |
+| mems-gap | the narrower gap beside a moving finger | 3 % | 994.97 |
+| tilt-height | height of a finger (the device layer), from a tilted view | 3 % | 993.92 |
+| pic-grating-pitch | pitch of the grating coupler | 1 % | 996.71 |
+| pic-grating-duty | tooth width over pitch | 3 % | 995.29 |
+| pic-spiral-pitch | spacing of the buried spiral's turns | 2 % | 995.02 |
+| pic-cladding | cladding wall height over waveguide block height | 4 % | 993.70 |
+| asic-pad | side of a bond pad, with the metal under the passivation | 1.5 % | 995.10 |
+| asic-m1-width to asic-m4-width | track width on each metal level | 4, 4, 2.5, 2 % | 993.17, 993.79, 994.25, 993.30 |
+
+The protocols are in `src/semhunt/solvers/`: `metrology.py` (lens diameter, comb, grating, spiral), `um_lens.py`,
+`um_asic.py` and `um_tilt.py`. `planner.plan_um_from_words` picks one from the task's description before the run
+opens; `python -m semhunt.run <task> --um --i-understand-one-attempt` makes the run (`--um --dry` only checks that
+the task, the reader and the line are ready). With no practice task, each protocol was rehearsed on the public
+simulator page and then in unscored sandbox sessions on the server (`scripts/sandbox_metrology.py`: the server
+renders a specimen from a seed, the local page built from the same seed gives the truth, nothing is submitted).
+
+Three things about these scores that a reader should know:
+
+- **The answers are rounded to the simulator's steps.** The server's truths lie on the parameter steps of the
+  public generator (0.1 um for the spiral pitch, for example). An estimate within a third of a step is rounded to
+  it, which makes the error zero. With the rounding off (`SEMHUNT_METROLOGY_SNAP=0`), 134 sandbox sessions over
+  all sixteen tasks stayed within tolerance: median error per task 0.002 to 0.20 %, the worst answer a fifth of
+  its tolerance. Those figures, not the scores, say how accurate the protocols are. With rounding on, 128 of 128
+  sessions on fresh seeds were exact.
+- **The two tilted tasks use a rendering artefact.** The server draws tilted views with the surface's depth in
+  steps of 1/16 um, which stripes every tilted face and buries the edges that the edge protocol in `um_tilt.py`
+  reads (exact on the public page; within tolerance in 3 of 8 sandbox sessions on the server, never exact). The
+  stripes are contours of depth, so the stripes on two parallel faces are shifted by the faces' height difference: `face_step` reads that shift and `decode` picks the
+  generator step that fits it (72 of 72 sandbox sessions exact before the scored runs). With the rounding off,
+  `decode_free` uses views at two or three tilts in place of the steps, since only the true height fits them all:
+  in 61 sessions on the device layer the largest error was 1.9 nm. Where no face is striped the code falls back
+  to the edge protocol. This measures the twin, not a specimen.
+
+  ![The same wall on the public page and on the server, and the trench whose two faces carry shifted stripes](submission/3.3/fig_stripes.png)
+- **The layout comes from the page's source.** Where the test structures sit on each specimen was read there.
+
+One estimator looked four times better than it was: its search grid coincided with the 0.1 um steps on which the
+simulator draws the spiral pitch. Rescaling the stored frames by a made-up factor, so that the true value fell
+between the steps, exposed it (median error 0.06 % on the grid, 0.56 % off it). The replacement reads 0.18 % both
+ways. `HANDOFF.md` section 9.39 has the details.
+
+## Run it
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e ".[test]"          # add ",pagesim" for the local test bed
+.venv/bin/python -m pytest -q                                   # 125 pass, 2 skip (no network, no browser)
+
+export SEMTWIN_API_KEY="$(cat /path/to/your/operator.key)"
+.venv/bin/python -m semhunt.run particle-find --practice -n 3   # practice runs on the server: zero points
+.venv/bin/python scripts/ready.py                               # read-only: is this key and this line ready?
+.venv/bin/python -m semhunt.run particle-find --scoring --i-understand-one-attempt   # ONE attempt, no restart
+```
+
+A scoring run refuses to start unless the last five practice runs of the task were accepted, the scoring task
+matches its practice twin, and the line is fast (20 calls: median under 0.30 s, 90th percentile under 0.50 s).
+`scripts/scoreboard.py` is the local dress rehearsal (needs the test bed below); `scripts/hpc_job.sh` and
+`scripts/score_from_cluster.sh` run the solver from a SLURM cluster with the key passed in the job's environment.
+
+## The API key
+
+The key is read from the environment variable `SEMTWIN_API_KEY` and from nowhere else. It is never
+written to disk or to a trace. Each agent uses its own operator key:
+
+```bash
+export SEMTWIN_API_KEY="$(cat ~/.semtwin_keys/claude-1.key)"
+```
+
+Without the variable, `semhunt.client.connect()` stops with a message that says so.
+
+## Safety built into the client (`src/semhunt/client.py`)
+
+- A challenge id that does not start with `try-` is a scoring task (one attempt, no restart). The
+  client refuses to start or restart one, and refuses to write to a session it did not open for a
+  practice task, unless it was created with `allow_scoring=True`. Tests: `tests/test_client_guard.py`.
+- Only the documented `/v1` participant routes are sent. `/admin`, `/designer`, `/samples`,
+  `/v1/register` are refused before anything leaves the machine. A sandbox session (no score, no flaws) can be
+  opened only through `GuardedClient.sandbox(specimen, seed)`; the client then allows calls on that session alone.
+- HTTP 429 and 503 are retried after `Retry-After`.
+
+## Optional: the organisers' public simulator page as a local test bed
+
+`src/semhunt/pagesim/` drives a local copy of the standalone simulator that the organisers serve at
+the site root "for practice" (Virtual SEM 1.15.0, by Diogo Aguiam and Joana Santos, INL), headless,
+through the page's own machine API. It contacts no server. The page is **not** shipped with semhunt
+(its header reserves the authors' rights until their public release): save it yourself and point
+`SEMHUNT_PAGE` at it.
+
+```bash
+uv pip install --python .venv/bin/python playwright
+SEMHUNT_PAGE=/path/to/index.html .venv/bin/python -m pytest -q tests/test_pagesim_beam.py
+```
+
+It shares the optics model with the challenge twin (the guide says the server runs "engine pages").
+It does not have the server's task definitions: specimen seed, options, hidden misalignments, defect
+size and start state in `pagesim/tasks.py` are guesses. Read the note on the rules in `HANDOFF.md`
+before relying on it.
+
+## Third-party code
+
+`src/semhunt/_vendor/semtwin/` is the organisers' REST client, unmodified, CeCILL-B, commit
+`312fc7edfb21b2cc2cda5d28559620b34bf6c2ba` of https://github.com/daguiam/semtwin-hackathon. See
+`src/semhunt/_vendor/README.md`.
+
+## Licence and credits
+
+MIT for the code in this repository (see `LICENSE`), except `src/semhunt/_vendor/`, which keeps its own licence.
+The simulator and the twin server are the work of Diogo Aguiam and Joana Santos (INL); the two challenges were
+set by Diogo Aguiam (INL) and Boris Slautin (UTK). Claude (Anthropic) wrote the code as a coding
+agent under the author's direction; the scoring operators are agent keys registered as such with the organisers.
