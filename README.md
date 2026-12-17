@@ -5,10 +5,11 @@ twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working
 
 | entry | result | its own page | two-page summary | section of this page |
 |---|---|---|---|---|
-| Challenge 3.2, Universal SEM Defect Hunt Agent | first on the leaderboard (16 teams entered, 7 scored): 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
-| Challenge 3.3, Universal SEM Metrology Agent | first on the leaderboard (7 teams entered, 4 scored) and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+| Challenge 3.2, Universal SEM Defect Hunt Agent | first on the leaderboard (18 teams entered, 11 scored): 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
+| Challenge 3.3, Universal SEM Metrology Agent | first on the leaderboard (8 teams entered, 5 scored) and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
 
-Standings are those of the public leaderboards on December 17, 2026, 2:30 PM EST.
+Standings are those of the public leaderboards on December 17, 2026, 5:45 PM EST; the leaderboards stay open, so
+they can change. What the videos say about the standing was true when they were recorded, at 4 PM that day.
 
 ![One scored run of the defect hunt: alignment from read-outs, three frames for the astigmatism, a survey, the answer](submission/3.2/demo_run.gif)
 
@@ -322,7 +323,8 @@ each shot to its narration, has a headless browser draw every frame, and encodes
 `scripts/video/script_32.json` and `script_33.json`; each shot names the phrases at which its drawings appear, so
 the picture follows the voice whether that is a synthetic draft or a recording. `submission/3.2/narration.md` and
 `submission/3.3/narration.md` are the same text for reading aloud. The drawing code follows the video tool of my
-entry for problem 1.22, so the three videos look alike.
+entry for problem 1.22, so the three videos look alike. The webcam picture in the circle was cropped, color-corrected
+and gaze-corrected (NVIDIA Maxine Eye Contact) after recording; the voice is as recorded, leveled for loudness.
 
 ```bash
 .venv/bin/python scripts/video/build.py 3.2 --tts elevenlabs    # draft with a synthetic voice

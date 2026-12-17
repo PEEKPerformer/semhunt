@@ -5,8 +5,8 @@ Agent, of the ML for Microscopy Hackathon 3. This folder is the entry point for 
 with my entry for problem 3.2 and lives in the same repository.
 
 **Result.** First on the [public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard?competition=universal-sem-metrology), with 15915.77 of 16000 points, and the only entry that has
-solved all sixteen tasks (December 17, 2026, 2:30 PM EST: 7 teams entered, 4 have scored, the next has 10258
-with eleven solved). It holds the best score on the board for each of the sixteen. Each key had one attempt per
+solved all sixteen tasks (December 17, 2026, 5:45 PM EST: 8 teams entered, 5 have scored, the next has 13518
+with fourteen solved). It holds the best score on the board for each of the sixteen. Each key had one attempt per
 quantity and there was no practice task ([screenshot of December 16](leaderboard-20261216-1801-teams.png)).
 
 ![The server stripes a tilted wall with contours of depth, and the shift between two faces' stripes is their height difference](demo_stripes.gif)

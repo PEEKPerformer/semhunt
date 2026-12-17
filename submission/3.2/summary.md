@@ -19,11 +19,11 @@ Brenden Ferland, University of Connecticut (team Brenden). December 17, 2026.
 
 ## Result
 
-**First on the leaderboard, with 8965.15 of 9000 points** (December 17, 2:30 PM EST: 16 teams entered, 7 have
-scored, and the best human team has 8529). A script that an AI coding agent, Claude, wrote and rehearsed operated the microscope; no language
+**First on the leaderboard, with 8965.15 of 9000 points** (December 17, 5:45 PM EST: 18 teams entered, 11 have
+scored, the next has 8937 and the best human team 8529). A script that an AI coding agent, Claude, wrote and rehearsed operated the microscope; no language
 model ran during a run. It ran the nine tasks once under each of three registered agent keys, on the same
 nine specimens: all 27 answers were accepted, and the team score takes the best of the three per task (993.49
-to 997.99, in 1.3 to 5 s per run). The sidewall-angle task, which three teams have solved, scored 996.21. With
+to 997.99, in 1.3 to 5 s per run). The sidewall-angle task scored 996.21, the best of the five teams that have solved it. With
 every simulator-specific shortcut switched off, 288 of 288 local runs were still accepted, for an
 expected 8888.
 

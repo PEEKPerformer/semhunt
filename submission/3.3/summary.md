@@ -20,7 +20,7 @@ Brenden Ferland, University of Connecticut (team Brenden). December 17, 2026.
 ## Result
 
 **First on the leaderboard, with 15915.77 of 16000 points, and the only entry that has solved all sixteen
-tasks** (December 17, 2:30 PM EST: 7 teams entered, 4 have scored, the next has 10258 with eleven solved). A script that an AI
+tasks** (December 17, 5:45 PM EST: 8 teams entered, 5 have scored, the next has 13518 with fourteen solved). A script that an AI
 coding agent, Claude, wrote and rehearsed operated the microscope; no language model ran during a run. Every
 task scored between 993.17 and 997.01, the best on the board for each of the sixteen, in 1.5 to 3.4 s per run.
 With the rounding to the simulator's steps switched off (finding 1), 518 test sessions on the server all

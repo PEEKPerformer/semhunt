@@ -4,10 +4,10 @@ Entry of team "Brenden" (Brenden Ferland, University of Connecticut) for problem
 Agent, of the ML for Microscopy Hackathon 3. This folder is the entry point for this challenge; the code is shared
 with my entry for problem 3.3 and lives in the same repository.
 
-**Result.** First on the [public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard), with 8965.15 of 9000 points (December 17, 2026, 2:30 PM EST:
-16 teams entered, 7 have scored, and the best human team has 8529). Three agent operators each ran the nine scoring tasks once on
+**Result.** First on the [public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard), with 8965.15 of 9000 points (December 17, 2026, 5:45 PM EST:
+18 teams entered, 11 have scored, the next has 8937 and the best human team 8529). Three agent operators each ran the nine scoring tasks once on
 December 16 and all 27 answers were accepted ([screenshot](leaderboard-20261216-1012-teams.png)). The
-sidewall-angle task, which three teams have solved, scored 996.21.
+sidewall-angle task scored 996.21, the best of the five teams that have solved it.
 
 ![One scored run: alignment from read-outs, three frames for the astigmatism, a survey, the answer](demo_run.gif)
 

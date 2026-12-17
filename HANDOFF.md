@@ -2570,3 +2570,28 @@ What changed:
 
 A reviewer's point that I checked and left: the stripe period. The earlier text gave "about 50 nm" beside a depth
 step of 1/16 um without saying how they relate; the figure is gone from the summary.
+
+### 9.71 The recorded videos, a claims audit, and the standing at 5:45 PM (Dec 17, 16:00 to 17:50)
+
+- **Takes.** The user recorded both narrations in the recorder page at about 4 PM (3.2: 2 min 41 s; 3.3: 2 min
+  49 s). The "other hunts" shot now shows each named hunt when it is said. Cue matching was made tolerant of a
+  paraphrased read and of numbers written as digits; eleven cues that had been placed by guess are now heard.
+  A build that waited on two frames whose upload failed, and one blocked by a browser session left hanging, led
+  to two repairs in `build.py` (missing frames are drawn again; export pages get fresh names).
+- **Webcam.** The submitted videos use a corrected webcam picture: cropped on the face, gaze-corrected with
+  NVIDIA Maxine Eye Contact on the user's own machine, lightly relit with a person mask (Apple Vision). The recipe
+  came from the 1.22 session. The voice is as recorded. I measured four mastering chains, an AI denoiser among
+  them: the room is already about 43 dB under the voice and none measured better, so none was applied. One pause
+  inside a word ("short cut") was shortened by 65 ms, with the same time given back in the next pause.
+- **Claims audit.** A fresh agent checked about 65 numbers and universals in the summaries, pages, narration
+  and on-screen text against this record, the ledger and the leaderboard snapshots. Two counts were wrong and six
+  statements were tightened (commit `92f265e`); about fifty passed.
+- **Standing at 5:45 PM EST.** 3.2: first with 8965.15; the next team (an agent) has 8936.92 with all nine solved
+  and scores higher than this entry on five tasks, by under a point each; 18 teams entered, 11 have scored, five
+  have the cone angle. 3.3: first with 15915.77, the only team with all sixteen and the best on each; the next has
+  13517.81 with fourteen. The videos state the standing as recorded at 4 PM ("first place among sixteen teams as I
+  record this", "only three teams have solved it"); the user chose to leave them, and the README says so. No
+  further scored run was made.
+- **History.** Before the repository was made public, every commit was searched for the ten keys and team codes,
+  the user's e-mail address, account and host names and home paths: none.
+
