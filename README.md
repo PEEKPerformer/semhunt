@@ -273,11 +273,13 @@ tool as well. The LLM is the caller: it reads the task, picks the protocol that 
 check disagrees it adapts one or puts a new one together from the steps. It does that before the timed run and
 rehearses the result on the local simulator, so the run itself is still a script and keeps its speed.
 
-Picking is a different job from adapting, and it may not need an LLM. A decision model returns one of a fixed
-set of options with a confidence and writes no text; TypeSafe AI's Jev is one, and its vendor reports answers in
-well under a second. Which protocol to run, and whether a failed check means switching to another, are choices
-of that kind. A decision model could make them while the clock runs, where each second an LLM spends costs about
-one point per task in 3.2 and two in 3.3. I have not tried one here.
+Picking is a different job from adapting, and it may not need an LLM. A decision model takes an input and a
+fixed set of questions and returns a probability for each option, with no text written out. Google's Gemini
+Decision 2 and TypeSafe AI's Jev are two. Google reports 120 to 170 ms for a request to its model, which also
+takes images, so it could be asked about a microscope frame directly: which protocol fits this task, is the pad in
+this frame, did this check fail badly enough to switch. A call of that length costs about a fifth of a point per
+task in 3.2 and a third in 3.3, where each second an LLM spends costs one point and two. The speed is the vendor's
+figure, and I have not tried a decision model here.
 
 The wider lesson I take from this entry is about the simulator. Everything above was rehearsed on a local copy
 of it, thousands of runs a night at almost no cost and with the truth known for every specimen, and the scripts

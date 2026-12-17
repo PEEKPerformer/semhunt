@@ -86,7 +86,7 @@ to its renderer and its practice specimens. The rounded answers are the ball dia
 side (1 um) and the cone angle (0.1 degree). The pad-crack and track answers use regularities of the specimen
 generator: slots have whole-micrometer lengths on the pad's center line, and track flaws are centered on the
 grating. The edge roughness is a noise field whose formula is in the page's source; the script finds its
-per-specimen offset from a frame's straight edges and removes the warp before fitting an outline. Next I would make the protocols a toolkit that an LLM adapts to new tasks and a decision model (such as TypeSafe AI's Jev) picks from during a run.
+per-specimen offset from a frame's straight edges and removes the warp before fitting an outline. Next I would make the protocols a toolkit that an LLM adapts to new tasks and a decision model (such as Gemini Decision 2) picks from during a run.
 
 ## Disclosure
 

@@ -2522,7 +2522,8 @@ Later the same morning (07:50 to 08:30), two more things. The user asked for dec
 future work (TypeSafe AI's Jev: a model that returns one of a fixed set of options and no text; what I know of it
 is from the vendor's listing and three preprints, and nothing here was run with it). The README, both summaries
 and both closing narrations now say that an LLM adapts the protocols before a run and a decision model could pick
-among them during it.
+among them during it. At 08:40 the user pointed to Google's Gemini Decision 2 (announced as a decision model that
+takes images and answers in 120 to 170 ms); the narrations and summaries now name it, and the README names both.
 
 The user also found a blank image in the 3.3 draft (the bond pad, 60 s in). The frame file is fine. The draft of
 07:07 was rendered while a rehearsal was running, each export page asks the local server for every image at once,

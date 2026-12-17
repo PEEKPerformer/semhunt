@@ -3,7 +3,7 @@
 What to say, shot by shot. Generated from `scripts/video/script_32.json` by `scripts/video/build.py`; edit the
 JSON, not this file.
 
-Total 421 words. The draft with the synthetic voice runs 2:15.
+Total 423 words. The draft with the synthetic voice runs 2:15.
 
 - Leave about one second of silence between shots, and no long pause inside one.
 - Keep the order of ideas inside each shot: the drawings appear when their phrase is spoken.
@@ -47,6 +47,6 @@ Afterward I added a reader that picks the protocol from the task's description. 
 
 ## Shot 7: close (about 24 s in the draft)
 
-Some of this is specific to the simulator: three answers are rounded to its grid, for one. With every such shortcut off, all two hundred and eighty-eight local test runs were still accepted. What carries over is the split: the model plans and rehearses, and it stays off the clock. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like TypeSafe's Jev, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.
+Some of this is specific to the simulator: three answers are rounded to its grid, for one. With every such shortcut off, all two hundred and eighty-eight local test runs were still accepted. What carries over is the split: the model plans and rehearses, and it stays off the clock. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like Google's Gemini Decision 2, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.
 
 *On screen, in order: what is specific to the simulator; expected score with and without the shortcuts; the takeaway; the repository*

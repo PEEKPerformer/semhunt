@@ -90,7 +90,7 @@ The two height answers rest on a rendering artifact that a real SEM does not hav
 of the test structures are specific to this simulator, and a seventeenth quantity needs a new procedure. These
 should carry over: alignment from read-outs, the turned scan, astigmatism from three frames, no model in the
 timed loop. Next I would make the protocols a toolkit that an LLM adapts to new tasks and a decision model
-(like TypeSafe AI's Jev) picks from in a run.
+(such as Gemini Decision 2) picks from in a run.
 
 ## Disclosure
 

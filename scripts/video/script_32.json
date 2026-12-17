@@ -71,7 +71,7 @@
   },
   {
    "id": "close",
-   "narration": "Some of this is specific to the simulator: three answers are rounded to its grid, for one. With every such shortcut off, all two hundred and eighty-eight local test runs were still accepted. What carries over is the split: the model plans and rehearses, and it stays off the clock. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like TypeSafe's Jev, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.",
+   "narration": "Some of this is specific to the simulator: three answers are rounded to its grid, for one. With every such shortcut off, all two hundred and eighty-eight local test runs were still accepted. What carries over is the split: the model plans and rehearses, and it stays off the clock. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like Google's Gemini Decision 2, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.",
    "cues": {
     "grid": "three answers",
     "off": "With every such shortcut",
