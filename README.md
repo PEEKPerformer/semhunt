@@ -119,7 +119,7 @@ Three things about these scores that a reader should know:
   public generator (0.1 um for the spiral pitch, for example). An estimate within a third of a step is rounded to
   it, which makes the error zero. With the rounding off (`SEMHUNT_METROLOGY_SNAP=0`), 518 sandbox sessions over
   all sixteen tasks stayed within tolerance: median error per task 0.002 to 0.18 %, the worst answer a quarter of
-  its tolerance. Those figures, not the scores, say how accurate the protocols are. With rounding on, 128 of 128
+  its tolerance. Those figures, not the scores, say how accurate the protocols are. With rounding on, 512 of 512
   sessions on fresh seeds were exact.
 - **The two tilted tasks use a rendering artefact.** The server draws tilted views with the surface's depth in
   steps of 1/16 um, which stripes every tilted face and buries the edges that the edge protocol in `um_tilt.py`

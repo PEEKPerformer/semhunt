@@ -1860,3 +1860,10 @@ Signed errors of the three weakest (32 sessions each): the pillar diameter reads
 calibrated on the page, where the scatter was 0.3 nm). The offset was left alone: it is inside the rounding, and
 the tapered reading cannot be checked in a sandbox. The duty cycle reads +0.15 % on average with no single offset
 that explains it; the spiral pitch is unbiased with 7 nm of scatter.
+
+### 9.48 The scored configuration on 24 more seeds (16 Dec, 20:10)
+
+Rounding on, final code, seeds 16025 to 16048: 384 of 384 sandbox sessions exact, 24 per task. With the 128 of
+section 9.45 that is 512 of 512 on fresh seeds. Median time of a session on the client's clock 3.7 s (grating
+pitch) to 13.1 s (tilt-height). About 1300 sandbox sessions were run on the organisers' server this evening; no
+further boards are planned, since nothing in them has failed and the server is shared.
