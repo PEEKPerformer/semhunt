@@ -797,20 +797,85 @@ function livePlayer() {
     if (rec) { rec.stream.getTracks().forEach((t) => t.stop()); }
     cam.srcObject = null; count.textContent = ''; document.body.classList.remove('rec'); recBtn.classList.remove('on'); recBtn.textContent = 'Record';
     rec = null;
+    meterOff();
   }
+  // Camera and microphone. The browser's default microphone is often the laptop's, so a plugged-in one is preferred:
+  // a USB microphone by its name, or any microphone whose name contains ?mic=<text>.
+  const micEl = document.getElementById('mic'), micBtn = document.getElementById('micbtn');
+  let meterOn = null;
+  async function openMedia() {
+    const V = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+    // No browser processing: automatic gain pumps between sentences and noise suppression dulls a good microphone.
+    // The build levels the voice afterward (high-pass, then loudness to -16 LUFS).
+    const A = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } };
+    const stream = await navigator.mediaDevices.getUserMedia({ video: V, audio: A });
+    const want = (q.get('mic') || '').toLowerCase();
+    const ins = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    const pick = want ? ins.find((d) => d.label.toLowerCase().includes(want))
+      : ins.find((d) => /usb|atr|yeti|rode|shure|scarlett|samson|podcast/i.test(d.label) && !/iphone|ipad|teams|zoom|virtual|blackhole|loopback|aggregate/i.test(d.label));
+    const cur = stream.getAudioTracks()[0];
+    if (pick && cur.getSettings().deviceId !== pick.deviceId) {
+      try {
+        const a = await navigator.mediaDevices.getUserMedia({ audio: { ...A, deviceId: { exact: pick.deviceId } } });
+        stream.removeTrack(cur); cur.stop(); stream.addTrack(a.getAudioTracks()[0]);
+      } catch (e) { /* keep the default microphone */ }
+    }
+    return stream;
+  }
+  function meter(stream) {                                         // microphone name and a live level, so a dead input shows before a take
+    const ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 1024;
+    ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize), name = stream.getAudioTracks()[0].label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i, '');
+    const dB = (x) => 20 * Math.log10(Math.max(x, 1e-5));
+    let hold = 0, peak = 0; const quiet = []; meterOn = stream;
+    const tick = () => {
+      if (meterOn !== stream) { ac.close(); return; }
+      an.getFloatTimeDomainData(buf); let p = 0, e = 0; for (const v of buf) { p = Math.max(p, Math.abs(v)); e += v * v; }
+      hold = Math.max(p, hold * 0.92); peak = Math.max(peak, p);
+      quiet.push(dB(Math.sqrt(e / buf.length))); if (quiet.length > 600) quiet.shift();
+      const floor = [...quiet].sort((a, b) => a - b)[Math.floor(quiet.length * 0.1)];           // the room, between words
+      const n = Math.max(0, Math.min(12, Math.round((dB(hold) + 48) / 4)));
+      const verdict = peak >= 0.94 ? 'too loud: back off a little' : dB(peak) < -24 ? 'quiet: move closer to the mic' : floor > -45 ? 'level good, room is noisy' : 'good';
+      micEl.textContent = `mic: ${name}  ${'▮'.repeat(n)}${'▯'.repeat(12 - n)}  loudest ${dB(peak).toFixed(0)} dB · room ${floor.toFixed(0)} dB · ${verdict}`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function meterOff() { meterOn = null; micEl.textContent = ''; }
+  // text size: A- and A+ (or the - and + keys), remembered between visits
+  const setFs = (px) => { const v = Math.max(24, Math.min(72, px)); document.documentElement.style.setProperty('--fs', v + 'px'); localStorage.setItem('semhunt_fs', v); };
+  const getFs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 40;
+  if (localStorage.getItem('semhunt_fs')) setFs(+localStorage.getItem('semhunt_fs'));
+  document.getElementById('fsdown').onclick = (e) => { e.target.blur(); setFs(getFs() - 4); };
+  document.getElementById('fsup').onclick = (e) => { e.target.blur(); setFs(getFs() + 4); };
+  document.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '=') setFs(getFs() + 4); else if (e.key === '-' || e.key === '_') setFs(getFs() - 4); });
+  let check = null;
+  function micCheckStop() {
+    if (!check) return;
+    check.getTracks().forEach((t) => t.stop()); check = null; meterOff();
+    cam.srcObject = null; document.body.classList.remove('check'); micBtn.textContent = 'Mic check'; hint.textContent = IDLE_HINT;
+  }
+  micBtn.onclick = async () => {
+    micBtn.blur();
+    if (check) { micCheckStop(); return; }
+    if (rec) return;
+    try { check = await openMedia(); } catch (e) { hint.textContent = `Could not open the camera and microphone (${e.message}). Allow them for this page and try again.`; return; }
+    cam.srcObject = check; cam.play().catch(() => {}); document.body.classList.add('check'); micBtn.textContent = 'Stop check';
+    hint.textContent = 'Nothing is being recorded. Read a sentence at the volume you will use: the loudest level should land between -18 and -6 dB. Stay quiet for a few seconds to read the room. Check that you are framed in the circle.';
+    meter(check);
+  };
   async function recStart() {
     if (playing) toggle();
+    micCheckStop();
     let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-        audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
-    } catch (e) { hint.textContent = `Could not open the camera and microphone (${e.message}). Allow them for this page and press Record again.`; return; }
+    try { stream = await openMedia(); }
+    catch (e) { hint.textContent = `Could not open the camera and microphone (${e.message}). Allow them for this page and press Record again.`; return; }
     const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
     const mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128000 } : {});
     rec = { stream, mr, chunks: [], i: 0, segs: [], state: 'countdown' };
     rec.ext = (mr.mimeType || mime).includes('mp4') ? 'mp4' : 'webm';
     mr.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
-    cam.srcObject = stream; cam.play().catch(() => {});
+    cam.srcObject = stream; cam.play().catch(() => {}); meter(stream);
     document.body.classList.add('rec'); recBtn.classList.add('on'); recBtn.textContent = 'Cancel'; hint.textContent = REC_HINT;
     line.innerHTML = `<span class="shot">get ready · shot 1 of ${SCRIPT.shots.length}</span>${SCRIPT.shots[0].narration}`;
     T = 0; renderAt(0);
