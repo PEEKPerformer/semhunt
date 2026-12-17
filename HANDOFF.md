@@ -1876,3 +1876,27 @@ pillar diameter 0.026 (0.08 %); largest 0.14, 0.32 and 0.12 of the tolerance. Th
 0.14 %, 0.12 % and 0.18 %. So the duty cycle's and the spiral's errors are the protocols' own, the same on the page
 and on the server, and only the pillar diameter is worse on the server (its 0.5 nm offset). A fresh clone of the
 repository installs and tests as the README says: 124 passed, 3 skipped.
+
+### 9.50 A juror's read of the write-ups, and the corrections it led to (16 Dec, 21:00)
+
+A fresh agent read both summaries, both narrations and the README against this record. What was wrong and is now
+corrected in all of them:
+
+- 3.2 calls per run: 6 + 2 x frames gives 10 to 28 and 156 over the nine (not 10 to 29 and 160).
+- 3.2 loss split: 24 points are time up to the last clock read-out; the other 11 are error plus the answer call's
+  time, which the server does not report (the two snapped answers show 0.13 and 0.28 s of it).
+- 3.2 now says what is specific to the simulator: three answers snapped to its grid, the slot and track
+  regularities, and the roughness offset read from the frame (the old text said "no seed was recovered").
+- The spiral estimator had looked ten times better than it was (0.055 against 0.56 %), not four.
+- The five-protocol check is quoted from 9.47 (160 sessions, final code) in place of the 177 mixed sessions.
+- 3.3 time column: it is the time the score implies with the rounded answers taken as exact; the last read-out
+  was 0.1 to 0.6 s lower. Said so.
+- 3.3 reruns: both operators were given the same specimen (same fit to seven digits, same instrument time); the
+  second run measured again and sent the value rounded. Said so.
+- 3.3 step-free ruler: 64 sessions, 42 read without the list (largest error 1.9 nm), 22 still on it (the "61
+  sessions" was a count across code versions).
+- 3.3 pillar "top diameter": the scored specimen and all sandbox specimens had straight walls (the page's
+  metrology draw has taper 0), so which diameter the server scores on a tapered pillar is untested. Said so.
+- 3.3 now answers the briefs' "one metrology algorithm across all 16 tasks": one program, shared alignment, edge
+  and period code, a separate hand-written procedure per kind of quantity.
+- Both disclosures say that Claude wrote the code and ran the experiments, and that "I" includes that work.

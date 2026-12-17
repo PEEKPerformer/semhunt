@@ -178,7 +178,7 @@ def main(root, out):
                ("2.  Survey at a voltage that does not charge the specimen; score candidates against the frame's own noise.", 36, False, FG, 12),
                ("3.  Measure the hidden astigmatism from three frames and cancel it.", 36, False, FG, 12),
                ("4.  Answer from a sharp view with a slender beam: long working distance, smallest spot.", 36, False, FG, 40),
-               ("Frames arrive over the scan-line stream while they are scanned. 10 to 29 calls and 1.3 to 5 s per task.", 34, False, ACC, 0)]), METHOD_S)
+               ("Frames arrive over the scan-line stream while they are scanned. 10 to 28 calls and 1.3 to 5 s per task.", 34, False, ACC, 0)]), METHOD_S)
     emit(card([("A reader chooses the protocol, the script carries it out", 60, True, FG, 34),
                ("Before the run opens (so at no cost in time) the task's description is read and one of the nine protocols is named. "
                 "Word rules decide when the wording is plain. Otherwise one call to a language model, checked against the answer "

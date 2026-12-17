@@ -92,35 +92,38 @@ def segments_33(root):
     fig = os.path.join(HERE, "submission", "3.3", "fig_stripes_row.png")
     R = lambda *names: run_slides(best, T, names)
     return [
-        ("open", "This is my entry for challenge 3.3, the universal SEM metrology agent. An agent drives a simulated SEM over an API "
-                 "and reports one number per task. Here it is the diameter of a metalens. Each task allows one attempt, and the score "
-                 "drops with every second on the server's clock.",
+        ("open", "This is my entry for challenge 3.3, the universal SEM metrology agent. An agent drives a simulated SEM over "
+                 "an API and reports one number per task. Here it is the diameter of a metalens. Each operator gets one "
+                 "attempt per task, and the score drops with every second on the server's clock.",
          [(title, 1.0)] + R("lens-diameter")),
         ("script", "So I don't call a language model while the clock is running. Working as a coding agent, Claude wrote a measurement "
                    "protocol for each kind of quantity ahead of time, and rehearsed it on seeds it hadn't seen. During a run a plain "
                    "script does the work, in two or three seconds.",
          R("lens-period", "lens-pillar-diameter")),
-        ("align", "Every run starts misaligned: off centre, out of focus and astigmatic. The script corrects that from the panel "
-                  "read-outs in three writes, without an image. Then it takes one or two frames. The simulator draws every edge along a "
-                  "pixel row, so I turn the scan by two or three degrees and average along the edge.",
+        ("align", "Every run starts with a misaligned column and a blurred image. The script corrects that from the "
+                 "instrument's read-outs with three control settings, without taking an image. Then it takes one or two "
+                 "frames. The simulator draws every edge along a pixel row, so I turn the scan by two or three degrees and "
+                 "average along the edge.",
          R("mems-width", "mems-pitch") + run_slides(best, T, ("pic-grating-pitch", "pic-grating-duty"), most=2)),
-        ("buried", "A pitch is read from many periods folded together. Buried structures, like this spiral under its cladding, or the "
-                   "metal of a bond pad under the passivation, are imaged at 30 kilovolts with the backscatter detector. Each of "
-                   "these runs took between one and a half and three and a half seconds on the server's clock.",
+        ("buried", "A pitch is read from many periods at once, superimposed and averaged. Buried structures, like this spiral "
+                 "under its cladding, or the metal of a bond pad under the passivation, are imaged at 30 kilovolts with the "
+                 "backscatter detector. Each of these runs took between one and a half and three and a half seconds on the "
+                 "server's clock.",
          R("pic-spiral-pitch", "asic-pad") + run_slides(best, T, ("asic-m1-width", "asic-m4-width"), most=2)),
-        ("stripes", "The last two tasks ask for a height, seen at a tilt, and here the server differs from the public simulator page. "
-                    "The server keeps depth in steps of a sixteenth of a micron, so every tilted face is striped, and the stripes bury "
-                    "the edges I meant to measure. But the stripes are contours of depth. Two parallel faces carry the same stripes, "
-                    "shifted by their height difference, and that shift is a ruler.",
+        ("stripes", "The last two tasks need a height, seen at a tilt, and here the server differs from the public simulator "
+                 "page. The server keeps depth in steps of a sixteenth of a micron, so every tilted face is striped, and the "
+                 "stripes bury the edges of the wall. The stripes are contours of depth, though. Two parallel faces carry the "
+                 "same stripes, shifted by their height difference, and that shift works as a ruler.",
          [(figure_slide("The server draws depth in steps; the public page does not", fig,
                         "The same wall of the MEMS specimen on the public page (a) and on the server (b). In the trench (c) the stripes on the floor "
                         "are those of the top face, shifted by the layer's height."), 1.0)]),
-        ("ruler", "That is how these two were answered. It is good to about a nanometre, but it measures this renderer, not a real "
-                  "specimen, and the write-up says so.",
+        ("ruler", "That is how these two were answered. In sandbox sessions the ruler agreed with the true height to about two "
+                 "nanometres. It works only because of how this renderer stores depth, so it says nothing about measuring a "
+                 "height on a real SEM.",
          R("pic-cladding", "tilt-height")),
-        ("close", "One more finding for the organisers: the true values sit on the generator's parameter steps, so a rounded answer "
-                  "has zero error. With rounding off, my errors stay within a quarter of each tolerance. All sixteen tasks are solved, for "
-                  "15,916 points of 16,000. The code and the lab record are in the repository.",
+        ("close", "One more finding for the organisers: the true values sit on the simulator's parameter steps, so a rounded "
+                 "answer has zero error. With rounding off, my errors stay within a quarter of each tolerance. All sixteen "
+                 "tasks are solved, for 15,916 points of 16,000. The code and the lab record are in the repository.",
          [(result_card(best, T, total, 16000, "Of the 84 points short, all but about 2 are time on the server's clock.", "3.3"), 1.0)]),
     ]
 
@@ -146,33 +149,34 @@ def segments_32(root):
                    ("Added after the scored runs, which took the protocol from the task id.", 30, False, DIM, 0)])
     R = lambda *names: run_slides(best, T, names)
     return [
-        ("open", "This is my entry for challenge 3.2, the universal SEM defect hunt. An agent drives a simulated SEM over an API, finds "
-                 "a defect, and reports where it is or how large it is. Here it is a loose particle. Each task allows one attempt, and "
-                 "the score drops by about a point for every second on the server's clock.",
+        ("open", "This is my entry for challenge 3.2, the universal SEM defect hunt. An agent drives a simulated SEM over an "
+                 "API, finds a defect, and reports where it is or how large it is. Here it is a loose particle. Each operator "
+                 "gets one attempt per task, and the score drops by about a point for every second on the server's clock.",
          [(title, 1.0)] + R("particle-find")),
         ("script", "So the agent is a script, and no language model is called while the clock runs. Working as a coding agent, Claude "
                    "wrote a measurement protocol for each task ahead of time, and rehearsed it on seeds it hadn't seen. The last "
                    "rehearsal was 1350 runs out of 1350.",
          R("particle-size", "patch-unetched", "patch-etched")),
-        ("steps", "Every task follows the same four steps. First, align the column from the panel read-outs: three writes and no "
-                  "image. Second, survey at a voltage that does not charge the specimen, because charge makes the image creep for "
-                  "the rest of the run.",
+        ("steps", "Every task follows the same four steps. First, the script aligns the column from the instrument's read-outs, "
+                 "with three control settings and no image. Second, it surveys at a voltage that does not charge the specimen, "
+                 "because charge makes the image creep for the rest of the run.",
          R("pad-crack", "track-short")),
-        ("sharp", "Third, measure the hidden astigmatism from three frames and cancel it. Fourth, answer from a sharp view, with a "
-                  "long working distance and the smallest spot.",
+        ("sharp", "Third, it measures the hidden astigmatism from three frames and cancels it. Fourth, it answers from a sharp "
+                 "view, with a long working distance and the smallest spot.",
          R("track-crack", "gap-particle")),
-        ("cone", "The cone angle is the odd one out. The renderer shows a pillar's sidewall only as a ring a few tens of nanometres "
-                 "wide. So the script folds every pillar of the lattice into one radial profile and compares it with the profiles of "
-                 "551 practice specimens.",
+        ("cone", "The cone angle is the odd one out. The renderer shows a pillar's sidewall only as a ring, 30 to 160 "
+                 "nanometres wide. So the script folds every pillar of the lattice into one radial profile and compares it "
+                 "with the profiles of 551 practice specimens.",
          R("cone-angle")),
-        ("reader", "After the scored runs I added a reader that takes the protocol from the task's description and not from its id. "
-                   "Word rules handle plain wording, and one call to Claude handles the rest, before the run opens. On 95 reworded "
-                   "and translated descriptions it named the right protocol for all 81 real tasks and refused the 14 that the "
-                   "toolbox does not cover.",
+        ("reader", "After the scored runs I added a reader that picks the protocol from the task's description. The scored runs "
+                 "had used the task's id. Word rules handle plain wording, and one call to Claude handles the rest, before the "
+                 "run opens. I tested it on 95 reworded and translated descriptions. It named the right protocol for all 81 "
+                 "that describe one of the nine tasks, and it refused the 14 that the toolbox does not cover.",
          [(reader, 1.0)]),
-        ("close", "Three agent operators each ran the nine scoring tasks once. All 27 answers were accepted, for 8965 points of 9000. "
-                  "Most of what is missing is network time. The code and the full lab record are in the repository.",
-         [(result_card(best, T, total, 9000, "About 24 points lost to time, 11 to measurement error.", "3.2"), 1.0)]),
+        ("close", "Three agent operators each ran the nine scoring tasks once, on the same nine specimens. All 27 answers were "
+                 "accepted, for 8965 points of 9000. Most of what is missing is network time. Parts of the method are specific "
+                 "to this simulator, and the write-up lists them. The code and the full lab record are in the repository.",
+         [(result_card(best, T, total, 9000, "About 24 points lost to time; 11 to error and the answer call.", "3.2"), 1.0)]),
     ]
 
 

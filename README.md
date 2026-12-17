@@ -46,10 +46,10 @@ The solver is a script, not a language model: for each task a fixed measurement 
 The score falls by about 1.1 points for every second on the server's clock, and that clock counts the round trips
 between the client's calls. So frames are read from the documented scan-line stream during the wait that scans them
 (`stream.py`), every observation is one write and one wait, and surveys stop as soon as a candidate is clear of
-the noise. A run takes 10 to 29 calls and 1.3 to 5 s of counted time.
+the noise. A run takes 10 to 28 calls and 1.3 to 5 s of counted time.
 
 `cone-angle` is the exception to "measure directly": the renderer encodes the cone only as the width of the ring
-where the pillar's height falls, a few nanometres. The solver folds all pillars of four 4 nm frames into one
+where the pillar's height falls, 31 to 161 nm wide for 3 to 15 degrees. The solver folds all pillars of four 4 nm frames into one
 radial profile and compares it with profiles of 551 practice specimens whose angle it had bracketed on the server.
 
 ### The protocol is chosen from the task's description
@@ -82,7 +82,21 @@ the protocol by task id; the reader was added afterwards.
 - About 2500 practice runs on the server over the nine tasks, and 2500 more to bracket cone angles; every failure
   was traced to a cause and fixed or documented.
 - The cone tables were tested out of sample (three folds over 551 specimens: 85 % of answers exact).
-- The scoring specimens were new to the solver: 27 of 27.
+- The scoring specimens were new to the solver. Every operator received the same nine, so the 27 accepted answers
+  are nine specimens measured three times.
+
+### What is specific to the simulator
+
+These parts of the 3.2 entry would not carry over to a real SEM:
+
+- The cone method depends on the simulator's renderer and on its practice specimens.
+- Three answers are rounded to the simulator's parameter grid: ball diameter (0.1 um), patch side (1 um) and cone
+  angle (0.1 degree).
+- The pad-crack answer uses the fact that slots have whole-micrometre lengths and sit on the pad's centre line.
+  The track answers use the fact that a track flaw is centred on the grating.
+- The edge roughness the simulator draws is a noise field whose formula is in the page's source. `ler.py` finds
+  the field's per-specimen offset from the straight edges of a frame and removes the warp before an outline is
+  fitted.
 
 ## Challenge 3.3: metrology
 
@@ -127,13 +141,15 @@ Three things about these scores that a reader should know:
   stripes are contours of depth, so the stripes on two parallel faces are shifted by the faces' height difference: `face_step` reads that shift and `decode` picks the
   generator step that fits it (72 of 72 sandbox sessions exact before the scored runs). With the rounding off,
   `decode_free` uses views at two or three tilts in place of the steps, since only the true height fits them all:
-  in 61 sessions on the device layer the largest error was 1.9 nm. Where no face is striped the code falls back
-  to the edge protocol. This measures the twin, not a specimen.
+  of 64 sessions on the MEMS device layer, 42 could be read this way, with a largest error of 1.9 nm; the other
+  22 (thick layers whose floor shows at low tilts only) still needed the steps. Where no face is striped the code
+  falls back to the edge protocol. All of this measures the simulator's renderer and says nothing about a real
+  specimen.
 
   ![The same wall on the public page and on the server, and the trench whose two faces carry shifted stripes](submission/3.3/fig_stripes.png)
 - **The layout comes from the page's source.** Where the test structures sit on each specimen was read there.
 
-One estimator looked four times better than it was: its search grid coincided with the 0.1 um steps on which the
+One estimator looked ten times better than it was: its search grid coincided with the 0.1 um steps on which the
 simulator draws the spiral pitch. Rescaling the stored frames by a made-up factor, so that the true value fell
 between the steps, exposed it (median error 0.06 % on the grid, 0.56 % off it). The replacement reads 0.18 % both
 ways. `HANDOFF.md` section 9.39 has the details.
