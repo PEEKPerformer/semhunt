@@ -613,15 +613,25 @@ def export_frames(n_frames, workers, tag="frame", step=1, only=None, progress=No
         ab(s, "open", f"http://127.0.0.1:{PORT}/video.html?export=1&from={edges[w]}&to={edges[w + 1]}&step={step}&tag={tag}")
         sessions.append(s)
     want = sum(len(range(edges[w], edges[w + 1], step)) for w in range(workers))
-    t0 = time.time()
+    t0, redo = time.time(), 0
     while True:
         time.sleep(3)
         have = len(list(d.glob("*.jpg"))) if d.exists() else 0
         print(f"\r  frames {have}/{want}  {time.time() - t0:.0f} s", end="", flush=True)
         if progress:
             progress(have, want)
-        if have >= want and all(ab(s, "eval", "String(!!window.__done)").strip('"') == "true" for s in sessions):
+        done = all(ab(s, "eval", "String(!!window.__done)").strip('"') == "true" for s in sessions)
+        if have >= want and done:
             break
+        if done and redo < 3:
+            # every page has finished and frames are missing: their uploads failed. Draw just those again.
+            redo += 1
+            gone = sorted(set(range(lo, hi, step)) - {int(f.stem) for f in d.glob("*.jpg")})
+            for k, i in enumerate(gone[:8]):
+                s = f"semvideo{WHICH.replace('.', '')}r{redo}{k}"
+                ab(s, "set", "viewport", "1920", "1080")
+                ab(s, "open", f"http://127.0.0.1:{PORT}/video.html?export=1&from={i}&to={i + 1}&step=1&tag={tag}")
+                sessions.append(s)
         if time.time() - t0 > 3600:
             sys.exit("\nframe export timed out")
     print()
