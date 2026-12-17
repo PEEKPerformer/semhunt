@@ -2539,7 +2539,7 @@ The page now asks again for an image that fails, the server's backlog is 256, an
 that names any image that still did not load. Both drafts were rendered again and their frames scanned for large
 pure-white areas.
 
-### 9.70 The presentation, reworked to say what the entry is worth (Dec 17, 14:10 to 16:00)
+### 9.70 The presentation, reworked to say what the entry is worth (Dec 17, 14:10 to 15:00)
 
 The user asked whether the entries sell themselves and for the presentation to be improved with whatever research
 that took. What I looked up: the awards page and the organizers' answers (the rubric is not published; its axes are
