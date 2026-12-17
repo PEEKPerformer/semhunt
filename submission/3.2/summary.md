@@ -36,7 +36,7 @@ timed loop: Claude wrote a fixed measurement protocol for each task beforehand a
 run a plain script carries it out in 10 to 28 calls.
 
 Three of those answers are rounded to the simulator's parameter grid, and others use regularities of its
-specimen generator (see Limits). With all of that switched off, 288 of 288 runs on a local copy of the
+specimen generator (see Limits). With all of that switched off, 1152 of 1152 runs on a local copy of the
 simulator were still accepted, for an expected 8888 of 9000 against 8941.
 
 ## How it works
