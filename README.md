@@ -111,8 +111,8 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   break in eight was answered out of focus.
 - The same rehearsals showed where the fitted values could be better (`HANDOFF.md` sections 9.60 and 9.61). The
   comb's edge correction over an etched back side had a slope that 141 runs do not support, and a constant halves
-  the gap's worst error. Averaging twelve spiral frames instead of five, and reading both finger banks, costs under
-  a second each. One comb pitch in 192 was 9.7 % off because a finger bank with no detectable period was averaged
+  the gap's worst error. Averaging twelve spiral frames instead of five, and reading both finger banks, costs one to
+  three seconds of the server's clock. One comb pitch in 192 was 9.7 % off because a finger bank with no detectable period was averaged
   with the good one; such a bank is now left out, and 320 of 320 pitches pass.
 
 ### What is specific to the simulator
