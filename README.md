@@ -156,6 +156,13 @@ matches its practice twin, and the line is fast (20 calls: median under 0.30 s, 
 `scripts/scoreboard.py` is the local dress rehearsal (needs the test bed below); `scripts/hpc_job.sh` and
 `scripts/score_from_cluster.sh` run the solver from a SLURM cluster with the key passed in the job's environment.
 
+## The videos
+
+`scripts/make_video_narrated.py` builds each entry's video from the stored frames of its scored runs, in segments
+that follow a narration (`submission/3.2/narration.md`, `submission/3.3/narration.md`). Without a recording it
+gives a silent draft at about the final length; with `--timing` and `--audio` the picture is retimed to a recorded
+take. The run folders and the videos themselves are not tracked.
+
 ## The API key
 
 The key is read from the environment variable `SEMTWIN_API_KEY` and from nowhere else. It is never

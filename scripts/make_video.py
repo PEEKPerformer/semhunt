@@ -184,7 +184,7 @@ def main(root, out):
                 "Word rules decide when the wording is plain. Otherwise one call to a language model, checked against the answer "
                 "type and the specimen. No protocol: no run.", 34, False, FG, 34),
                ("\u201cFinde die Mitte einer vollst\u00e4ndigen Unterbrechung in einer Leiterbahn der vierten Metallschicht (M4).\u201d", 34, False, ACC, 8),
-               ("rules: abstain  \u2192  model: track-crack  \u2192  practice run on the server: correct, 4.0 s", 34, True, OK, 34),
+               ("rules: abstain.  Model: track-crack.  Practice run on the server: correct, 4.0 s.", 34, True, OK, 34),
                ("95 descriptions written by a second model (reworded, terse, other units, Portuguese, German, Spanish, 14 outside "
                 "the toolbox): 81 of 81 right, 14 of 14 refused. The rules alone: 46 right, 35 abstained, none wrong.", 34, False, FG, 34),
                ("Added after the scored runs, which took the protocol from the task id.", 30, False, DIM, 0)]), READER_S)

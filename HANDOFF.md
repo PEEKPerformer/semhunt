@@ -1809,3 +1809,19 @@ be seen at two well separated tilts. It remains a property of the renderer.
 Also: `scripts/sandbox_from_cluster.sh` passes `SEMHUNT_METROLOGY_SNAP` to the job; `scripts/sandbox_metrology.py`
 takes a comma list of seeds; `tests/test_um_stripes.py` has 11 tests (suite 125 passed, 2 skipped). The public page
 (no stripes) still gives 4 of 4 exact on both tilted tasks through the edge protocol (seeds 35001 to 35004).
+
+### 9.46 Submission state (16 Dec, evening)
+
+- **Repository.** `semhunt/` is its own git repository, `github.com/PEEKPerformer/semhunt`, private until the user
+  says to publish. It holds both entries: one README section and one folder under `submission/` per challenge.
+  Not tracked: `runs/`, the organisers' page, videos, `scripts/hpc.env` (cluster account and folder; copy
+  `scripts/hpc.env.example`). Before the first commit every file was scanned for the operator keys, the team
+  codes, e-mail addresses, home paths and the cluster account: none left.
+- **The form** (drafted answers are kept outside the repository): https://tally.so/r/rD64k2, one per challenge, links
+  only: a public repository, a YouTube video (2 to 3 minutes at most), a write-up as a Google Doc or PDF link
+  (2 pages at most). All links must open without a login, and work done before the start must be disclosed.
+- **Summaries.** `submission/3.2/summary.pdf` and `submission/3.3/summary.pdf`, two pages each, first person. The
+  3.3 one was rewritten for a mixed jury with one figure (`fig_stripes_row.png`).
+- **Videos.** `scripts/make_video_narrated.py` (see the README): silent drafts of 2 min 17 s (3.2) and 2 min 34 s
+  (3.3) and the narration to read. Still to do, by the user: record the two narrations; then retime
+  (`--timing`), lay the voice under (`--audio`), upload to YouTube, make the repository public, fill in the forms.
