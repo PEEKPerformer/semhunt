@@ -371,14 +371,28 @@ def solve(sc: Scope, ch: dict) -> dict:
         # angles and whose tables were made with one or two passes.
         pix, h, dw = STIG_ALL[-1]
         mag_s = 0.127 / (1024 * pix * 1e-6)
-        sc.goto(lx, lz, mag=mag_s, dwell=dw, hv=sc.quiet_hv(mag_s, PROTO["spot"], dw) if STIG_QUIET_HV else PROTO["hv"], why="stigmation again: large fitted blur")
-        r3 = sc.stigmate(h=h, apply=False, weak_modes=STIG_WEAK_MODES, wide=True)
-        tr.decision("cone", "large fitted blur: one more stigmation pass", blur_nm=fit["blur"], limit=BLUR_RETRY_NM, ok=r3.get("ok"), A0=r3.get("A0"), was=fix)
-        if r3.get("ok"):
-            parts2, pr2, fit2 = measure(r3["set"])
-            tr.decision("cone", "after the extra pass", blur_nm=fit2["blur"], cone=fit2["cone"], before=fit["cone"])
+        cur, ok3 = dict(fix), False
+        for n in range(3):
+            # Each pass starts where the last one ended. Under a hidden astigmatism near 1 on a fine lattice the
+            # frames hold so little that a pass covers only part of the way (local specimen 51014, hidden (0.74,
+            # 0.66): estimates (0.23, 0.25), (0.30, 0.35), (0.59, 0.49), ...), so passes go on until one moves the
+            # setting by less than 0.05.
+            sc.goto(lx, lz, mag=mag_s, dwell=dw, hv=sc.quiet_hv(mag_s, PROTO["spot"], dw) if STIG_QUIET_HV else PROTO["hv"],
+                    why="stigmation again: large fitted blur", **cur)
+            r3 = sc.stigmate(h=h, apply=False, weak_modes=STIG_WEAK_MODES, wide=True)
+            if not (r3.get("ok") and "stigX" in (r3.get("set") or {})):
+                break
+            moved = math.hypot(r3["set"]["stigX"] - cur["stigX"], r3["set"]["stigY"] - cur["stigY"])
+            tr.decision("cone", "large fitted blur: one more stigmation pass", blur_nm=fit["blur"], limit=BLUR_RETRY_NM, A0=r3.get("A0"),
+                        modes=r3.get("modes"), was=cur, moved=round(moved, 3))
+            cur, ok3 = dict(r3["set"]), True
+            if moved < 0.05:
+                break
+        if ok3:
+            parts2, pr2, fit2 = measure(cur)
+            tr.decision("cone", "after the extra passes", blur_nm=fit2["blur"], cone=fit2["cone"], before=fit["cone"])
             if float(fit2["blur"]) < float(fit["blur"]):
-                parts, pr, fit, fix = parts2, pr2, fit2, r3["set"]
+                parts, pr, fit, fix = parts2, pr2, fit2, cur
     fitted_deg, pointed = drawn_wall_deg(float(fit["rad"]), float(fit["cone"]))
     if pointed:
         tr.decision("cone", "the fit closed the pillar's top: wall angle from the base radius and the height",

@@ -2048,3 +2048,43 @@ made with one or two passes.
 
 `scripts/scoreboard.py` now prints, per task, the mean and spread of the signed error and how many answers were
 high, and stores the fitted blur: a measurement whose errors all point one way has something left to calibrate.
+
+### 9.56 Signed errors, and astigmatism beyond the rehearsed range (17 Dec, 00:00 to 00:50)
+
+No server contact. Rounding and shortcuts off.
+
+**Signed errors, sixteen measurements, 40 more specimens** (47001 to 47040): 640 of 640 within tolerance. No task's
+mean error exceeds 0.04 of its tolerance; the largest is the comb gap, 0.11 % low (sd 0.19 %, tolerance 3 %), and it
+stays 0.07 to 0.10 % low on two further sets. The M3 and M4 widths are 0.007 and 0.005 % low. What is left is
+scatter: spiral pitch sd 0.20 % against 2 %, cladding ratio 0.26 % against 4 %, duty cycle 0.20 % against 3 %.
+
+**Hidden astigmatism 0.95 to 1.25** (the server's practice tasks have 0.54; every rehearsal so far stopped at 0.95
+or 1.0). The instrument refuses a hidden value with a component beyond 1, so 80 of 256 measurement runs and 72 of
+144 hunt runs were configured. Of those: measurements 76 of 80, hunts 71 of 72.
+
+- mems-width and mems-gap, seeds 48008 and 48016 (hidden 1.03 and 1.14): the three stigmation frames had 73 and 72
+  modes, under the 80 that `so.stigmate` asks for, so the fit was refused and the comb was measured with no
+  correction (2.4 and 4.1 % off). The estimates were within 0.07 of the truth: the modes were few because every
+  frame was blurred, not because the frames were noisy. A refused fit now gets the frame at its estimated setting
+  that a weak accepted fit already got; with it the fit had 176 modes, and the four answers are 0.002 to 0.4 % off.
+  If the frames are only noisy the fourth frame does not help and the refusal stands (one frame spent).
+- track-crack, seed 49003 (hidden (0.79, 0.94), 1.22 from zero): the fit returned (-0.01, -0.11) with 451 modes and
+  the wider fit agreed with it; the answer view was not sharp. Widening the search to the stigmators' corners
+  (1.42) did not change it: with every probe frame more than 0.9 from the cancelling setting the misfit has no
+  minimum near the truth. **Left as it is**: more than twice the server's value, and the repair (probe frames at
+  distant settings) would change `Scope.stigmate`, which the scored hunts use and which I cannot rehearse on the
+  server again.
+
+**Hidden astigmatism 0.95 to 1.0, every direction** (24 specimens each): measurements 384 of 384; hunts 215 of 216.
+The miss: cone-angle, seed 51014 (pitch 310 nm, hidden (0.74, 0.66)): three passes estimated (0.23, 0.25), (0.30,
+0.35), (0.59, 0.49), the lattice pitch was read as 626 nm and 12.0 degrees was sent for 8.9. The extra pass of 9.55
+now repeats, each from where the last ended, until one moves the setting by less than 0.05 (three at most): here
+(0.740, 0.668) and (0.738, 0.662), blur 0.8 nm, 8.68 degrees (2.4 % low). Local route only, as in 9.55.
+
+**After these changes**, cone angle with the two comb tasks: at 0.95 to 1.0, the same 24 specimens 72 of 72 and 64
+new ones (52001 to 52064) 192 of 192, largest error 0.57 of the tolerance (one cone angle); at 0.3 to 0.95, 48 new
+ones (53001 to 53048) 144 of 144, largest 0.41.
+
+Tally of local specimens rehearsed since the scored runs with rounding and shortcuts off, after the repairs of
+9.53 to 9.56, none of them used to set anything: measurements 512 + 640 + 384 of the same, hunts 288 of 288, plus
+the single-task sets above.

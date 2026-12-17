@@ -613,8 +613,14 @@ def stigmate(sc: Scope, h: float = 0.3, apply: bool = True, why: str = "", dithe
     else:
         r["set"] = {"stigX": s0[0], "stigY": s0[1]}
     t.trace.decision("stigmate", "astigmatism from three frames (fast fit)", **r)
-    for _ in range(2 if verify and STIG_VERIFY_PX > 0 else 0):
-        if not r.get("ok") or r.get("modes", 0) >= STIG_VERIFY_MODES:
+    for _ in range(2 if STIG_VERIFY_PX > 0 else 0):
+        # A fit refused for too few modes is given the same extra frame when its own estimate says why the modes are
+        # few: every frame badly blurred (hidden astigmatism near 1: local specimens 48008 and 48016 had 73 and 72
+        # modes, estimates within 0.07, and were then measured with no correction at all, 2.4 and 4.1 % off). A frame
+        # at the estimated setting is sharp if the estimate is right, and the four-frame fit has its modes; if the
+        # frames are merely noisy it is not, and the refusal stands.
+        rescue = not r.get("ok") and r.get("why_not") == "few modes" and "A0" in r
+        if not ((r.get("ok") and verify) or rescue) or (r.get("ok") and r.get("modes", 0) >= STIG_VERIFY_MODES):
             break
         a = np.clip(np.array(r["A0"]), -1, 1)
         blur = c_px * min(math.hypot(a[0] + q[0], a[1] + q[1]) for q in stigs)      # the sharpest frame so far [px]
