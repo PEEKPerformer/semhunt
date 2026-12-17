@@ -68,7 +68,7 @@
   },
   {
    "id": "close",
-   "narration": "What carries over to a real microscope? Turn the scan so edges cross the pixel rows, average along them, and use high voltage with backscatter for buried layers. The stripe ruler and the rounding do not carry over. Both depend on how this renderer works. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.",
+   "narration": "What carries over to a real microscope? Turn the scan so edges cross the pixel rows, average along them, and use high voltage with backscatter for buried layers. The stripe ruler and the rounding do not carry over. Both depend on how this renderer works. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like TypeSafe's Jev, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.",
    "cues": {
     "turn": "Turn the scan",
     "average": "average along them",

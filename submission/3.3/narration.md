@@ -3,7 +3,7 @@
 What to say, shot by shot. Generated from `scripts/video/script_33.json` by `scripts/video/build.py`; edit the
 JSON, not this file.
 
-Total 401 words. The draft with the synthetic voice runs 2:14.
+Total 416 words. The draft with the synthetic voice runs 2:14.
 
 - Leave about one second of silence between shots, and no long pause inside one.
 - Keep the order of ideas inside each shot: the drawings appear when their phrase is spoken.
@@ -41,6 +41,6 @@ Every true value sits on a step of the simulator's parameters, so an answer roun
 
 ## Shot 6: close (about 22 s in the draft)
 
-What carries over to a real microscope? Turn the scan so edges cross the pixel rows, average along them, and use high voltage with backscatter for buried layers. The stripe ruler and the rounding do not carry over. Both depend on how this renderer works. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.
+What carries over to a real microscope? Turn the scan so edges cross the pixel rows, average along them, and use high voltage with backscatter for buried layers. The stripe ruler and the rounding do not carry over. Both depend on how this renderer works. Next, I'd make these protocols a toolkit for an LLM: scripts it can pick from and adapt when it meets a task it hasn't seen. A fast decision model, like TypeSafe's Jev, could make that pick while the clock runs. The better the simulator, the further agents can push scripts like these on their own, at almost no cost. And every shortcut they find tells you where the simulator still differs from the microscope. The code and the lab record are in the repository.
 
 *On screen, in order: three things that carry over, ticked; two that do not, crossed; the repository*

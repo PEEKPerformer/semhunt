@@ -209,9 +209,13 @@ function title(s, k, sub) {
 
 // ---------------------------------------------------------------- frames of the scored runs
 const IMG = new Map();
-function loadImage(key, url) {
+function loadImage(key, url) {                            // a request that fails is tried again: a frame that did not load is drawn as white paper
   const img = new Image(), rec = { img, ok: false };
-  rec.ready = new Promise((res) => { img.onload = () => { rec.ok = true; res(); }; img.onerror = () => res(); });
+  let n = 0;
+  rec.ready = new Promise((res) => {
+    img.onload = () => { rec.ok = true; res(); };
+    img.onerror = () => { if (++n > 6) return res(); setTimeout(() => { img.src = `${url}?again=${n}`; }, 300 * n); };
+  });
   img.src = url; IMG.set(key, rec);
   return rec.ready;
 }
@@ -851,5 +855,6 @@ function livePlayer() {
   [DATA, TIMING, SCRIPT] = await Promise.all([j('/build/data.json'), j('/build/timing.json'), j('/script.json')]);
   document.title = `Challenge ${DATA.which}: submission video`;
   await Promise.all([document.fonts.load(`bold 40px ${FONT}`), ...Object.entries(DATA.images).map(([key, url]) => loadImage(key, url))]);
+  window.__missing = [...IMG].filter(([, rec]) => !rec.ok).map(([key]) => key);    // build.py refuses an export with any of these
   if (q.get('export')) exportFrames(); else livePlayer();
 })();

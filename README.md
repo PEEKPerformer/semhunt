@@ -273,6 +273,12 @@ tool as well. The LLM is the caller: it reads the task, picks the protocol that 
 check disagrees it adapts one or puts a new one together from the steps. It does that before the timed run and
 rehearses the result on the local simulator, so the run itself is still a script and keeps its speed.
 
+Picking is a different job from adapting, and it may not need an LLM. A decision model returns one of a fixed
+set of options with a confidence and writes no text; TypeSafe AI's Jev is one, and its vendor reports answers in
+well under a second. Which protocol to run, and whether a failed check means switching to another, are choices
+of that kind. A decision model could make them while the clock runs, where each second an LLM spends costs about
+one point per task in 3.2 and two in 3.3. I have not tried one here.
+
 The wider lesson I take from this entry is about the simulator. Everything above was rehearsed on a local copy
 of it, thousands of runs a night at almost no cost and with the truth known for every specimen, and the scripts
 then passed on the server at the first scored attempt. The better the simulator, the further agents can push

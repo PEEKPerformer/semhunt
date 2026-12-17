@@ -86,11 +86,11 @@ worst answer used a quarter of its tolerance.
 
 ## Limits
 
-The two height answers rest on a rendering artifact and say nothing about heights on a real SEM. The rounding
-and the layout of the test structures are specific to this simulator too, and a seventeenth quantity needs a
-new procedure. These should carry over: alignment from read-outs, the turned scan, astigmatism from three frames,
-and no model in the timed loop. Next I would make these protocols a toolkit that an LLM picks from and adapts
-when a task is new to it.
+The two height answers rest on a rendering artifact that a real SEM does not have. The rounding and the layout
+of the test structures are specific to this simulator, and a seventeenth quantity needs a new procedure. These
+should carry over: alignment from read-outs, the turned scan, astigmatism from three frames, no model in the
+timed loop. Next I would make the protocols a toolkit that an LLM adapts to new tasks and a decision model
+(like TypeSafe AI's Jev) picks from in a run.
 
 ## Disclosure
 

@@ -2517,3 +2517,17 @@ rehearsal stands at 2048 of 2048.
 
 The future work named in the README, the summaries and the videos' closing lines was reworded the same morning at
 the user's direction: the protocols as a toolkit that an LLM calls, and what a faithful simulator buys.
+
+Later the same morning (07:50 to 08:30), two more things. The user asked for decision models to be named in the
+future work (TypeSafe AI's Jev: a model that returns one of a fixed set of options and no text; what I know of it
+is from the vendor's listing and three preprints, and nothing here was run with it). The README, both summaries
+and both closing narrations now say that an LLM adapts the protocols before a run and a decision model could pick
+among them during it.
+
+The user also found a blank image in the 3.3 draft (the bond pad, 60 s in). The frame file is fine. The draft of
+07:07 was rendered while a rehearsal was running, each export page asks the local server for every image at once,
+and the server's backlog of five connections refused some of them; the page drew white paper for an image that
+had not loaded and said nothing. Both drafts had such spans (3.2: 91 to 98 s; 3.3: 54 to 66 s and 90 to 97 s).
+The page now asks again for an image that fails, the server's backlog is 256, and `build.py` ends with an error
+that names any image that still did not load. Both drafts were rendered again and their frames scanned for large
+pure-white areas.

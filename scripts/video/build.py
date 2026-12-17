@@ -587,6 +587,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def serve():
+    # every export page asks for every image at once; with the default backlog of 5 some of those connections were refused
+    ThreadingHTTPServer.request_queue_size = 256
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
@@ -623,8 +625,11 @@ def export_frames(n_frames, workers, tag="frame", step=1, only=None, progress=No
         if time.time() - t0 > 3600:
             sys.exit("\nframe export timed out")
     print()
+    missing = sorted({k for s in sessions for k in json.loads(json.loads(ab(s, "eval", "JSON.stringify(window.__missing || [])") or '"[]"'))})
     for s in sessions:
         ab(s, "close")
+    if missing:
+        sys.exit(f"frame export: these images did not load, so their frames are blank: {', '.join(missing)}. Run the build again.")
 
 
 def circle_mask(path, size):
