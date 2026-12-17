@@ -274,6 +274,14 @@ names something new. It would pick and adapt the blocks, rehearse the result on 
 script back to the timed loop. The scripts keep their speed that way, and the model's judgment is spent where
 the scripts have none.
 
+The wider lesson I take from this entry is about the simulator. Everything above was rehearsed on a local copy
+of it, thousands of runs a night at almost no cost and with the truth known for every specimen, and the scripts
+then passed on the server at the first scored attempt. The better the simulator, the further agents can push
+scripts like these on their own. The same rehearsals also found the simulator's own shortcuts: the stripes that
+give away a wall's height, the grid the parameters are drawn on, the formula of the edge roughness. Each one
+marks a place where the simulator differs from a real microscope, so an agent that hill-climbs on a simulator is
+also a way to audit it. What is not tested here is the step from the simulator to a real instrument.
+
 ## Run it
 
 ```bash
