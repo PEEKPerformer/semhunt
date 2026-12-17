@@ -179,6 +179,16 @@ that follow a narration (`submission/3.2/narration.md`, `submission/3.3/narratio
 gives a silent draft at about the final length; with `--timing` and `--audio` the picture is retimed to a recorded
 take. The run folders and the videos themselves are not tracked.
 
+`scripts/voice_draft.py` makes a synthetic voice for a draft (ElevenLabs; the key is read from
+`ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`) and writes the `narration.wav` and `timing.json` that the
+builder takes:
+
+```bash
+.venv/bin/python scripts/voice_draft.py submission/3.3/narration.md runs/voice/3.3
+PYTHONPATH=scripts .venv/bin/python scripts/make_video_narrated.py 3.3 runs/um-scored out.mp4 \
+    --timing runs/voice/3.3/timing.json --audio runs/voice/3.3/narration.wav
+```
+
 ## The API key
 
 The key is read from the environment variable `SEMTWIN_API_KEY` and from nowhere else. It is never

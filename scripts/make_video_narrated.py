@@ -216,7 +216,8 @@ def main():
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst]
     if a.audio:
         cmd += ["-i", a.audio, "-c:a", "aac", "-b:a", "160k"]
-    cmd += ["-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-crf", "20", "-movflags", "+faststart", a.out]
+    # the concat demuxer shows the closing file once more for the length of the last slide: stop at the script's end
+    cmd += ["-t", "%.3f" % sum(durations), "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-crf", "20", "-movflags", "+faststart", a.out]
     subprocess.run(cmd, check=True)
     print(a.out, n, "slides,", "%.1f s" % sum(durations))
 
