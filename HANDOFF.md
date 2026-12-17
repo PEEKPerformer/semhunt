@@ -1900,3 +1900,28 @@ corrected in all of them:
 - 3.3 now answers the briefs' "one metrology algorithm across all 16 tasks": one program, shared alignment, edge
   and period code, a separate hand-written procedure per kind of quantity.
 - Both disclosures say that Claude wrote the code and ran the experiments, and that "I" includes that work.
+
+### 9.51 The hunt tasks without the simulator's regularities (16 Dec, 20:50)
+
+Local page, seeds 37001 to 37032, stress configuration (dust 1.0, astigmatism 0.3 to 0.95), nine tasks, twice:
+as scored, and with `SEMHUNT_SNAP=0` (new: no rounding anywhere), `SEMHUNT_CONE_SNAP=0`, `SEMHUNT_PAD_ENDS=0`,
+`SEMHUNT_PAD_SNAP=0`, `SEMHUNT_GRATING=0` and `SEMHUNT_LER=0`.
+
+| task | as scored: accepted, median error / tolerance, score | shortcuts off: accepted, median, score |
+|---|---|---|
+| particle-find | 32 of 32, 0.002, 996.4 | 32 of 32, 0.002, 996.3 |
+| particle-size | 32 of 32, 0.000, 995.8 | 32 of 32, 0.008, 987.2 |
+| pad-crack | 32 of 32, 0.003, 994.0 | 32 of 32, 0.011, 989.4 |
+| track-crack | 32 of 32, 0.004, 992.9 | 32 of 32, 0.009, 989.5 |
+| track-short | 32 of 32, 0.003, 994.2 | 32 of 32, 0.004, 992.8 |
+| patch-etched | 32 of 32, 0.002, 995.0 | 32 of 32, 0.002, 994.8 |
+| patch-unetched | 32 of 32, 0.000, 997.1 | 32 of 32, 0.003, 994.4 |
+| gap-particle | 32 of 32, 0.005, 992.4 | 32 of 32, 0.034, 978.1 |
+| cone-angle | 32 of 32, 0.000, 983.1 | 32 of 32, 0.051, 965.8 |
+
+Expected total 8941 against 8888 of 9000 (the board's own time model; part of the difference is computing time on
+a busy machine, since the two boards did not run under the same load). Largest error with the shortcuts off: 0.19
+of the tolerance (cone angle). So the regularities are worth about 50 points of 9000 and no task depends on them.
+
+Before publication the repository's history was rewritten (same commits, same final tree) so that no version
+holds the development machine's details, quoted private messages or the full leaderboard screenshots.

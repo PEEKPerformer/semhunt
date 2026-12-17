@@ -98,6 +98,11 @@ These parts of the 3.2 entry would not carry over to a real SEM:
   the field's per-specimen offset from the straight edges of a frame and removes the warp before an outline is
   fitted.
 
+With all of these switched off (`SEMHUNT_SNAP=0 SEMHUNT_CONE_SNAP=0 SEMHUNT_PAD_ENDS=0 SEMHUNT_PAD_SNAP=0
+SEMHUNT_GRATING=0 SEMHUNT_LER=0`), 288 of 288 runs on the local page were still accepted (32 fresh seeds per
+task, stress settings): an expected 8888 of 9000 against 8941 with them, and a largest error of a fifth of the
+tolerance (cone angle).
+
 ## Challenge 3.3: metrology
 
 The same operator with sixteen measurement protocols: four specimens, sixteen quantities, one attempt per
