@@ -207,7 +207,7 @@ ways. `HANDOFF.md` section 9.39 has the details.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e ".[test]"          # add ",pagesim" for the local test bed
-.venv/bin/python -m pytest -q                                   # 128 pass, 3 skip in a fresh clone (no network, no browser)
+.venv/bin/python -m pytest -q                                   # 131 pass, 3 skip in a fresh clone (no network, no browser)
 
 export SEMTWIN_API_KEY="$(cat /path/to/your/operator.key)"
 .venv/bin/python -m semhunt.run particle-find --practice -n 3   # practice runs on the server: zero points
