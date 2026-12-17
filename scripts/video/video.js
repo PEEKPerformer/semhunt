@@ -280,9 +280,9 @@ function nextShot(t, k) {                                  // the last shot of b
   closing(k('repo'), 'Brenden Ferland  ·  University of Connecticut  ·  built with Claude');
 }
 function noModel(k) {
-  txt('no language model', RX, 788, { size: 46, p: L(k, 0, 0.6) });
-  txt('while the clock ran', RX, 844, { size: 46, p: L(k, 0.4, 1.0) });
-  sk([[RX, 864], [RX + tw('while the clock ran', 46), 858]], { seed: 131, p: E(k, 0.9, 1.4), color: C.orange, w: 6 });
+  txt('no language model', RX, 800, { size: 46, p: L(k, 0, 0.6) });
+  txt('while the clock ran', RX, 856, { size: 46, p: L(k, 0.4, 1.0) });
+  sk([[RX, 876], [RX + tw('while the clock ran', 46), 870]], { seed: 131, p: E(k, 0.9, 1.4), color: C.orange, w: 6 });
 }
 // a run of frames, one after the other between t0 and t1: which one is up at time t, and for how long it has been
 function flip(n, t, t0, t1) {
@@ -311,10 +311,10 @@ const HUNT = {
       if (m) arrow([[RX - 18, 292], [960, 330], [m[0] + 100, m[1] - 52]], { seed: 202, p: E(k('particle'), 0.6, 1.3), color: C.blue, w: 5, head: 22 });
       stopwatch(RX + 42, 436, 38, C.orange, E(k('found'), 0, 0.5), t * 5);
       txt('found in under 4 s', RX + 104, 452, { size: 48, color: C.orange, p: L(k('found'), 0.2, 0.9) });
-      txt('all nine defect hunts', RX, 548, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
-      txt('8965', RX, 668, { size: 140, color: C.blue, p: L(k('points'), 0, 0.5) });
-      txt('of 9000', RX + tw('8965', 140) + 24, 668, { size: 52, color: C.gray, p: L(k('points'), 0.5, 1.0) });
-      txt('1st of 16 teams  ·  Dec 17', RX, 730, { size: 40, color: C.orange, p: L(k('rank'), 0, 0.7) });
+      txt('all nine defect hunts', RX, 530, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
+      txt('8965', RX, 646, { size: 140, color: C.blue, p: L(k('points'), 0, 0.5) });
+      txt('of 9000', RX + tw('8965', 140) + 24, 646, { size: 52, color: C.gray, p: L(k('points'), 0.5, 1.0) });
+      txt('1st of 16 teams', RX, 740, { size: 42, color: C.orange, p: L(k('rank'), 0, 0.7) });
       noModel(k('nomodel'));
     },
   },
@@ -543,10 +543,10 @@ const METRO = {
       txt('428 µm', RX, 396, { size: 110, color: C.blue, p: L(kf, 0.3, 0.8) });
       stopwatch(RX + 42, 470, 34, C.orange, E(k('fast'), 0, 0.5), t * 5);
       txt('in about 2 s', RX + 100, 486, { size: 44, color: C.orange, p: L(k('fast'), 0.1, 0.7) });
-      txt('all sixteen quantities', RX, 560, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
-      txt('15,916', RX, 676, { size: 134, color: C.blue, p: L(k('points'), 0, 0.5) });
-      txt('of 16,000', RX + tw('15,916', 134) + 22, 676, { size: 48, color: C.gray, p: L(k('points'), 0.5, 1.0) });
-      txt('the only entry with all 16', RX, 734, { size: 40, color: C.orange, p: L(k('rank'), 0, 0.7) });
+      txt('all sixteen quantities', RX, 542, { size: 40, color: C.gray, p: L(k('score'), 0, 0.6) });
+      txt('15,916', RX, 652, { size: 134, color: C.blue, p: L(k('points'), 0, 0.5) });
+      txt('of 16,000', RX + tw('15,916', 134) + 22, 652, { size: 48, color: C.gray, p: L(k('points'), 0.5, 1.0) });
+      txt('only entry with all 16', RX, 742, { size: 40, color: C.orange, p: L(k('rank'), 0, 0.7) });
       noModel(k('nomodel'));
       void y; void h;
     },
