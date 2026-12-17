@@ -253,12 +253,19 @@ MAG_WIDTH = float(__import__("os").environ.get("SEMHUNT_WIDTH_MAG", "3000"))
 # is and on how blurred the edge still is after the astigmatism correction. Two cases (measured - true width, um;
 # ``sharp`` is the width of the edge's gradient peak, um):
 #   substrate under the comb:        0.0036 + 0.105 * (sharp - 0.058)   residual sd 0.0016 (88 local runs, 11 sandbox)
-#   wafer's back side opened under:  0.0273 - 0.463 * (sharp - 0.078)   residual sd 0.0028 (44 local runs, 9 sandbox)
+#   wafer's back side opened under:  0.0280, whatever the sharpness     residual sd 0.0019 (141 local runs)
+#     (until 17 Dec: 0.0273 - 0.463 * (sharp - 0.078), fitted on 44 local runs and 9 sandbox runs. On 141 runs in
+#     four conditions, hidden astigmatism 0 to 0.95 with and without dust, the bias does not fall with the
+#     sharpness: correlation +0.04 to +0.66 by set. Fitted on 78 of them and tested on the other 63, the constant
+#     leaves a width error of sd 1.9 nm against 2.6 nm for the slope, and where residual astigmatism had widened
+#     the edge to 0.098 um the slope took 10 nm too little off: local specimen 63028, gap 0.80 um read 19 nm low,
+#     0.8 of the tolerance. SEMHUNT_WIDTH_BIAS_DEEP=0.0273,-0.463 gives the old line.)
 # The cases are told apart by the gap's floor level over the fingers' top level (0.847 to 0.860 against 0.822 to
 # 0.836, the same locally and on the server) together with the sharpness (deep trenches: 0.072 and more): dust in
 # a gap lowered the first sign once in 130 runs. Calibrated at 5 kV with the slender beam.
 # SEMHUNT_WIDTH_BIAS: one value for all, in um (tests).
-WIDTH_BIAS = {False: (0.0036, 0.105, 0.058), True: (0.0273, -0.463, 0.078)}
+_DEEP = tuple(float(v) for v in __import__("os").environ.get("SEMHUNT_WIDTH_BIAS_DEEP", "0.0280,0.0").split(","))
+WIDTH_BIAS = {False: (0.0036, 0.105, 0.058), True: (_DEEP[0], _DEEP[1], 0.078)}
 DEEP_SHARP_UM, DEEP_FLOOR_RATIO, SHARP_MAX_UM = 0.070, 0.842, 0.125
 WIDTH_BIAS_FIXED = __import__("os").environ.get("SEMHUNT_WIDTH_BIAS")
 
@@ -376,10 +383,11 @@ def mems_gap(sc: Scope, ch: dict) -> dict:
     return {"ok": True, "verdict": v, "value": g, "fingers": fw, "frame": m["frame"], "slant": m["slant"]}
 
 
-# Facing edges of a narrow gap sit 0.0015 um less far outside their walls than the two edges of a finger (30 local
-# seeds 24101 to 24130: gap as seen minus true -0.0021 um on the substrate, -0.0258 um over an opened back side,
-# against +0.0036 and +0.0277 um for the width).
-GAP_BIAS_LESS_UM = 0.0015
+# How much less far outside their walls the facing edges of a narrow gap sit than the two edges of a finger. Zero:
+# on 384 local runs in four conditions the two biases differ by -0.05 +- 0.17 nm over an opened back side and
+# +0.19 +- 0.13 nm on the substrate. (0.0015 um until 17 Dec, from 30 local seeds 24101 to 24130; with it the gap
+# read 1.0 to 1.6 nm low in every set since.)
+GAP_BIAS_LESS_UM = float(__import__("os").environ.get("SEMHUNT_GAP_BIAS_LESS", "0.0"))
 
 
 def comb_fingers(sc: Scope, ch: dict, key: str) -> dict:
@@ -815,7 +823,13 @@ def pic_spiral_pitch(sc: Scope, ch: dict) -> dict:
 # 0.55 s of beam at the charge-free dwell. Five is a middle choice made without knowing the task's tolerance or
 # time budget: set it from those. (An earlier count on the first comb saw no gain past three frames; that was the
 # comb. A closer view of the lanes, mag 800, two frames or twelve, was worse: median 0.70 and 0.37 %.)
-SPIRAL_FRAMES = int(__import__("os").environ.get("SEMHUNT_SPIRAL_FRAMES", "5"))
+#
+# 17 Dec, now that the tolerance (2 %) and the clock (the score falls by 0.11 % a frame) are known. On 48 unseen
+# seeds (62001 to 62048, sent as fitted), frames / sd of the error / mean score: 5 / 0.209 % / 954.0, 8 / 0.165 % /
+# 958.4, 12 / 0.159 % / 962.3, 16 / 0.139 % / 963.1, 24 / 0.116 % / 964.7. Twelve when the fitted value is sent.
+# Five when the value is rounded to the generator's 0.1 um step: five frames land within the 0.035 um window every
+# time (64 of 64 exact), and more frames would only cost time.
+SPIRAL_FRAMES = int(__import__("os").environ.get("SEMHUNT_SPIRAL_FRAMES", "5" if SNAP else "12"))
 SPIRAL_BIN_UM = float(__import__("os").environ.get("SEMHUNT_SPIRAL_BIN", "0.2"))
 
 SOLVE = {"lens-diameter": lens_diameter, "mems-pitch": mems_pitch, "mems-width": mems_width, "mems-gap": mems_gap, "pic-grating-duty": pic_grating_duty,

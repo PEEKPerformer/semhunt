@@ -2155,3 +2155,36 @@ calibrate.
 Known limits, as they stand: a track break under an astigmatism of 1.22 (9.56, outside the instrument's range for
 most directions); the cone repairs of 9.55 to 9.58 act on the local route only, the server route being the one
 that was scored.
+
+### 9.60 Where the measurement points go, and two recalibrations (17 Dec, 02:05 to 03:00)
+
+No server contact. All of this concerns the value as fitted (rounding off); with rounding on, the comb and spiral
+answers are exact as before (64 of 64 each on new seeds).
+
+**Where the points are lost** (60001 to 60020, 353 of 16000): 245 to accuracy, the rest to time. By task: spiral
+pitch 69, tilt-height 40, comb gap 35, duty cycle 23; every other task 14 or less.
+
+**Comb width and gap: the edge bias over an opened back side does not depend on the sharpness.** The gap had read
+1 nm low all night, and one specimen (63028, gap 0.80 um) came out 19 nm low, 0.8 of the tolerance. Width and gap
+errors are mirror images (correlation -0.80), so the cause is the edge position. From 384 runs with their true
+dimensions, in four conditions (astigmatism 0.3 to 0.95 with dust, 0 to 0.5 without, 0.54 with light dust):
+
+- Opened back side (141 runs): the steepest point lies 28.0 nm outside the wall, sd 1.9 nm, and does not fall as
+  the edge widens (correlation with sharpness +0.04 to +0.66 by set). `WIDTH_BIAS` had a slope of -0.463 there,
+  from 44 local runs and 9 sandbox runs; an edge widened by residual astigmatism then got 10 nm too little taken
+  off. Fitted on 78 runs and tested on the other 63: width error sd 1.9 nm with the constant, 2.6 nm with the slope.
+- Substrate under the comb (243 runs): the present line holds (tested: mean -0.01 nm, sd 1.6 nm).
+- Gap against width: the two biases differ by -0.05 +- 0.17 nm (opened) and +0.19 +- 0.13 nm (substrate), not by
+  the 1.5 nm of `GAP_BIAS_LESS_UM` (from 30 seeds). Set to zero.
+
+On 128 specimens seen by neither fit (69001 to 69064 under stress, 70001 to 70064 with little astigmatism and no
+dust): gap mean score 969.6 to 973.1 and 969.7 to 973.4, signed mean -0.08 % to +0.03 %, largest error 0.17 to
+0.11 and 0.16 to 0.14 of the tolerance; width 982.2 to 983.2 and 980.6 to 982.1. Specimen 63028: 0.80 to 0.33.
+`SEMHUNT_WIDTH_BIAS_DEEP=0.0273,-0.463 SEMHUNT_GAP_BIAS_LESS=0.0015` gives the old constants.
+
+**Spiral pitch: twelve frames when the fitted value is sent.** Its error is noise (sd 0.21 % with 5 frames, 0.16 %
+with 12, 0.12 % with 24, no bias) and a frame costs 0.11 % of the score. On 62001 to 62048: 954.0, 958.4, 962.3,
+963.1, 964.7 for 5, 8, 12, 16, 24 frames. On 64 further seeds: 953.8 to 957.4. With rounding on it stays at five.
+
+Looked at and left: more frames for the comb (two instead of one: gap 957.6 to 963.9 on one set, but most of
+that was the outlier the recalibration now covers).
