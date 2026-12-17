@@ -209,6 +209,7 @@ BLUR_FIT_MAX = float(os.environ.get("SEMHUNT_CONE_BLUR_MAX", "30"))     # nm; th
 
 PILLAR_H_UM = 0.6          # the task gives it ("The pillars are 0.6 um tall"); the bank was built at this height
 TOP_MIN_UM = 0.004         # the narrowest top the instrument draws
+BLUR_RETRY_NM = float(os.environ.get("SEMHUNT_CONE_BLUR_RETRY", "6.0"))    # local fits: 1.4 nm in the median, 3.4 at the 90th percentile
 
 
 def drawn_wall_deg(rad_um: float, cone_deg: float) -> tuple[float, bool]:
@@ -333,38 +334,58 @@ def solve(sc: Scope, ch: dict) -> dict:
         tr.decision("cone", "stigmator against the eight known values", set=[fix["stigX"], fix["stigY"]], nearest=c, residual=res)
         if math.hypot(*res) < 0.10:
             fix = dict(fix, stigX=-c[0], stigY=-c[1])
-    # measurement frames
-    mag = 0.127 / (1024 * PIX_MEAS * 1e-6)
-    # Each frame is binned once, in a worker thread, while the next frame is on its way (the server's clock counts
-    # our computing between calls: 0.1 s a frame). After the first, the period is searched near the first one's.
-    jobs = []
-    nf = 2                              # at least two frames; the number follows from the first one's pitch
-    k = 0
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        while k < nf:
-            dx, dz = FIELDS[k]
-            if DITHER:
-                dx, dz = dx + DITHER_NM[k][0] * 1e-3, dz + DITHER_NM[k][1] * 1e-3
-            sc.goto(lx + dx, lz + dz, mag=mag, dwell=PROTO["dwell"], hv=PROTO["hv"], why="measurement field", **(fix if k == 0 else {}))
-            f = sc.grab("pillars")
-            if k == 0:
-                jobs.append(pool.submit(ml.frame_profile, f.img, f.pix))
-            else:
-                first = jobs[0]
-                jobs.append(pool.submit(lambda im, px: ml.frame_profile(im, px, p_hint_um=first.result()["pitch_um"]), f.img, f.pix))
-                if k == 1:
-                    nf = n_frames(first.result()["pitch_um"])
-            k += 1
-        parts = [j.result() for j in jobs]
-    pr = ml.combine_profiles(parts)
-    fit = fit_profile(pr)
+    def measure(fix):
+        # measurement frames
+        mag = 0.127 / (1024 * PIX_MEAS * 1e-6)
+        # Each frame is binned once, in a worker thread, while the next frame is on its way (the server's clock counts
+        # our computing between calls: 0.1 s a frame). After the first, the period is searched near the first one's.
+        jobs = []
+        nf = 2                              # at least two frames; the number follows from the first one's pitch
+        k = 0
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            while k < nf:
+                dx, dz = FIELDS[k]
+                if DITHER:
+                    dx, dz = dx + DITHER_NM[k][0] * 1e-3, dz + DITHER_NM[k][1] * 1e-3
+                sc.goto(lx + dx, lz + dz, mag=mag, dwell=PROTO["dwell"], hv=PROTO["hv"], why="measurement field", **(fix if k == 0 else {}))
+                f = sc.grab("pillars")
+                if k == 0:
+                    jobs.append(pool.submit(ml.frame_profile, f.img, f.pix))
+                else:
+                    first = jobs[0]
+                    jobs.append(pool.submit(lambda im, px: ml.frame_profile(im, px, p_hint_um=first.result()["pitch_um"]), f.img, f.pix))
+                    if k == 1:
+                        nf = n_frames(first.result()["pitch_um"])
+                k += 1
+            parts = [j.result() for j in jobs]
+        pr = ml.combine_profiles(parts)
+        return parts, pr, fit_profile(pr)
+
+    server = ch.get("timing", "wall") == "wall"
+    parts, pr, fit = measure(fix)
+    if not server and float(fit["blur"]) > BLUR_RETRY_NM and "stigX" in fix:
+        # A fitted blur this large means the stigmators are still off (local specimen 43031: pitch 320 nm, hidden
+        # astigmatism 0.91, 45 modes in the stigmation frames, setting 0.07 off after two passes, fitted blur 8.5 nm
+        # against 1.4 in the median, angle 6.3 % high). One more pass around the present setting, and the frames
+        # again; the fit with the smaller blur is kept. Not on the server, whose own blur reaches 20 nm at large
+        # angles and whose tables were made with one or two passes.
+        pix, h, dw = STIG_ALL[-1]
+        mag_s = 0.127 / (1024 * pix * 1e-6)
+        sc.goto(lx, lz, mag=mag_s, dwell=dw, hv=sc.quiet_hv(mag_s, PROTO["spot"], dw) if STIG_QUIET_HV else PROTO["hv"], why="stigmation again: large fitted blur")
+        r3 = sc.stigmate(h=h, apply=False, weak_modes=STIG_WEAK_MODES, wide=True)
+        tr.decision("cone", "large fitted blur: one more stigmation pass", blur_nm=fit["blur"], limit=BLUR_RETRY_NM, ok=r3.get("ok"), A0=r3.get("A0"), was=fix)
+        if r3.get("ok"):
+            parts2, pr2, fit2 = measure(r3["set"])
+            tr.decision("cone", "after the extra pass", blur_nm=fit2["blur"], cone=fit2["cone"], before=fit["cone"])
+            if float(fit2["blur"]) < float(fit["blur"]):
+                parts, pr, fit, fix = parts2, pr2, fit2, r3["set"]
     fitted_deg, pointed = drawn_wall_deg(float(fit["rad"]), float(fit["cone"]))
     if pointed:
         tr.decision("cone", "the fit closed the pillar's top: wall angle from the base radius and the height",
                     fitted=fit["cone"], rad=fit["rad"], wall=fitted_deg)
         fit = dict(fit, cone_fitted=fit["cone"], cone=fitted_deg)
     one = i == 0 and not (ONEPASS or A0_SNAP) and _cal1 is not None and _srv1 is not None     # one pass made, and its tables exist
-    deg, how = answer_deg(fit["cone"], server=ch.get("timing", "wall") == "wall", feats=fit_feats(fit, pr["pitch_um"]), pr=pr, fit=fit,
+    deg, how = answer_deg(fit["cone"], server=server, feats=fit_feats(fit, pr["pitch_um"]), pr=pr, fit=fit,
                           cal=_cal1 if one else None, templates=_srv1 if one else "default")
     how["tables"] = "one-pass" if one else "two-pass"
     how["passes"] = i + 1

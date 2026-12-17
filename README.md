@@ -97,6 +97,9 @@ real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62
   the same. The solver now notices a fit that closes the top and takes the wall angle from the base radius and the
   stated height: that specimen is 2.6 % off, and 96 further specimens gave 96 of 96, the largest error a quarter
   of the tolerance (`HANDOFF.md` section 9.54).
+- Then both challenges in full on 32 more unseen specimens each, same conditions: 288 of 288 hunts accepted and
+  512 of 512 measurements within tolerance (`HANDOFF.md` section 9.55, which also records two smaller repairs
+  those runs led to).
 
 ### What is specific to the simulator
 

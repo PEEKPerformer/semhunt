@@ -33,7 +33,7 @@ def work(args):
                 r = local_run(sim, key, seed, **cfg)
             except Exception as e:                       # a page time-out on a loaded machine must not end the board
                 rows.append({"task": key, "seed": seed, "ok": False, "reason": f"harness: {type(e).__name__}: {str(e)[:80]}", "error": None,
-                             "rel": None, "calls": 0, "actions": 0, "frames": 0, "sim_s": 0.0, "own_s": 0.0, "score": 0.0, "client_s": 0.0})
+                             "rel": None, "signed": None, "calls": 0, "actions": 0, "frames": 0, "sim_s": 0.0, "own_s": 0.0, "score": 0.0, "client_s": 0.0})
                 continue
             b = r["budget"]
             calls = b["actions_used"] + b.get("waits", 0) + b.get("images", 0) + b.get("reads", 0)
@@ -42,7 +42,10 @@ def work(args):
             err = r.get("error")
             ok = bool(r.get("correct"))
             q = max(0.5, 1 - 0.5 * err / tol) if (ok and err is not None) else 0.0
-            rows.append({"task": key, "seed": seed, "ok": ok, "reason": r.get("reason"), "error": err, "rel": None if err is None else err / tol,
+            v = r.get("verdict") or {}
+            sent, true = (r.get("value") if r.get("value") is not None else (r.get("answer") or {}).get("value")), (v.get("truth") or {}).get("value")
+            signed = (sent / true - 1.0) if isinstance(sent, (int, float)) and isinstance(true, (int, float)) and true else None
+            rows.append({"task": key, "seed": seed, "ok": ok, "reason": r.get("reason"), "error": err, "rel": None if err is None else err / tol, "signed": signed, "fit_blur": (r.get("fit") or {}).get("blur"),
                          "calls": calls, "actions": b["actions_used"], "frames": b.get("images", 0), "sim_s": b["sim_s"],
                          "own_s": own,
                          "score": 1000 * q * math.exp(-(CALL_S * (calls - b.get("images", 0)) + own) / (500 if key in METROLOGY else 900)) if ok else 0.0, "client_s": round(time.time() - t0, 1)})
@@ -80,6 +83,10 @@ if __name__ == "__main__":
         for r in rs:
             if not r["ok"]:
                 print(f"      seed {r['seed']}: {r['reason']}")
+    for t in have:                       # a measurement whose errors all point one way has something left to calibrate
+        sg = [r["signed"] for r in rows if r["task"] == t and r["ok"] and r.get("signed") is not None]
+        if len(sg) >= 8:
+            print(f"   {t:22s} signed error: mean {100 * np.mean(sg):+.3f} %, sd {100 * np.std(sg):.3f} %, {sum(v > 0 for v in sg)} of {len(sg)} high")
     print(f"expected total over {len(have)} tasks: {total:.0f} of {1000 * len(have)}")
     out = Path("runs") / f"scoreboard-{time.strftime('%Y%m%d-%H%M%S')}.json"; out.parent.mkdir(exist_ok=True)
     json.dump({"cfg": cfg, "seeds": a.seeds, "rows": rows}, open(out, "w")); print(out)

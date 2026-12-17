@@ -432,6 +432,11 @@ PIC_LEVELS = {"contrast": 15.0, "brightness": 0.0}
 # Block foot (nitride wall on an oxide floor): the dark line's centroid lies this many pixels of a MAG_EDGE frame
 # above the foot. Calibrated against the truth, in-lens detector, second pass over the field; see the report.
 FOOT_PX = {"nitride-on-oxide": float(os.environ.get("SEMHUNT_TILT_FOOT_SIN", "-1.26"))}
+# What is left after that, in height: over 24 local specimens (seeds 44001 to 44024, rounding off) the cladding
+# wall read 5.0 nm low (sd 1.1, whatever its height from 1.1 to 2.1 um) and the block 1.1 nm high (sd 0.6): the
+# centroid of each edge line sits a fixed distance from the edge it marks. Added to the heights of the line route
+# only; the stripe route does not use lines. SEMHUNT_TILT_LINE_NM="0,0" switches it off.
+LINE_OFFSET_UM = dict(zip(("cladding", "block"), (float(v) * 1e-3 for v in os.environ.get("SEMHUNT_TILT_LINE_NM", "5.0,-1.1").split(","))))
 
 
 def pic_cladding(sc: Scope, ch: dict) -> dict:
@@ -492,7 +497,7 @@ def pic_cladding(sc: Scope, ch: dict) -> dict:
         if not (rt.get("ok") and rb.get("ok")):
             return {"ok": False, "reason": f"{name} wall: edge lines not found"}
         d_px = FOOT_PX[foot] * (MAG_EDGE / mag) if foot else 0.0
-        h = ((rb["c"] - rt["c"]) / OVER - d_px) * f.pix * math.cos(srot) / math.sin(TILT)
+        h = ((rb["c"] - rt["c"]) / OVER - d_px) * f.pix * math.cos(srot) / math.sin(TILT) + LINE_OFFSET_UM[name]
         out[name] = h
         diag[name] = dict(height_um=round(h, 5), band_px=round((rb["c"] - rt["c"]) / OVER, 3), top_px=round((rt["c"] - cen) / OVER, 2), foot_px=round((rb["c"] - cen) / OVER, 2),
                           foot_expected_px=round((b0 - cen) / OVER, 2), half_px=[rt["half_px"], rb["half_px"]], sigma_px=[round(rt["sigma"] / OVER, 2), round(rb["sigma"] / OVER, 2)],

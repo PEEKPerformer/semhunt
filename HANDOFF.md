@@ -2020,3 +2020,31 @@ pillar height other than 0.6 um, on a position protocol asked for an angle, and 
 After that, both sets: rules alone 75 of 135 named, none wrong, 62 of 62 outsiders refused; rules then model 135
 of 135 named, 62 of 62 refused, every unit read. The second set's outsider count is not a held-out figure any
 more; its 54 real tasks were read right before and after. `scripts/um_reader_eval.py --hunt` repeats it.
+
+### 9.55 Full reruns after the repairs, and two more found by them (16 Dec, 23:15 to 23:50)
+
+No server contact. Rounding and shortcuts off throughout.
+
+**Full reruns on new specimens.** Sixteen measurements, seeds 42001 to 42032: 512 of 512 within tolerance, largest
+error 0.29 of the tolerance (spiral pitch). Nine hunts, seeds 43001 to 43032: 288 of 288 accepted, expected 8889 of
+9000. `runs/board-metro-42k-nosnap.log`, `runs/board-hunt-43k-noshortcuts.log`.
+
+**The cladding ratio's errors all pointed one way** (line route, used where no face is striped). Seeds 44001 to
+44024: the cladding wall read 5.0 nm low (sd 1.1) at every height from 1.1 to 2.1 um, the block 1.1 nm high (sd
+0.6), so the ratio came out 0.3 to 0.9 % low in 24 of 24. The centroid of each edge line sits a fixed distance from
+the edge it marks; the block's foot already had such a correction (`FOOT_PX`), the cladding's lines had none. Both
+offsets are now added (`LINE_OFFSET_UM`). On 48 specimens not used to set them (45001 to 45048): median error 0.141
+of the tolerance without, 0.021 with; largest 0.254 without, 0.089 with. Like `FOOT_PX` this is a calibration of
+this instrument's edge lines; it does not touch the stripe route.
+
+**One cone angle 6.3 % high** (seed 43031: pitch 320 nm, hidden astigmatism 0.91). The stigmation frames held 45
+modes, and after two passes the setting was still 0.07 off; the bank fit absorbed that as 8.5 nm of blur (median
+1.4, 90th percentile 3.4 over the 32) and read the angle high. When a local fit's blur exceeds 6 nm the solver now
+makes one more stigmation pass around the present setting, takes the frames again and keeps the fit with the
+smaller blur: 1.9 nm and -2.7 % on that specimen. On 64 further specimens (46001 to 46064) no fit reached the
+limit and the results are identical with and without the rule (64 of 64, largest error 0.18 of the tolerance). The
+rule is not applied on the server, whose own blur reaches 20 nm at large angles and whose calibration tables were
+made with one or two passes.
+
+`scripts/scoreboard.py` now prints, per task, the mean and spread of the signed error and how many answers were
+high, and stores the fitted blur: a measurement whose errors all point one way has something left to calibrate.
