@@ -4,8 +4,8 @@ Entry of team "Brenden" (Brenden Ferland, University of Connecticut) for problem
 Agent, of the ML for Microscopy Hackathon 3. This folder is the entry point for this challenge; the code is shared
 with my entry for problem 3.3 and lives in the same repository.
 
-**Result.** First of 16 teams, with 8965.15 of 9000 points ([public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard) on December 17, 2026,
-2:30 PM EST; the best human team has 8529). Three agent operators each ran the nine scoring tasks once on
+**Result.** First on the [public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard), with 8965.15 of 9000 points (December 17, 2026, 2:30 PM EST:
+16 teams entered, 7 have scored, and the best human team has 8529). Three agent operators each ran the nine scoring tasks once on
 December 16 and all 27 answers were accepted ([screenshot](leaderboard-20261216-1012-teams.png)). The
 sidewall-angle task, which three teams have solved, scored 996.21.
 
@@ -51,12 +51,12 @@ This works best under the conditions of this challenge:
 - **The tasks are known beforehand.** Nine kinds of defect, each with a protocol that could be rehearsed.
 - **A faithful simulator is public.** Every protocol was rehearsed on a local copy with the truth known for each
   specimen, thousands of runs a night. The last four rehearsals, 128 unseen specimens per task each, had no miss
-  in 4608 runs, and specimens drawn from outside the generator's ranges gave 960 of 960 after six repairs.
+  in 4608 runs, and specimens drawn from outside the generator's ranges gave 960 of 960 after two repairs.
 - **Time is scored.** Where speed matters, a rehearsed script is hard to beat.
 
 It works less well when a task is new or a specimen is far from anything rehearsed. A fixed script can then only
 refuse the task, or answer and record that a check did not pass. An agent that looks at each frame and
-reasons is more general there, and under this score it would lose to the script on every task it shares with it.
+reasons is more general there, and under this score it spends seconds, and so points, on every step it reasons about.
 The parts that would not carry over to a real SEM are listed in the write-up under "Limits".
 
 The next step I would take is in the main README under "Future work": the protocols as a toolkit that an LLM

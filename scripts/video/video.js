@@ -686,7 +686,7 @@ const METRO = {
       txt('rounded to the step: no error', xt - 40, Y + 68, { size: 42, color: C.blue, p: L(kr, 0.7, 1.5) });
       // with rounding off
       const ko = k('off'), BX = 220, BY = 720, BW = 1000;
-      txt('rounding off, 518 practice sessions', BX, BY - 80, { size: 44, p: L(ko, 0, 0.9) });
+      txt('rounding off, 518 sandbox sessions', BX, BY - 80, { size: 44, p: L(ko, 0, 0.9) });
       hatch(BX, BY, BW, 52, { seed: 611, color: C.light, gap: 13, p: E(ko, 0.5, 1.2) });
       sk(rectPts(BX, BY, BW, 52), { seed: 612, p: E(ko, 0.3, 1.0), w: 4, color: C.gray });
       txt('the tolerance', BX + BW, BY + 96, { size: 34, color: C.gray, align: 'right', p: L(ko, 0.8, 1.4) });

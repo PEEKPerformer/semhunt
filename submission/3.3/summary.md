@@ -19,8 +19,8 @@ Brenden Ferland, University of Connecticut (team Brenden). December 17, 2026.
 
 ## Result
 
-**First of 7 teams, with 15915.77 of 16000 points, and the only entry that has solved all sixteen tasks**
-(leaderboard of December 17, 2:30 PM EST; the next team has 10258 with eleven solved). A script that an AI
+**First on the leaderboard, with 15915.77 of 16000 points, and the only entry that has solved all sixteen
+tasks** (December 17, 2:30 PM EST: 7 teams entered, 4 have scored, the next has 10258 with eleven solved). A script that an AI
 coding agent, Claude, wrote and rehearsed operated the microscope; no language model ran during a run. Every
 task scored between 993.17 and 997.01, the best on the board for each of the sixteen, in 1.5 to 3.4 s per run.
 With the rounding to the simulator's steps switched off (finding 1), 518 test sessions on the server all
@@ -46,8 +46,8 @@ faithful simulator is public and time is scored; for a quantity without a recipe
 **Alignment without an image.** Every run opens misaligned and astigmatic, with the automatic procedures
 locked. Three control-setting calls undo this from the API's beam diagnostics.
 
-**One or two frames per quantity.** The simulator draws every wall along a pixel row, so a straight scan
-places an edge no better than one pixel. I use the slanted-edge principle: the scan is turned by 2 to 3 degrees and the profile
+**One or two frames per quantity** (five for the spiral). In this simulator a wall that runs along a pixel row
+lands on a pixel boundary, so a straight scan places it no better than one pixel. I use the slanted-edge principle: the scan is turned by 2 to 3 degrees and the profile
 averaged along the edge, which samples it at every sub-pixel offset. A period is read from all the pillars or grating teeth superimposed. A
 width is read between the steepest points of its two edges and corrected by a calibrated offset. Where blur
 would move an edge, three frames at different settings of the stigmator measure the astigmatism first.
@@ -58,8 +58,8 @@ Buried structures are imaged at 30 kV with the backscatter detector.
 I ran the organizers' public simulator page locally, where every true value is known, and the same seeds on
 the server in unscored sandbox sessions, which render a seed's specimen and submit nothing. Rounded
 answers were exact in 512 of 512 sessions on fresh seeds, which flatters the method: the unrounded figures
-above are the fair ones, the worst a quarter of its tolerance. The last local
-rehearsal, 128 new specimens per task, gave 2048 of 2048.
+above are the fair ones, the worst a quarter of its tolerance. Three local
+rehearsals of 128 new specimens per task gave 2048 of 2048 each; a fourth found one miss, since repaired.
 
 ## What I learned about the simulator
 

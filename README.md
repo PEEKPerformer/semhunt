@@ -5,8 +5,8 @@ twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working
 
 | entry | result | its own page | two-page summary | section of this page |
 |---|---|---|---|---|
-| Challenge 3.2, Universal SEM Defect Hunt Agent | first of 16 teams: 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
-| Challenge 3.3, Universal SEM Metrology Agent | first of 7 teams and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+| Challenge 3.2, Universal SEM Defect Hunt Agent | first on the leaderboard (16 teams entered, 7 scored): 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
+| Challenge 3.3, Universal SEM Metrology Agent | first on the leaderboard (7 teams entered, 4 scored) and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
 
 Standings are those of the public leaderboards on December 17, 2026, 2:30 PM EST.
 

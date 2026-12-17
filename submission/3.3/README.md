@@ -4,10 +4,10 @@ Entry of team "Brenden" (Brenden Ferland, University of Connecticut) for problem
 Agent, of the ML for Microscopy Hackathon 3. This folder is the entry point for this challenge; the code is shared
 with my entry for problem 3.2 and lives in the same repository.
 
-**Result.** First of 7 teams, with 15915.77 of 16000 points, and the only entry that has solved all sixteen tasks
-([public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard?competition=universal-sem-metrology) on December 17, 2026, 2:30 PM EST; the next team
-has 10258 with eleven solved). It holds the best score on the board for each of the sixteen. Every quantity
-allowed one attempt and there was no practice task ([screenshot](leaderboard-20261216-1801-teams.png)).
+**Result.** First on the [public leaderboard](https://virtual-sem-hackathon.bracara-photonics.com/leaderboard?competition=universal-sem-metrology), with 15915.77 of 16000 points, and the only entry that has
+solved all sixteen tasks (December 17, 2026, 2:30 PM EST: 7 teams entered, 4 have scored, the next has 10258
+with eleven solved). It holds the best score on the board for each of the sixteen. Each key had one attempt per
+quantity and there was no practice task ([screenshot of December 16](leaderboard-20261216-1801-teams.png)).
 
 ![The server stripes a tilted wall with contours of depth, and the shift between two faces' stripes is their height difference](demo_stripes.gif)
 
@@ -24,7 +24,7 @@ allowed one attempt and there was no practice task ([screenshot](leaderboard-202
 ## What controls the instrument
 
 A script operates the Virtual SEM digital twin through its API: it reads the task's text, picks a rehearsed
-protocol, aligns the column, sets voltage, detector, tilt and scan rotation, takes one or two frames and submits
+protocol, aligns the column, sets voltage, detector, tilt and scan rotation, takes one or two frames (five for the spiral) and submits
 the measurement, in 1.5 to 3.4 s. An AI agent wrote that script. Claude, working as a coding agent under my
 direction, designed each measurement, rehearsed it on simulated specimens and in unscored sandbox sessions on the
 server, and made the scored runs. During a run no language model is called.
@@ -58,7 +58,8 @@ This works best under the conditions of this challenge:
 
 - **The quantities are known beforehand.** Sixteen, each with a protocol that could be rehearsed.
 - **A faithful simulator is public.** With no practice task, every protocol was rehearsed on a local copy with the
-  truth known. The last rehearsals: 2048 of 2048 on 128 unseen specimens per task. With the rounding to the
+  truth known. Three rehearsals of 128 unseen specimens per task gave 2048 of 2048 each; a fourth found one
+  miss, since repaired. With the rounding to the
   simulator's steps switched off, 518 sandbox sessions on the server stayed within tolerance, the worst answer a
   quarter of its tolerance; those figures say how accurate the protocols are.
 - **Time is scored and a miss cannot be retried.** The protocols check their own readings, and some refuse a
@@ -66,8 +67,8 @@ This works best under the conditions of this challenge:
 
 It works less well for a seventeenth quantity, or for a structure outside the sizes rehearsed: the reader refuses
 a task it has no protocol for, and several protocols have a stated range (for example cladding heights of 0.75 to
-2.75 um). An agent that looks at each frame and reasons is more general there, and under this score it would lose
-to the script on every task they share.
+2.75 um). An agent that looks at each frame and reasons is more general there, and under this score it spends
+seconds, and so points, on every step it reasons about.
 
 The next step I would take is in the main README under "Future work": the protocols as a toolkit that an LLM
 adapts before a run, with a fast decision model picking among them during it.

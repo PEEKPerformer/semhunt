@@ -19,8 +19,8 @@ Brenden Ferland, University of Connecticut (team Brenden). December 17, 2026.
 
 ## Result
 
-**First of 16 teams, with 8965.15 of 9000 points** (leaderboard of December 17, 2:30 PM EST; the best human
-team has 8529). A script that an AI coding agent, Claude, wrote and rehearsed operated the microscope; no language
+**First on the leaderboard, with 8965.15 of 9000 points** (December 17, 2:30 PM EST: 16 teams entered, 7 have
+scored, and the best human team has 8529). A script that an AI coding agent, Claude, wrote and rehearsed operated the microscope; no language
 model ran during a run. It ran the nine tasks once under each of three registered agent keys, on the same
 nine specimens: all 27 answers were accepted, and the team score takes the best of the three per task (993.49
 to 997.99, in 1.3 to 5 s per run). The sidewall-angle task, which three teams have solved, scored 996.21. With
@@ -70,7 +70,8 @@ specimens whose angle it had bracketed. On specimens held out of that library, 8
 - **New specimens.** After every change, a rehearsal on a local copy of the simulator with unseen seeds, besides
   about 5000 practice runs on the server. The last four, 128 new specimens per task each: no miss in 4608 runs.
 - **Outside the generator's ranges.** Larger and smaller defects, stronger astigmatism and every flaw at once
-  exposed six failure modes. Each was traced, repaired and covered by a test: then 960 of 960.
+  exposed failure modes that the generator's ranges hide. They were traced and repaired, two kept as stated
+  limits: then 960 of 960.
 - **Reworded tasks.** A reader added afterward picks the protocol from the task's description: on 95 reworded
   and translated descriptions, 81 of 81 right and all 14 outsiders refused.
 
