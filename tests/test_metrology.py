@@ -80,3 +80,16 @@ def test_the_grating_profile_finds_the_slab_and_its_teeth():
     y = g["prof"][a:a + int(21.5 * pitch / pix)]
     P, q = me.period_of(y - ndi.gaussian_filter1d(y, 30.0), me.GC_PITCH_UM[0] / pix, me.GC_PITCH_UM[1] / pix, harmonics=3)
     assert P * pix == pytest.approx(pitch, rel=3e-3)
+
+
+def test_a_fit_that_closes_the_pillar_top_gives_the_wall_from_the_base_radius():
+    import math
+    from semhunt.solvers import cone
+    # an ordinary pillar: the fitted angle stands
+    assert cone.drawn_wall_deg(0.150, 8.0) == (8.0, False)
+    # local specimen 40004: top radius 6 nm, wall 9.1 degrees, base radius 102 nm. The fit slid to (37 nm, 12.35 deg),
+    # the same base radius with the top closed; the wall of that pointed pillar is within 3 % of the true one
+    deg, pointed = cone.drawn_wall_deg(0.037, 12.35)
+    assert pointed and abs(deg / 9.1 - 1) < 0.03
+    # the true parameters themselves are left alone
+    assert cone.drawn_wall_deg(0.054, 9.1) == (9.1, False)

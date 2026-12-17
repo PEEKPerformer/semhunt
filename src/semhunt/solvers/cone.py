@@ -207,6 +207,25 @@ PICK = int(os.environ.get("SEMHUNT_CONE_PICK", "1"))
 BLUR_FIT_MAX = float(os.environ.get("SEMHUNT_CONE_BLUR_MAX", "30"))     # nm; the server needs up to 20 at 13 degrees
 
 
+PILLAR_H_UM = 0.6          # the task gives it ("The pillars are 0.6 um tall"); the bank was built at this height
+TOP_MIN_UM = 0.004         # the narrowest top the instrument draws
+
+
+def drawn_wall_deg(rad_um: float, cone_deg: float) -> tuple[float, bool]:
+    """The wall angle of the pillar the fit describes, and whether the fit closed its top to a point.
+
+    The bank is indexed by the radius at half height and the wall angle; top radius = rad - H tan(angle) / 2. When a
+    fit drives that below the narrowest top there is, the profile no longer says what the angle is: every (radius,
+    angle) with the same base radius draws the same pointed pillar, and the fit slides along that line (local
+    specimen 40004: pitch 300 nm, top radius 6 nm, wall 9.1 degrees; fitted 12.35 degrees with the radius at the
+    bank's edge, 36 % off). What the profile does fix is the base radius, and the wall of a pointed pillar of known
+    height follows from it."""
+    ht = 0.5 * PILLAR_H_UM * math.tan(math.radians(cone_deg))
+    if rad_um - ht >= TOP_MIN_UM:
+        return cone_deg, False
+    return math.degrees(math.atan((rad_um + ht - TOP_MIN_UM) / PILLAR_H_UM)), True
+
+
 def fit_profile(pr: dict) -> dict:
     """The bank fit of a combined profile, as the solver and the calibration tool both make it."""
     return bank().fit(pr["r"], pr["p"], pr["n"], float(pr["pitch_um"]), blur=True, blur_max=BLUR_FIT_MAX)
@@ -339,6 +358,11 @@ def solve(sc: Scope, ch: dict) -> dict:
         parts = [j.result() for j in jobs]
     pr = ml.combine_profiles(parts)
     fit = fit_profile(pr)
+    fitted_deg, pointed = drawn_wall_deg(float(fit["rad"]), float(fit["cone"]))
+    if pointed:
+        tr.decision("cone", "the fit closed the pillar's top: wall angle from the base radius and the height",
+                    fitted=fit["cone"], rad=fit["rad"], wall=fitted_deg)
+        fit = dict(fit, cone_fitted=fit["cone"], cone=fitted_deg)
     one = i == 0 and not (ONEPASS or A0_SNAP) and _cal1 is not None and _srv1 is not None     # one pass made, and its tables exist
     deg, how = answer_deg(fit["cone"], server=ch.get("timing", "wall") == "wall", feats=fit_feats(fit, pr["pitch_um"]), pr=pr, fit=fit,
                           cal=_cal1 if one else None, templates=_srv1 if one else "default")

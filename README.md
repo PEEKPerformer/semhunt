@@ -71,9 +71,16 @@ python -m semhunt.run pad-crack --practice --by-description --describe-as my.jso
 ```
 
 `tests/data/brief_variants.json` holds 95 descriptions written by a model that never saw the rules: 81 rewordings
-and translations of the nine tasks and 14 tasks the toolbox does not cover. Rules alone: 46 right, 35 abstained,
-0 wrong, 14 of 14 outsiders refused. Rules then model: 81 right, 14 refused. The scored runs of 16 December chose
-the protocol by task id; the reader was added afterwards.
+and translations of the nine tasks and 14 tasks the toolbox does not cover. Rules then model: 81 right, 14 refused.
+The scored runs of 16 December chose the protocol by task id; the reader was added afterwards.
+
+A second, harder set (`brief_variants_2.json`, 102 descriptions, 48 of them tasks outside the nine and most of
+those near misses: the length of the crack, a break on M2, the smallest particle, the angle from the horizontal)
+showed what the first could not with its 14 outsiders: the rules named no wrong protocol for a real task, but
+accepted 7 of the 48 outsiders (and 3 more with the specimen field withheld). The rules now refuse those too (a contrast such as "not the large one", a pillar
+height other than 0.6 um, a particle that is not in a gap), and on both sets together the reader names 135 of 135
+real tasks and refuses 62 of 62 outsiders (rules alone: 75 named, none wrong, 62 refused).
+`python scripts/um_reader_eval.py --hunt --model --file tests/data/brief_variants_2.json` repeats it.
 
 ### How I checked that it generalises
 
@@ -84,6 +91,12 @@ the protocol by task id; the reader was added afterwards.
 - The cone tables were tested out of sample (three folds over 551 specimens: 85 % of answers exact).
 - The scoring specimens were new to the solver. Every operator received the same nine, so the 27 accepted answers
   are nine specimens measured three times.
+- After the scored runs, with every simulator-specific shortcut off: 24 more unseen local specimens, 215 of 216
+  accepted. The miss was a cone angle 36 % off on a specimen whose pillars are nearly pointed (top radius 6 nm).
+  For such a pillar the profile fixes only the base radius, and the fit slid along the line of pillars that look
+  the same. The solver now notices a fit that closes the top and takes the wall angle from the base radius and the
+  stated height: that specimen is 2.6 % off, and 96 further specimens gave 96 of 96, the largest error a quarter
+  of the tolerance (`HANDOFF.md` section 9.54).
 
 ### What is specific to the simulator
 

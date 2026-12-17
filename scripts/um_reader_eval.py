@@ -1,4 +1,4 @@
-"""How well the 3.3 reader names the protocol for descriptions it was not written for.
+"""How well the reader names the protocol for descriptions it was not written for (3.3 by default, --hunt for 3.2).
 
     python scripts/um_reader_eval.py            # the rules alone (no model, instant)
     python scripts/um_reader_eval.py --model    # the rules, then one model call where they abstain
@@ -21,8 +21,10 @@ CACHE = ROOT / "runs" / "um_reader_replies.json"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", action="store_true"); ap.add_argument("-j", type=int, default=6)
-    ap.add_argument("--file", default=str(ROOT / "tests" / "data" / "um_brief_variants.json"))
+    ap.add_argument("--hunt", action="store_true", help="the nine hunts of 3.2 (tests/data/brief_variants*.json)")
+    ap.add_argument("--file", default=None)
     a = ap.parse_args()
+    a.file = a.file or str(ROOT / "tests" / "data" / ("brief_variants.json" if a.hunt else "um_brief_variants.json"))
     items = json.loads(Path(a.file).read_text())
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
 
@@ -34,7 +36,7 @@ def main():
 
     def one(it):
         ch = {"brief": it["text"], "specimen": it.get("specimen"), "answer": it.get("answer")}
-        return planner.plan_um(ch, model=a.model, ask=ask)
+        return planner.plan(ch, model=a.model, ask=ask) if a.hunt else planner.plan_um(ch, model=a.model, ask=ask)
 
     with ThreadPoolExecutor(a.j) as ex:
         plans = list(ex.map(one, items))
@@ -50,12 +52,12 @@ def main():
         if res in ("wrong", "accepted") or (want and res == "refused"):
             wrong.append((res, want, p.protocol, it["lang"], it["kind"], it["text"][:110], "; ".join(p.notes)[:200]))
         if want and p.protocol == want:
-            asked = {"m": "m", "ratio": "ratio"}.get(it["unit"], it["unit"])
-            got = "m" if p.unit in ("SI", "m") else p.unit
+            asked = {"rad": "m"}.get(it["unit"], it["unit"])                 # SI either way
+            got = "m" if p.unit in ("SI", "m", "rad") else p.unit
             if got != asked and not (asked == "ratio" and want in planner.UM_RATIO and got in ("m", "ratio")):
                 units.append((want, it["lang"], asked, p.unit, it["text"][:90]))
     n_in = sum(1 for it in items if it["task"]); n_out = len(items) - n_in
-    print(f"{len(items)} descriptions: {n_in} of the sixteen tasks, {n_out} outside them; model {'on' if a.model else 'off'}")
+    print(f"{len(items)} descriptions: {n_in} of the {'nine' if a.hunt else 'sixteen'} tasks, {n_out} outside them; model {'on' if a.model else 'off'}")
     for k, v in sorted(tally.items()):
         print("  ", *k, v)
     for kind, c in by_kind.items():

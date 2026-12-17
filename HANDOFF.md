@@ -1988,3 +1988,35 @@ lists of near-miss kinds in both briefs, so the kinds were known to me; the word
   reads one description.
 
 A fresh clone of commit 55d6afc installs and tests as the README says (124 passed, 3 skipped).
+
+### 9.54 The nine hunts once more: a pointed pillar, and near misses for the 3.2 reader (16 Dec, 22:30 to 23:15)
+
+No server contact.
+
+**Nine hunts on 24 more unseen local specimens, every shortcut off** (seeds 40001 to 40024, switches as in 9.51):
+215 of 216 accepted, expected 8855 of 9000 (`runs/board-hunt-40k-noshortcuts.log`). The miss: cone-angle, seed
+40004, 12.35 degrees sent for a true 9.10.
+
+**Cause.** That specimen has pitch 300 nm, radius at half height 54 nm and a 9.1 degree wall: top radius 6 nm, base
+radius 102 nm. The instrument draws the pillar's height as a smooth step from max(top radius, 4 nm) to the base
+radius. Every (radius, angle) with the same base radius and a top below 4 nm therefore draws the same pointed
+pillar, and next to that family the fit has nothing to hold the angle: it returned radius 37 nm, 12.35 degrees
+(base radius 102.7 nm, the bank's smallest radius, stigmators 0.002 from the true setting, gain 1.002). The astigmatism was not the cause.
+**Repair** (`cone.drawn_wall_deg`): when the fit's top radius is below 4 nm, the angle sent is that of the pillar
+it draws, atan((base radius - 4 nm) / 0.6 um): 9.34 degrees here, 2.6 % from the truth. A fit with an open top is
+untouched. Over the generator's ranges 0.2 % of specimens have a top under 10 nm and 0.03 % under 4 nm (those
+cannot be told from a pointed pillar by any reading of the profile). After the change: 96 more specimens (41001 to 41096), 96 of
+96, median error 0.044 of the tolerance, largest 0.24.
+
+**The 3.2 reader against near misses.** The first set (9.38) had 14 outsiders. A second set
+(`tests/data/brief_variants_2.json`, written by an agent told not to open the repository; I listed the kinds of near
+miss in its brief): 54 descriptions of the nine tasks in 16 languages and 48 outsiders. Rules as they stood: 32
+of the 54 named, 22 abstained, 0 wrong, and **7 of 48 outsiders accepted** (a small particle on the proof mass read
+as the gap particle; the wall angle from the horizontal, inside the lens, and for 1.2 um pillars, read as the cone
+angle; the smallest loose particle, twice, and a particle stuck to the ring resonator, read as the large one).
+With the specimen field withheld, 3 more (the crack's direction, a waveguide's sidewall, a crack in an ASIC pad).
+The rules now abstain on a contrast they cannot follow ("not the", "rather than", "ignore", "skip"), on a stated
+pillar height other than 0.6 um, on a position protocol asked for an angle, and on the particular words above.
+After that, both sets: rules alone 75 of 135 named, none wrong, 62 of 62 outsiders refused; rules then model 135
+of 135 named, 62 of 62 refused, every unit read. The second set's outsider count is not a held-out figure any
+more; its 54 real tasks were read right before and after. `scripts/um_reader_eval.py --hunt` repeats it.

@@ -111,7 +111,22 @@ SIDE = r"\bside\b|\bedge length\b|\bside length\b|\blength of (?:one |a |each )?
 FOREIGN = (r"\bpitch\b|\bperiod\b|\bspacing\b|\bdistance between\b", r"\bheight of\b|\bhow (?:tall|high|thick|deep)\b|\bthickness\b|\bdepth\b",
            r"\bcount (?:the|all|how)\b|\bnumber of\b|\bhow many\b",
            r"\blength of the (?:crack|slot|break|wire|finger)", r"\bwidth of (?:a|an|the|one|each) (?:\w+ )?(?:finger|wire|track|gap|electrode|line|crack|pad)",
-           r"\bdiameter of (?:a|an|the|one|each) (?:\w+ )?(?:pillar|lens|metalens|post)", r"\barea of\b", r"\broughness\b", r"\b(?:find|locate|position of)\b[^.]*\bscratch")
+           r"\bdiameter of (?:a|an|the|one|each) (?:\w+ )?(?:pillar|lens|metalens|post)", r"\barea of\b", r"\broughness\b", r"\b(?:find|locate|position of)\b[^.]*\bscratch",
+           # a contrast the rules cannot follow ("not the large one", "rather than the test area"): left to the model
+           r"\bnot (?:the|in|on|a|an)\b|\bignor(?:e|ing)\b|\bskip(?:ping)?\b|\brather than\b|\binstead of\b")
+# words that say the particle is not the large loose one, the gap particle is elsewhere, the angle is another one
+NOT_THE_LARGE = r"\bsmall(?:est|er)?\b|\btiny\b|\bsub-?micro|\bstuck\b|\battached\b|\badher"
+NOT_IN_GAP = r"\bproof mass\b|\bon top of\b|\bsprings?\b|\banchors?\b|\bpads?\b"
+NOT_THE_WALL_ANGLE = r"\bhorizontal\b|\bsubstrate plane\b|\binside the lens\b|\bwithin the lens\b|\blens disc itself\b"
+
+
+def _other_height(text: str) -> bool:
+    """A pillar height is stated and it is not the 0.6 um the cone protocol was built for."""
+    for m in re.finditer(r"(\d+(?:[.,]\d+)?)\s*(µm|μm|um|nm|micro\w+|nano\w+)\s+(?:tall|high)\b", text, re.I):
+        v = float(m.group(1).replace(",", ".")) * (1e-3 if m.group(2).lower().startswith("n") else 1.0)
+        if abs(v - 0.6) > 0.01:
+            return True
+    return False
 
 
 def _unit_in(text: str) -> str | None:
@@ -165,15 +180,17 @@ def plan_from_words(ch: dict, toolbox: str = "hunt") -> Plan:
     particle, on_chip = h(PARTICLE), h(WIRE) and (h(M3) or h(M4) or h(OTHER_LAYER) or h(r"\bchip\b|\basic\b"))
     in_gap = h(GAP) and h(r"\bgaps?\b|\bbetween\b") and (h(r"\bmems\b|\bsensor\b|\bcomb\b|\bfingers?\b|\belectrodes?\b"))
     s = {
-        "particle-find": particle and not on_chip and not in_gap and not h(SHORT) and kind != "measure",
-        "particle-size": particle and h(DIAMETER) and not on_chip and not in_gap and kind != "locate",
-        "pad-crack": h(CRACK) and h(PAD) and kind != "measure",
-        "gap-particle": particle and in_gap and kind != "measure",
+        "particle-find": particle and not on_chip and not in_gap and not h(SHORT) and not h(NOT_THE_LARGE) and kind != "measure",
+        "particle-size": particle and h(DIAMETER) and not on_chip and not in_gap and not h(NOT_THE_LARGE) and kind != "locate",
+        "pad-crack": h(CRACK) and h(PAD) and not h(r"\balumini?um\b|\bASIC\b") and kind != "measure",
+        "gap-particle": particle and in_gap and not h(NOT_IN_GAP) and kind != "measure",
         "track-crack": h(OPEN) and h(WIRE) and h(M4) and not h(M3) and kind != "measure",
         "track-short": h(SHORT) and h(WIRE) and h(M3) and not h(M4) and kind != "measure",
         "patch-etched": h(MISSING) and h(r"\bpillars?\b|\bfilm\b|\bposts?\b") and not h(UNETCHED) and kind != "measure",
         "patch-unetched": h(UNETCHED) and (h(SIDE) or h(SQUARE)) and kind != "locate",
-        "cone-angle": h(ANGLE) and h(r"\bpillars?\b|\bposts?\b|\bsidewall|\bcolumns?\b") and kind != "locate",
+        "cone-angle": h(ANGLE) and h(r"\bpillars?\b|\bposts?\b|\bcolumns?\b") and not h(NOT_THE_WALL_ANGLE)
+                      and not h(r"\bwaveguides?\b|\bphotonic\b|\bcoupler\b|\bfingers?\b|\bpads?\b|\bwires?\b|\btracks?\b")
+                      and not _other_height(text) and kind != "locate",
     }
     if toolbox == "all":
         pic = specimen == "photonic" or h(r"\bphotonic\b|\bPIC\b|\bcoupler\b|\bwaveguides?\b")
@@ -185,6 +202,9 @@ def plan_from_words(ch: dict, toolbox: str = "hunt") -> Plan:
             "pic-grating-pitch": h(PITCH) and h(r"\bgrating\b|\bteeth\b|\bcoupler\b") and pic and not h(r"\bpillars?\b|\b(?:meta)?lens\b|\bspiral\b") and kind != "locate",
             "pic-spiral-pitch": h(PITCH) and h(r"\bspiral\b") and kind != "locate",
         })
+    if h(r"\bangle\b|\borientation\b|\bdegrees?\b|\bradians?\b"):       # a position is never an angle
+        for k in ("particle-find", "pad-crack", "gap-particle", "track-crack", "track-short", "patch-etched"):
+            s[k] = False
     hits = [k for k, v in s.items() if v and (specimen is None or SPECIMEN[k] in (None, specimen))]
     # a named specimen rules out the 'any specimen' particle protocols only when a protocol of that specimen also fits
     if len(hits) > 1 and specimen:
