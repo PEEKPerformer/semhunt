@@ -1867,3 +1867,12 @@ Rounding on, final code, seeds 16025 to 16048: 384 of 384 sandbox sessions exact
 section 9.45 that is 512 of 512 on fresh seeds. Median time of a session on the client's clock 3.7 s (grating
 pitch) to 13.1 s (tilt-height). About 1300 sandbox sessions were run on the organisers' server this evening; no
 further boards are planned, since nothing in them has failed and the server is shared.
+
+### 9.49 The weakest three on the local page, rounding off (16 Dec, 20:30)
+
+Seeds 36001 to 36032, stress configuration (dust 1.0, astigmatism 0.3 to 0.95), no server contact: all 96 within
+tolerance. Median error as a share of the tolerance: duty cycle 0.035 (0.11 %), spiral pitch 0.056 (0.11 %),
+pillar diameter 0.026 (0.08 %); largest 0.14, 0.32 and 0.12 of the tolerance. The server sessions of 9.47 gave
+0.14 %, 0.12 % and 0.18 %. So the duty cycle's and the spiral's errors are the protocols' own, the same on the page
+and on the server, and only the pillar diameter is worse on the server (its 0.5 nm offset). A fresh clone of the
+repository installs and tests as the README says: 124 passed, 3 skipped.
