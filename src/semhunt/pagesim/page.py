@@ -24,6 +24,7 @@ Needs the optional dependency ``playwright`` and a Chromium or Chrome browser.
 """
 from __future__ import annotations
 
+import time
 import base64
 import math
 import os
@@ -79,12 +80,19 @@ class PageSim:
             args.append("--enable-unsafe-swiftshader")
         last = None
         self._browser = None
-        for ch in ([channel] if channel else []) + [None]:
-            try:
-                self._browser = self._pw.chromium.launch(headless=headless, args=args, **({"channel": ch} if ch else {}))
+        for attempt in range(3):
+            # A launch can fail once for no lasting reason (four workers starting a browser at the same moment on a
+            # loaded machine: a 2048-run rehearsal died on it at its first step). Each browser is tried, then all
+            # of them again after a pause.
+            for ch in ([channel] if channel else []) + [None]:
+                try:
+                    self._browser = self._pw.chromium.launch(headless=headless, args=args, **({"channel": ch} if ch else {}))
+                    break
+                except Exception as e:     # try the next browser
+                    last = e
+            if self._browser is not None:
                 break
-            except Exception as e:     # try the next browser
-                last = e
+            time.sleep(2.0 * (attempt + 1))
         if self._browser is None:
             self._pw.stop()
             raise PageSimError(f"could not start a browser: {last}")
