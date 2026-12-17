@@ -3,10 +3,10 @@
 Code for two entries in the ML for Microscopy Hackathon 3 (December 15 to 17, 2026), both on the Virtual SEM digital
 twin of INL. Team "Brenden": Brenden Ferland, University of Connecticut, working with Claude as coding agent.
 
-| entry | result | its own page | two-page summary | section of this page |
-|---|---|---|---|---|
-| Challenge 3.2, Universal SEM Defect Hunt Agent | first on the leaderboard (18 teams entered, 11 scored): 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [Challenge 3.2](#challenge-32-defect-hunt) |
-| Challenge 3.3, Universal SEM Metrology Agent | first on the leaderboard (8 teams entered, 5 scored) and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [Challenge 3.3](#challenge-33-metrology) |
+| entry | result | its own page | two-page summary | video | section of this page |
+|---|---|---|---|---|---|
+| Challenge 3.2, Universal SEM Defect Hunt Agent | first on the leaderboard (18 teams entered, 11 scored): 27 of 27 answers accepted, 8965.15 of 9000 | [submission/3.2](submission/3.2/) | [summary.pdf](submission/3.2/summary.pdf) | [YouTube](https://youtu.be/37Is3j3YeVQ) | [Challenge 3.2](#challenge-32-defect-hunt) |
+| Challenge 3.3, Universal SEM Metrology Agent | first on the leaderboard (8 teams entered, 5 scored) and the only one with all 16 tasks solved: 15915.77 of 16000 | [submission/3.3](submission/3.3/) | [summary.pdf](submission/3.3/summary.pdf) | [YouTube](https://youtu.be/JWq19JPqIfg) | [Challenge 3.3](#challenge-33-metrology) |
 
 Standings are those of the public leaderboards on December 17, 2026, 5:45 PM EST; the leaderboards stay open, so
 they can change. What the videos say about the standing was true when they were recorded, at 4 PM that day.

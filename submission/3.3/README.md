@@ -16,6 +16,7 @@ quantity and there was no practice task ([screenshot of December 16](leaderboard
 | | |
 |---|---|
 | Two-page write-up | [summary.pdf](summary.pdf) ([source](summary.md)) |
+| Video (under 3 minutes) | https://youtu.be/JWq19JPqIfg |
 | Narration of the video | [narration.md](narration.md) |
 | Code | [`src/semhunt/solvers/`](../../src/semhunt/solvers/): `metrology.py`, `um_lens.py`, `um_asic.py`, `um_tilt.py`; the reader of the task text is [`planner.py`](../../src/semhunt/planner.py) |
 | Full description, scores per task, checks | [main README, section "Challenge 3.3"](../../README.md#challenge-33-metrology) |

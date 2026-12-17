@@ -16,6 +16,7 @@ sidewall-angle task scored 996.21, the best of the five teams that have solved i
 | | |
 |---|---|
 | Two-page write-up | [summary.pdf](summary.pdf) ([source](summary.md)) |
+| Video (under 3 minutes) | https://youtu.be/37Is3j3YeVQ |
 | Narration of the video | [narration.md](narration.md) |
 | Code | [`src/semhunt/`](../../src/semhunt/): the nine protocols are in [`solvers/`](../../src/semhunt/solvers/), the microscope handling in [`scope.py`](../../src/semhunt/scope.py) |
 | Full description, scores per task, checks | [main README, section "Challenge 3.2"](../../README.md#challenge-32-defect-hunt) |
