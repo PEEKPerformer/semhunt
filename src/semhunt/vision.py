@@ -1,6 +1,7 @@
 """Small image routines shared by the task solvers (numpy and scipy only)."""
 from __future__ import annotations
 
+import os
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -505,6 +506,10 @@ def snap(value: float, step: float, window: float) -> float:
     The public page draws each size of a specimen with ``par(rng, name, lo, hi, q)``, which rounds to a step q
     whatever range a task sets (ball diameter 0.1 um, patch side 1 um, cone angle 0.1 deg). A measurement that lands
     well inside the step is therefore that grid value. Confirmed on the server with bracketing practice answers
-    (scripts/probe.py): the truth was the snapped value in 6 of 6 particle-size sessions."""
+    (scripts/probe.py): the truth was the snapped value in 6 of 6 particle-size sessions.
+
+    ``SEMHUNT_SNAP=0`` switches every rounding off, to see what the measurements are worth without it."""
+    if os.environ.get("SEMHUNT_SNAP", "1") == "0":
+        return float(value)
     g = round(value / step) * step
     return float(g) if abs(value - g) <= window else float(value)

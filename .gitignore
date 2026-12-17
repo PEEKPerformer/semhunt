@@ -11,3 +11,5 @@ third_party_page/
 # videos are uploaded, not tracked
 *.mp4
 scripts/hpc.env
+scratch/
+submission/FORM.md
