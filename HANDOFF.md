@@ -2136,3 +2136,22 @@ from the ring against a true (0.649, -0.674), then 5.802 degrees for 5.8. Seed 5
 So the ring removes the failure and halves the worst error where the astigmatism is large, costs a point on
 specimens that did not need it, and does nothing at the server's astigmatism. The scored server route is unchanged
 (the only edit to shared code is one more key, `spot_px`, in what `Scope.stigmate` returns).
+
+### 9.59 Both challenges in full after the repairs of 9.56 to 9.58 (17 Dec, 01:50 to 02:05)
+
+Rounding and shortcuts off, heavy dust, hidden astigmatism 0.3 to 1.0, specimens not seen before. No server
+contact.
+
+- Nine hunts, 61001 to 61032: 288 of 288 accepted, expected 8892 of 9000; cone-angle largest error 0.15 of the
+  tolerance.
+- Sixteen measurements, 60001 to 60020: 320 of 320 within tolerance, expected 15647 of 16000. Largest errors:
+  spiral pitch 0.50 of the tolerance, tilt-height 0.41, comb gap 0.31.
+
+Over the stored rehearsals of tonight (100 to 236 runs a task) the error of the four least accurate measurements
+grows only slightly with the hidden astigmatism (spiral pitch: median 0.06 of the tolerance below 0.7, 0.09 above;
+correlation 0.20; the other three 0.12 or less), and none has a signed mean beyond 0.11 %. Nothing there to
+calibrate.
+
+Known limits, as they stand: a track break under an astigmatism of 1.22 (9.56, outside the instrument's range for
+most directions); the cone repairs of 9.55 to 9.58 act on the local route only, the server route being the one
+that was scored.
